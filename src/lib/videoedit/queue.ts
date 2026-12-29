@@ -9,6 +9,7 @@ import { ASSUMPTIONS } from "@/lib/billing/economics";
 import type { Lang } from "@/lib/i18n/lang";
 import { isOwnPathname } from "@/lib/merchant/caption";
 import { SHOP_ORIGIN } from "@/lib/hosts";
+import { noteFault } from "@/lib/ops/fault-words";
 import { presignPut, publicUrl } from "@/lib/storage";
 import { MEDIA_HOST } from "@/lib/storage-host";
 import { EDIT_LIMITS, editFailCode, type EditSpec } from "./spec";
@@ -63,6 +64,7 @@ export async function sweepEdits(now = Date.now()): Promise<void> {
     const chunks = s.aiChunks;
     const moved = await db.videoEdit.updateMany({ where: { id: s.id, status: "RUNNING" }, data: { status: last ? "FAILED" : "QUEUED", claimedAt: null, error: "timeout", note: last ? "failed" : null, aiChunks: 0 } });
     // A second try reads the speech again: what the first one counted is given back.
+    if (moved.count === 1 && last) noteFault("video", "edit timeout", s.tenantId);
     if (moved.count === 1) await giveBackSpeech(s.tenantId, chunks, s.createdAt);
   }
 }
@@ -129,6 +131,8 @@ export async function reportEdit(id: string, body: { url?: unknown; code?: unkno
   const last = code !== "failed" || job.tries >= EDIT_MAX_TRIES;
   const chunks = job.aiChunks;
   const moved = await db.videoEdit.updateMany({ where: { id, status: "RUNNING" }, data: { status: last ? "FAILED" : "QUEUED", claimedAt: null, error: code, note: last ? code : null, aiChunks: 0 } });
+  // A file that is too long or unreadable is the person's own file, and they are told in the chat.
+  if (moved.count === 1 && last && code === "failed") noteFault("video", "edit failed", job.tenantId);
   if (moved.count === 1) await giveBackSpeech(job.tenantId, chunks, job.createdAt);
   return { ok: true };
 }

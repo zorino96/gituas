@@ -1,7 +1,8 @@
 // The database side of "Newest and best": the ModelOverlay table (one overlay row, one row per run, one per proposal) and the
-// owner's tenant (the OLDEST tenant, the same convention as src/lib/ops-log.ts) that AuditLog rows and the report thread hang on.
+// platform owner's workspace (ops/platform-owner.ts) that AuditLog rows and the report thread hang on.
 
 import { db } from "@/lib/db";
+import { platformOwner } from "@/lib/ops/platform-owner";
 import { emptyOverlay, sanitizeOverlay, sanitizePictureMakers, type Overlay, type PictureMaker } from "../overlay-state";
 
 import type { Change, Option, Proposal } from "./plan";
@@ -105,10 +106,9 @@ export async function saveProposal(sp: StoredProposal): Promise<void> {
   await db.modelOverlay.upsert({ where: { key }, create: { key, kind: "proposal", data }, update: { data } });
 }
 
-/** The owner's workspace: the oldest tenant. null when there is none (the job then writes no audit rows and tells nobody). */
+/** The platform owner's workspace. null when there is none (the job then writes no audit rows and tells nobody). */
 export async function ownerTenantId(): Promise<string | null> {
-  const t = await db.tenant.findFirst({ orderBy: { createdAt: "asc" }, select: { id: true } });
-  return t?.id ?? null;
+  return (await platformOwner())?.tenantId ?? null;
 }
 
 /** An AuditLog row on the owner's tenant. Never throws. */

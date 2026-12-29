@@ -10,6 +10,7 @@ import { completeJson } from "@/lib/ai/provider";
 import { db } from "@/lib/db";
 import { isJpegPath, isOwnBlobUrl } from "@/lib/merchant/caption";
 import { publishForWorkspace, type PublishInput } from "@/lib/merchant/publish-core";
+import { noteFault } from "@/lib/ops/fault-words";
 import { loadAutopilotSignals } from "@/lib/orders/audience";
 import { effectiveMode, isDue, isShopAutoMode, pickProduct, SLOT_GUARD_MS, slotHours } from "./autopilot-plan";
 import { cityHashtags } from "@/lib/orders/hashtags";
@@ -161,6 +162,8 @@ async function runStore(store: {
       metadata: { productId: full.id, result: (Array.isArray(r) ? r : [r]) as unknown as Prisma.InputJsonValue },
     },
   });
+  // Rows per platform were told by the publish core; a post refused before it got that far was not.
+  if (!ok && !Array.isArray(r)) noteFault("publish", "autopilot refused", store.tenantId);
   if (tgChats.length) await postToChannels(store, full, caption, tags, draft.media, tgChats);
   return ok ? "published" : "failed";
 }
@@ -204,6 +207,7 @@ async function postToChannels(
         metadata: { productId: full.id, result: (Array.isArray(r) ? r : [r]) as unknown as Prisma.InputJsonValue },
       },
     });
+    if (!ok && !Array.isArray(r)) noteFault("publish", "autopilot telegram refused", store.tenantId);
   } catch (e) {
     console.error("[shop-autopilot] telegram post failed:", e instanceof Error ? e.message : "unknown error");
   }

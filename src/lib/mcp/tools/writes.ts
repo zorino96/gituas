@@ -11,7 +11,7 @@
 // YouTube (post_now only) is not a chat tool: it is uploaded through the merchant Publish path (publishForWorkspace), with the title, privacy
 // and made-for-kids answers the AI app must get from the user, kept private while public uploads are coming soon.
 import { z } from "zod";
-import { cleanOutbound, ownerCorpus } from "@/lib/chat/guard";
+import { cleanOutbound, ownerCorpus, stripInvisible } from "@/lib/chat/guard";
 import { ToolRefusal, type ChatAttachment, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { WRITE_TOOLS } from "@/lib/chat/tools/writes";
 import { wrapForModel } from "@/lib/chat/wrap";
@@ -33,6 +33,7 @@ import { isSkippedTime, localToUtc, MIN_LEAD_MS, utcToLocal } from "@/lib/mercha
 import { canUseAssistant } from "@/lib/workspace/roles";
 import { roleMayUse } from "@/lib/workspace/tool-access";
 import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
+import { ordinaryRefusal, TOLD_BY_PUBLISH } from "@/lib/ops/fault-words";
 import { ACCOUNT_ARGS, chosenAccounts } from "@/lib/tools/accounts-arg";
 import { prepareTikTok, prepareYouTube, tiktokLink, uploadYouTube, type TikTokPrep, type Who, type YouTubePrep } from "@/lib/tools/publish-extra";
 import { head, isStorageHost } from "@/lib/storage";
@@ -55,6 +56,8 @@ const CAROUSEL_MIN = 2;
 const CAROUSEL_MAX = 10;
 /** The argument of the chat's post tools that carries the list of attachment ids of a carousel ("a1", "a2", ... in order). */
 const CHAT_LIST_ARG = "medias";
+/** A field a message is nothing without, by the kind that uses it: when the cleaning takes it, the refusal must say so. */
+const NEEDED_ADDRESS: Record<string, { kind: string; what: string }> = { url: { kind: "cta_url", what: "link" }, contact_phone: { kind: "contact", what: "phone number" } };
 const EXT_TYPE: Record<string, { type: string; kind: "image" | "video" }> = {
   jpg: { type: "image/jpeg", kind: "image" },
   jpeg: { type: "image/jpeg", kind: "image" },
@@ -354,7 +357,9 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   const risk = spec.kind === "post" ? "public" : spec.kind === "change" ? "settings" : "outbound";
   // `shown` is what the AI app reads on top of `text`; it holds the TikTok link, which must never reach the audit log.
   const done = async (ok: boolean, text: string, reason?: string, shown = ""): Promise<McpToolResult> => {
-    await audit(c, spec.name, risk, ok, { rid, result: ok ? text : undefined, reason });
+    // A publish that failed was told by the publish core, and a closed window is no fault.
+    const told = !ok && reason === "failed" && (TOLD_BY_PUBLISH.has(spec.name) || ordinaryRefusal(text));
+    await audit(c, spec.name, risk, ok, { rid, result: ok ? text : undefined, reason, ...(told ? { told } : {}) });
     return ok ? { text: text + shown } : refuse(text);
   };
 
@@ -445,6 +450,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     const data = { ...(parsed.data as Record<string, unknown>) };
     // For a setting an empty text means "clear it", so one that held only such words must not arrive empty.
     let emptied = false;
+    let lost = "";
     for (const f of spec.chat.textFields ?? []) {
       const before = data[f];
       const cleaned = (text: string): string => {
@@ -457,15 +463,23 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
         // A text inside a list ("items.*.text"): cleaned wherever it stands.
         const [top, ...path] = f.split(".");
         if (top in data) data[top] = mapPath(data[top], path, cleaned);
-      } else if (typeof before === "string") data[f] = cleaned(before);
+      } else if (typeof before === "string") {
+        const after = cleaned(before);
+        const needed = NEEDED_ADDRESS[f];
+        if (needed && data.kind === needed.kind && after.replace(/\s+/g, " ") !== stripInvisible(before).trim().replace(/\s+/g, " ")) lost = needed.what;
+        data[f] = after;
+      }
       // A list of words (the values of a WhatsApp template) is cleaned value by value.
       else if (Array.isArray(before) && before.every((x) => typeof x === "string")) data[f] = (before as string[]).map(cleaned);
     }
+    if (lost) return refuse(`A ${lost} the owner did not write is removed from what an AI app sends, so nothing was sent. The owner can send it from the Gituas app or from their phone.`);
     const clean = stripped ? spec.chat.schema.safeParse(data) : parsed;
     if (!clean.success || (emptied && spec.kind === "change")) return refuse("Nothing was left of the text after links, phone numbers and @handles were removed. Write it without them.");
     // Safety net: if the chat tool's schema drops the list, the post must not go out with only the first file.
     if (carousel) {
-      const kept = (clean.data as Record<string, unknown>)[CHAT_LIST_ARG];
+      // post_tiktok's chat tool calls its list "media".
+      const sent = clean.data as Record<string, unknown>;
+      const kept = sent[CHAT_LIST_ARG] ?? sent.media;
       if (!Array.isArray(kept) || kept.length !== carousel.length) return refuse(w.refuse.carouselNotApplied);
     }
     // Safety net: if the chat tool's schema ever drops the story setting, the post must not go out as a normal one. post_now's tool writes
@@ -552,7 +566,10 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   const warn = monthWarning(auth.tenantId, spec.kind, slots.used, undefined, auth.client);
   const body = { ok: true, tool: spec.name, ...(story ? { surface: "story" } : {}), ...(carousel ? { carousel: carousel.length } : {}), ...(Array.isArray(posts) ? { posts } : {}), ...(detail ? { result: detail } : {}), ...(ytData ? { youtube: ytData } : {}), ...(warn ? { free_left: warn.free_left, free_left_for: warn.kind } : {}), ...(left ? { leftToday: spec.kind === "post" ? { posts: left.posts, changes: left.changes } : spec.kind === "change" ? { changes: left.changes } : { repliesAndMessages: left.outbound, changes: left.changes } } : {}) };
   const warnNote = warn ? `\n${warn.sentence}` : "";
-  const storyNote = story ? `\nThis is a Story: it is public for 24 hours and has no caption${storyCaptionDropped ? " (the caption you gave was not used)" : ""}. Do not call it a post.` : "";
+  // A Story takes neither of these two settings of post_now and schedule_post: said, never dropped without a word (post_instagram names its own).
+  const unused = story && (spec.name === "post_now" || spec.name === "schedule_post") ? [...(args.facebook_video === "reel" || args.facebook_video === "video" ? ["facebook_video"] : []), ...(args.ai_generated === true ? ["ai_generated (the AI label)"] : [])] : [];
+  const unusedNote = unused.length ? ` ${unused.join(" and ")} ${unused.length > 1 ? "were" : "was"} not used: a Story has no such setting.` : "";
+  const storyNote = story ? `\nThis is a Story: it is public for 24 hours and has no caption${storyCaptionDropped ? " (the caption you gave was not used)" : ""}. Do not call it a post.${unusedNote}` : "";
   const carouselNote = carousel ? `\nThis is one carousel post of ${carousel.length} files, in the order given. Do not call it several posts.` : "";
   const note = stripped ? "\nLinks, phone numbers or @handles in your text were removed because only the owner may add them." : "";
   // Facebook / Instagram are posted; the TikTok part, if asked for, is a link for the person.

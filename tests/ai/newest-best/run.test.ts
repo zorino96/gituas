@@ -31,7 +31,8 @@ const db = vi.hoisted(() => {
       }),
       deleteMany: vi.fn(async ({ where }: { where: { key: string } }) => (guard(), store.rows.delete(where.key))),
     },
-    tenant: { findFirst: vi.fn(async () => ({ id: "owner-t" })) },
+    user: { findMany: vi.fn(async () => [{ id: "boss", email: "boss@example.test" }]) },
+    membership: { findFirst: vi.fn(async () => ({ tenantId: "owner-t" })) },
     auditLog: { create: vi.fn(async ({ data }: { data: { action: string } }) => void store.audit.push(data)) },
   };
 });
@@ -60,9 +61,11 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetOverlay();
   process.env.CRON_SECRET = "s3cret";
+  process.env.PLATFORM_OWNER_EMAIL = "boss@example.test";
 });
 afterEach(() => {
   delete process.env.CRON_SECRET;
+  delete process.env.PLATFORM_OWNER_EMAIL;
   vi.unstubAllGlobals();
 });
 

@@ -161,6 +161,8 @@ export const post_youtube: WriteTool = defineWrite({
   async execute(ctx, args) {
     const prep = await youtubePrep(ctx, args);
     const l = ctx.lang;
+    // Another audience than the one asked for: the reason goes with the answer, not only onto the card.
+    const why = prep.privacy !== prep.asked ? ` ${T.ytPrivate[l]}` : "";
     if (args.when !== undefined) {
       // Kept for later exactly as the Publish screen keeps it: the same checks, the same row, the same clock.
       const kept = await schedulePublishAction(
@@ -188,7 +190,7 @@ export const post_youtube: WriteTool = defineWrite({
       const t = dict(l);
       return {
         ok: true,
-        text: `${inZone(t.assistant.done.scheduled(args.when.slice(0, 16).replace("T", " ")), currentZone(), t)}\nYouTube: ${privacyWord(prep.privacy, l)}`,
+        text: `${inZone(t.assistant.done.scheduled(args.when.slice(0, 16).replace("T", " ")), currentZone(), t)}\nYouTube: ${privacyWord(prep.privacy, l)}.${why}`,
         data: { platform: "youtube", scheduled: { id: kept.id, runAt: kept.runAt }, privacy: prep.privacy },
       };
     }
@@ -196,7 +198,7 @@ export const post_youtube: WriteTool = defineWrite({
     if (!r.ok) return { ok: false, text: r.sentence };
     const url = typeof r.data.url === "string" ? ` ${r.data.url}` : "";
     const short = r.data.short === true ? ` ${T.ytShort[l]}` : "";
-    return { ok: true, text: `${T.ytDone[l]}: ${privacyWord(String(r.data.privacy), l)}.${url}${short}`, data: r.data };
+    return { ok: true, text: `${T.ytDone[l]}: ${privacyWord(String(r.data.privacy), l)}.${url}${short}${why}`, data: r.data };
   },
 });
 

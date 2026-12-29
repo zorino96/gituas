@@ -2,12 +2,15 @@
 //   tickWatch()   called every minute (the shop-outbox route); once per hour it looks for an emergency, and once a day, from 08:00 in
 //                 Baghdad, it sends the daily report. Safe to call as often as you like, and it never throws.
 //   dailyReport() the report alone, nothing sent or written (the watch route's ?dry=1).
-// The mail goes to OPS_ALERT_EMAIL; without it the report is only logged. Counts, tool names and ids: never a person's words.
+// The mail goes to OPS_ALERT_EMAIL, else PLATFORM_OWNER_EMAIL; without either the report is only logged. An emergency also goes to the
+// owner's chat and devices (owner-notice.ts). Single faults are told the moment they happen (fault.ts); the hour adds how often they came back.
+// Counts, tool names and ids: never a person's words.
 //
 // What it remembers lives in ModelOverlay (the platform-wide key/JSON table; AuditLog needs a workspace), kind "watch":
 //   watch:hour:<day>T<hour>   the claim: one tick an hour does the work
 //   watch:day:<day>           written once the report went out, with the day's counts (the next day compares with them)
-//   watch:alert:<id>:<day>    an urgent mail that went out: at most one per signal per day
+//   watch:alert:<id>:<day>    an urgent mail that went out: at most one per signal per day (refused MCP calls: one per fault per day)
+// The refused MCP calls it reads are counted in Usage (refusals.ts).
 
 import { Prisma } from "@/generated/prisma/client";
 import { notALostPost } from "@/lib/chat/health/shop";
@@ -17,13 +20,16 @@ import { remainingOf } from "@/lib/chat/turn";
 import { QUICK_IDS } from "@/lib/chat/types";
 import { baghdadClock } from "@/lib/coach/week";
 import { db } from "@/lib/db";
-import { sendEmail } from "@/lib/mailer";
 import { classifyFailure } from "@/lib/publishers/failure";
 
+import { FAULT_KINDS, faultTold, tellRepeats } from "./fault";
+import { mailOwner, noteInChat, pushOwner } from "./owner-notice";
+import { purgeRefusals, refusalsIn } from "./refusals";
 import {
   ALERTS,
   chatFaults,
   findings,
+  refusalHits,
   reportOf,
   sameWords,
   sharpRise,
@@ -33,6 +39,7 @@ import {
   TRIED_AGAIN_MS,
   triedAgain,
   unfinishedConnects,
+  urgentRefusals,
   webhooksSilent,
   type AlertId,
   type Attempt,
@@ -248,6 +255,12 @@ export async function dailyReport(now: number): Promise<{ subject: string; text:
     }
   };
   // One after the other: a report is in no hurry and must not take the shops' database connections.
+  await check("mcp_refused", async () => {
+    const [a, b] = [await refusalsIn(cur.from, cur.to), await refusalsIn(prev.from, prev.to)];
+    put("mcp_refused", refusalHits(a), refusalHits(b));
+    const all = (rows: typeof a) => rows.reduce((n, r) => n + r.n, 0);
+    main.refused = { now: all(a), before: all(b) };
+  });
   await check("publish", async () => {
     const [a, b] = [await publishHits(cur), await publishHits(prev)];
     put("publish", a.hits, b.hits);
@@ -299,8 +312,11 @@ export async function dailyReport(now: number): Promise<{ subject: string; text:
 
 // ---------------------------------------------------------------- the hourly emergencies ----------------------------------------------------------------
 
-export async function urgentAlerts(now: number): Promise<{ id: AlertId; text: string }[]> {
-  const out: { id: AlertId; text: string }[] = [];
+/** `key`: what is told once a day, when it is narrower than the signal itself. */
+type Urgent = { id: AlertId | "mcp_refused"; key?: string; text: string };
+
+export async function urgentAlerts(now: number): Promise<Urgent[]> {
+  const out: Urgent[] = [];
   /** `f` answers the number to tell, or null when all is well. */
   const look = async (id: AlertId, f: () => Promise<number | null>) => {
     try {
@@ -338,27 +354,40 @@ export async function urgentAlerts(now: number): Promise<{ id: AlertId; text: st
     for (let d = 1; d <= 7; d++) past.push(await arrived(silent, d));
     return webhooksSilent(0, past) ? silent : null;
   });
+  try {
+    // The last full hour and the running one.
+    for (const a of urgentRefusals(await refusalsIn(now - HOUR, now + HOUR))) {
+      // A fault of our own was told the moment it happened: not a second time.
+      const own = /^mcp_refused:(\S+) (\S+)$/.exec(a.key);
+      // An "internal" may have been told under the write's own key.
+      const keys = own ? [`mcp ${own[1]} ${own[2]}`, ...(own[2] === "internal" ? [`mcp ${own[1]} error`] : [])] : [];
+      let told = false;
+      for (const k of keys) told ||= await faultTold(k, now).catch(() => false);
+      if (told) continue;
+      out.push({ id: "mcp_refused", ...a });
+    }
+  } catch (e) {
+    console.error("[watch] urgent check failed:", "mcp_refused", errName(e));
+  }
   return out;
 }
 
 // ---------------------------------------------------------------- sending, once ----------------------------------------------------------------
 
-/** True when it went out, or was logged because no address is set. */
-async function deliver(subject: string, text: string): Promise<boolean> {
-  const to = process.env.OPS_ALERT_EMAIL?.trim();
-  if (!to) {
-    console.log(`[watch] OPS_ALERT_EMAIL is not set, the report is only here:\n${subject}\n${text}`);
-    return true;
-  }
-  const safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const { ok } = await sendEmail({
-    to,
-    subject,
-    text,
-    html: `<!doctype html><html lang="ckb" dir="rtl"><body style="margin:0;padding:24px;font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.8"><div style="white-space:pre-wrap">${safe}</div></body></html>`,
-  });
-  if (!ok) console.error("[watch] the mail could not be sent, the next hour tries again");
-  return ok;
+/** The mail alone. "nobody": no address is set, the text is only in the log. */
+async function deliver(subject: string, text: string): Promise<"sent" | "failed" | "nobody"> {
+  const sent = await mailOwner(subject, text);
+  if (sent === "nobody") console.log(`[watch] OPS_ALERT_EMAIL and PLATFORM_OWNER_EMAIL are not set, this is only here:\n${subject}\n${text}`);
+  if (sent === "failed") console.error("[watch] the mail could not be sent, the next hour tries again");
+  return sent;
+}
+
+/** An emergency goes all three ways. False when it reached nobody: the next hour tries again. */
+async function alarm(tag: string, text: string): Promise<boolean> {
+  const chat = await noteInChat(text).catch(() => null);
+  const pushed = chat ? await pushOwner(chat, text, tag).catch(() => false) : false;
+  const mail = await deliver("گیتواس، بەپەلە: پێویستە ئێستا سەیر بکرێت", text);
+  return !!chat || pushed || mail === "sent";
 }
 
 const seen = async (key: string): Promise<boolean> => !!(await db.modelOverlay.findUnique({ where: { key }, select: { key: true } }));
@@ -379,13 +408,17 @@ export async function tickWatch(now: number = Date.now()): Promise<"idle" | "ran
     if (!mine) return "idle";
     // Sent first, remembered after: a server restart in between can repeat a mail, never lose one.
     for (const a of await urgentAlerts(now)) {
-      const key = `watch:alert:${a.id}:${day}`;
-      if (!(await seen(key)) && (await deliver("گیتواس، بەپەلە: پێویستە ئێستا سەیر بکرێت", a.text))) await write(key);
+      const key = `watch:alert:${a.key ?? a.id}:${day}`;
+      if (!(await seen(key)) && (await alarm(key, a.text))) await write(key);
     }
+    await tellRepeats(now).catch((e) => console.error("[watch] the repeated faults were not told:", errName(e)));
     if (hour >= REPORT_FROM_HOUR && !(await seen(`watch:day:${day}`))) {
       const r = await dailyReport(now);
-      if (await deliver(r.subject, r.text)) await write(`watch:day:${day}`, { counts: r.counts as Prisma.InputJsonObject });
+      // With no address the report is in the log and its counts are still kept for tomorrow's comparison.
+      if ((await deliver(r.subject, r.text)) !== "failed") await write(`watch:day:${day}`, { counts: r.counts as Prisma.InputJsonObject });
       await db.modelOverlay.deleteMany({ where: { kind: KIND, createdAt: { lt: new Date(now - 14 * DAY) } } });
+      await db.modelOverlay.deleteMany({ where: { kind: { in: FAULT_KINDS }, createdAt: { lt: new Date(now - 14 * DAY) } } });
+      await purgeRefusals(now - 14 * DAY);
     }
     return "ran";
   } catch (e) {

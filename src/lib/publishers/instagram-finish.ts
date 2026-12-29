@@ -7,6 +7,7 @@
 // goes out twice.
 import { db } from "@/lib/db";
 import { withAccounts } from "@/lib/oauth/account-scope";
+import { noteFault, publishDetail } from "@/lib/ops/fault-words";
 import { apiErrorText } from "./failure";
 import { getIgCred, igNotReadyYet, V } from "./instagram";
 
@@ -51,6 +52,7 @@ async function fail(row: { id: string; tenantId: string; igUserId: string }, las
   await db.auditLog.create({
     data: { tenantId: row.tenantId, actor: "SYSTEM", action: "app.publish_failed", reasoning: "Failed to publish to IG after Instagram processed the post.", metadata: { target: "IG", accountId: row.igUserId, error: lastError, late: true } },
   });
+  noteFault("publish", publishDetail("IG", lastError), row.tenantId);
   return 1;
 }
 

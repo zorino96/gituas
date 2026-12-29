@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useCookieLang } from "@/lib/i18n/cookie-lang";
 import { ERROR_WORDS } from "@/lib/i18n/error-words";
 import { dirOf } from "@/lib/i18n/lang";
+import { sendFaultBeacon } from "@/lib/ops/beacon";
 
 /** A page crashed: say so in the visitor's language and offer a retry. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -12,6 +13,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   const w = ERROR_WORDS[lang];
   useEffect(() => {
     console.error(error);
+    sendFaultBeacon(error);
   }, [error]);
   return (
     <main dir={dirOf(lang)} lang={lang} style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box", textAlign: "center", background: "#fafafa", color: "#09090b", fontFamily: "system-ui, sans-serif" }}>

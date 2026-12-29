@@ -15,6 +15,7 @@ import type { Lang } from "@/lib/i18n/lang";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { confirmTokenArg, requireConfirm } from "./confirm-token";
+import { refuseSeveral } from "./one-account";
 import { defineWrite, ToolRefusal, type Card, type ToolCtx, type WriteResult, type WriteTool } from "../types";
 
 /** Kept local: writes-common pulls in the session code, and the tool list must stay light. */
@@ -393,12 +394,14 @@ export const setIceBreakers = defineWrite({
   risk: "standing",
   label: (lang) => LABEL[lang],
   async card(ctx, args) {
+    await refuseSeveral(ctx, "META_INSTAGRAM");
     return card(t("igIceTitle", ctx), [
       [t("questions", ctx), args.ice_breakers.length ? args.ice_breakers.map((q) => q.question).join(" | ") : t("igIceRemove", ctx)],
       [t("note", ctx), t("igIceNote", ctx)],
     ]);
   },
   async execute(ctx, args) {
+    await refuseSeveral(ctx, "META_INSTAGRAM");
     const { saveIceBreakers } = await import("@/lib/publishers/instagram-profile");
     const r = await saveIceBreakers(ctx.tenantId, args.ice_breakers);
     if (!r.ok) return fail(igProfileError(ctx, r.error));
@@ -420,12 +423,14 @@ export const setPersistentMenu = defineWrite({
   risk: "standing",
   label: (lang) => LABEL[lang],
   async card(ctx, args) {
+    await refuseSeveral(ctx, "META_INSTAGRAM");
     return card(t("menuTitle", ctx), [
       [t("items", ctx), args.persistent_menu.length ? args.persistent_menu.map((m) => `${m.title} (${m.type})`).join(" | ") : t("menuRemove", ctx)],
       [t("note", ctx), t("menuNote", ctx)],
     ]);
   },
   async execute(ctx, args) {
+    await refuseSeveral(ctx, "META_INSTAGRAM");
     const { savePersistentMenu } = await import("@/lib/publishers/instagram-profile");
     const r = await savePersistentMenu(ctx.tenantId, args.persistent_menu);
     if (!r.ok) return fail(igProfileError(ctx, r.error));

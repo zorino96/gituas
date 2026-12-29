@@ -28,6 +28,7 @@ import { errorText, say } from "./text";
 import { withTimeout } from "./util";
 import { verifyChange } from "./verify";
 import type { Lang } from "@/lib/i18n/lang";
+import { noteFault, ordinaryRefusal, TOLD_BY_PUBLISH } from "@/lib/ops/fault-words";
 import { isWriteTool, ToolRefusal, type ChatAttachment, type ChatKind, type ChatTool, type RunDecisionResponse, type ToolCtx, type VerifyReport, type ViewBlock, type WriteResult, type WriteTool } from "./types";
 
 /** Who is acting: everything here comes from the session, never from the request body. */
@@ -140,13 +141,19 @@ export async function executeClaimedRun(i: {
     }
     // The wait ended while the tool may still be working (a post being published, a picture being made): the change may be made
     // after all. The counters are kept, the card says so, and the model is told not to repeat it.
-    if (e instanceof Error && e.name === "TimeoutError") return fail(say("unknownOutcome", actor.lang), { unknownOutcome: true });
+    if (e instanceof Error && e.name === "TimeoutError") {
+      const timedOut = await fail(say("unknownOutcome", actor.lang), { unknownOutcome: true });
+      noteFault("chat", `${tool.name} timeout`, actor.tenantId);
+      return timedOut;
+    }
     console.error("[chat] tool failed:", tool.name, e instanceof Error ? e.name : "unknown");
     return fail(errorText("internal", actor.lang));
   }
   if (!result.ok) {
     await refund();
-    return fail(result.text);
+    const refused = await fail(result.text);
+    if (!TOLD_BY_PUBLISH.has(tool.name) && !ordinaryRefusal(result.text)) noteFault("chat", `${tool.name} failed`, actor.tenantId);
+    return refused;
   }
   const media = result.media ? { ...result.media } : undefined;
   // The picture's id is chosen from the thread as it is NOW (the person may have attached files while it was being made).

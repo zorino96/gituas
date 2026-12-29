@@ -5,7 +5,8 @@ vi.mock("@/lib/chat/store", () => ({ appendMessage: vi.fn(), createThread: vi.fn
 vi.mock("@/lib/mailer", () => ({ sendEmail: vi.fn() }));
 vi.mock("@/lib/push/notify", () => ({ notifyTurn: vi.fn() }));
 
-import { reportText } from "@/lib/ai/newest-best/notice";
+import { notifyOwner, reportText } from "@/lib/ai/newest-best/notice";
+import { sendEmail } from "@/lib/mailer";
 
 const report = {
   at: "2026-12-11T04:30:00.000Z",
@@ -28,5 +29,14 @@ describe("the owner's report", () => {
       expect(t).toContain("0.020");
     }
     expect(reportText(report, "ckb")).toContain("نوێترین و گونجاوترین");
+  });
+});
+
+describe("who is told", () => {
+  it("is nobody when there is no platform owner: no other workspace, no other address", async () => {
+    vi.stubEnv("PLATFORM_OWNER_EMAIL", "");
+    expect(await notifyOwner(report)).toEqual({ chat: false, push: false, email: false });
+    expect(sendEmail).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 });

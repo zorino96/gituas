@@ -9,6 +9,7 @@
 //  - A failure is recorded on the row (FAILED / SKIPPED + a short reason) and in the audit log; it never blocks or undoes the status change.
 
 import { db } from "@/lib/db";
+import { noteFault } from "@/lib/ops/fault-words";
 import { listWaTemplatesFor, connected, sendWaTemplateMessage, type WaTemplateReason } from "@/lib/whatsapp/template-send";
 import { buyerCandidates, cleanSettings, isNoticeStatus, noticeValues, NOTICE_STATUSES, type NoticeSettings, type NoticeStatus } from "./notice-rules";
 
@@ -120,6 +121,7 @@ export async function sendOrderNotice(args: { tenantId: string; orderId: string;
   const result = outcome.ok ? "SENT" : SKIPPED.has(outcome.reason) ? "SKIPPED" : "FAILED";
   const reason = outcome.ok ? null : outcome.reason;
   await db.orderNotice.update({ where: { id: rowId }, data: { result, reason } });
+  if (result === "FAILED") noteFault("notice", `whatsapp ${reason}`, args.tenantId);
   await db.auditLog.create({
     data: {
       tenantId: args.tenantId,

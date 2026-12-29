@@ -10,6 +10,7 @@ import { pruneChats } from "@/lib/chat/store";
 import { freezePartnerEarnings } from "@/lib/partners/earnings-run";
 import { partnersEnabled } from "@/lib/partners/flag";
 import { pruneMcp } from "@/lib/mcp/cleanup";
+import { noteFault } from "@/lib/ops/fault-words";
 import { pruneInvites } from "@/lib/workspace/team";
 import { refreshStaleAudiences } from "@/lib/orders/ai-audience";
 import { igUpkeep } from "@/lib/publishers/ig-upkeep";
@@ -29,34 +30,35 @@ export async function GET(req: Request) {
   }
   // Renewal reminders go first: a plan that ends tomorrow is still running now, and a failure here never stops the day's work.
   const reminders = await runReminders().catch((e) => ({ error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
+  if ("error" in reminders && reminders.error) noteFault("cron", "renewal reminders");
   // A shop whose test codes were all revoked or expired drops back to Free, the way a lapsed plan does.
-  const codesEnded = await endLapsedCodes().catch((e) => ({ error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
+  const codesEnded = await endLapsedCodes().catch((e) => (noteFault("cron", "test codes"), { error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
   const billing = await expireOverdue();
   // After the lapsed plans are dropped: owners whose AI is nearly used up or used up and were not told after a message.
-  const aiRoom = await sweepAiRoom().catch((e) => ({ error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
+  const aiRoom = await sweepAiRoom().catch((e) => (noteFault("cron", "ai room"), { error: e instanceof Error ? e.message.slice(0, 160) : "failed" }));
   // Telegram owner alerts (PLAN-3): plan reminders to the owner's own chat, then the dedupe rows' prune. Flag off: one string compare.
   if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.runOwnerAlertsDaily(new Date())).catch(() => {});
-  const youtube = await youtubeUpkeep().catch((e) => ({ error: e instanceof Error ? e.message : "failed" }));
-  const igRefreshed = await igUpkeep().catch(() => null);
-  const tiktok = await tiktokUpkeep().catch(() => null);
-  const audiences = await refreshStaleAudiences().catch(() => -1);
-  const chats = await pruneChats().catch(() => null);
+  const youtube = await youtubeUpkeep().catch((e) => (noteFault("cron", "youtube upkeep"), { error: e instanceof Error ? e.message : "failed" }));
+  const igRefreshed = await igUpkeep().catch(() => (noteFault("cron", "instagram upkeep"), null));
+  const tiktok = await tiktokUpkeep().catch(() => (noteFault("cron", "tiktok upkeep"), null));
+  const audiences = await refreshStaleAudiences().catch(() => (noteFault("cron", "audiences"), -1));
+  const chats = await pruneChats().catch(() => (noteFault("cron", "chat cleanup"), null));
   // The owner rules' log keeps 90 days (a deleted rule's log included).
-  const ruleRunsPruned = await pruneRuleRuns().catch(() => -1);
+  const ruleRunsPruned = await pruneRuleRuns().catch(() => (noteFault("cron", "rule log cleanup"), -1));
   // Expired one-time codes and links of the MCP server.
-  const mcp = await pruneMcp().catch(() => null);
+  const mcp = await pruneMcp().catch(() => (noteFault("cron", "mcp cleanup"), null));
   // Team invites that ended more than 30 days ago.
-  const invitesPruned = await pruneInvites().catch(() => -1);
+  const invitesPruned = await pruneInvites().catch(() => (noteFault("cron", "invite cleanup"), -1));
   // OAuth connect states are used within minutes; a day-old one is a dead link.
   const statePurged = await db.oAuthState
     .deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3_600_000) } } })
     .then((r) => r.count)
-    .catch(() => -1);
+    .catch(() => (noteFault("cron", "state cleanup"), -1));
   // Partners: freeze what ended periods earned (flag off: nothing runs; never throws, never blocks the rest). At most 500 sales a run, and this
   // call waits for it at most 20 s (the run itself carries on; what it did not store is picked up by the next run).
   const partners = partnersEnabled()
     ? await Promise.race([
-        freezePartnerEarnings().catch(() => null),
+        freezePartnerEarnings().catch(() => (noteFault("cron", "partner earnings"), null)),
         new Promise<string>((res) => setTimeout(() => res("still-running"), 20_000)),
       ])
     : null;

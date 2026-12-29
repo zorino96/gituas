@@ -6,6 +6,7 @@ import { isAppOrigin, publicUrl } from "@/lib/hosts";
 import { recordConnectStep } from "@/lib/oauth/connect-steps";
 import { completeOAuth, NoAdAccountError } from "@/lib/oauth/flow";
 import { providerErrorCode } from "@/lib/oauth/callback-error";
+import { findProvider } from "@/lib/oauth/registry";
 import { AccountLimitError } from "@/lib/oauth/account-limit";
 import { oauthReturnTo } from "@/lib/oauth/return-to";
 import type { OAuthProvider } from "@/generated/prisma/client";
@@ -62,7 +63,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
     // which must not end up in the URL / browser history. Log server-side,
     // forward an opaque code.
     const msg = err instanceof Error ? err.message : "OAuth failed";
-    console.error(`[oauth:${provider}] callback failed:`, msg);
+    // The address is anybody's to write: only a provider we know is named, since the tag reaches the owner's notice.
+    console.error(`[oauth:${findProvider(upper) ? upper.toLowerCase() : "unknown"}] callback failed:`, msg);
     const code = err instanceof AccountLimitError
       ? "account_limit"
       : err instanceof NoAdAccountError

@@ -11,14 +11,14 @@ import { roleMayUse } from "@/lib/workspace/tool-access";
 import { withActor } from "@/lib/mcp/actor";
 import type { McpAuth } from "@/lib/mcp/auth";
 import { MCP_LOGO_URL, MCP_TITLE, mcpInfoUrl } from "@/lib/mcp/public-info";
-import { refusalLine } from "@/lib/mcp/refusal-log";
+import { noteCrash, noteRefusal } from "@/lib/mcp/refusal-log";
 import { hasScope, type McpScope } from "@/lib/mcp/tokens";
 import { soonRule } from "@/lib/platform/coming-soon";
 import { mcpTools } from "@/lib/mcp/tools";
 import { claudeFilesFor, claudeFileTool } from "@/lib/mcp/claude-files";
 import { openAiTools } from "@/lib/mcp/tools/chat-files";
 import { openAiText } from "@/lib/mcp/tools/text";
-import type { McpToolDef } from "@/lib/mcp/tools/types";
+import type { McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 import { SITE_ORIGIN } from "@/lib/site/langs";
 import { withZone } from "@/lib/zone-scope";
 import { UPLOAD_APP_MIME, UPLOAD_APP_URI, uploadAppHtml, uploadAppResourceMeta } from "@/lib/mcp/upload-app";
@@ -157,8 +157,15 @@ export function buildServer(auth: McpAuth, tools: McpToolDef[] = offered(auth)):
       },
       async (args: Record<string, unknown>) => {
         // The only way into a tool: as the token's person, in the token's workspace, on its clock.
-        const r = await withZone(auth.zone, () => withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.run(args ?? {}, { auth })));
-        if (r.isError) console.warn(refusalLine(tool.name, r.text));
+        let r: McpToolResult;
+        try {
+          r = await withZone(auth.zone, () => withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.run(args ?? {}, { auth })));
+        } catch (e) {
+          // The SDK still turns this into the app's answer; it is only counted here.
+          noteCrash(tool.name, auth.tenantId);
+          throw e;
+        }
+        if (r.isError) noteRefusal(tool.name, r.text, auth.tenantId, Object.keys(tool.inputSchema));
         // The one place a result is returned: chat-only names are said as an app's own for everyone (sentences.ts), then the plugin's cuts.
         const text = auth.plugin ? pluginText(appWords(r.text)) : appWords(r.text);
         const meta = { ...(auth.plugin ? pluginMeta(r.meta ?? {}) : r.meta), ...(r.needsScope && auth.client === "openai" ? signInAgain(r.needsScope) : {}) };
@@ -229,7 +236,7 @@ export async function handleMcp(req: Request, auth: McpAuth, tools: McpToolDef[]
     const { tool } = peek(text);
     if (tool && res.status === 200) {
       const answer = await res.clone().json().then((j) => String(j?.result?.isError ? j.result.content?.[0]?.text : ""), () => "");
-      if (answer.includes("Input validation error")) console.warn(refusalLine(tool, answer));
+      if (answer.includes("Input validation error")) noteRefusal(tool, answer, auth.tenantId, Object.keys(tools.find((t) => t.name === tool)?.inputSchema ?? {}));
     }
     if (res.status === 400) {
       // One line: the SDK's fixed error message and the method. Never the body, headers or tokens.

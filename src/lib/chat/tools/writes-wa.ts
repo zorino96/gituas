@@ -30,6 +30,12 @@ interface WaSend {
 /** Meta's limit for reply buttons on one WhatsApp message. */
 const WA_MAX_BUTTONS = 3;
 
+/** More than that is refused before anything is sent: the message never goes out with some of its buttons left off. */
+function refuseTooManyButtons(args: WaSend): void {
+  const n = args.buttons?.length ?? 0;
+  if (n > WA_MAX_BUTTONS) refuse(`WhatsApp takes at most ${WA_MAX_BUTTONS} reply buttons under a message and ${n} were given, so nothing was sent. Give ${WA_MAX_BUTTONS} or fewer, or send a list of choices with send_whatsapp_interactive.`);
+}
+
 /**
  * The chat a WhatsApp message would go to, looked up inside this workspace's own WhatsApp store by the reference list_conversations
  * gave. It refuses what cannot work; what it returns is safe to send to. The buyer's number comes from here and never from the model.
@@ -60,6 +66,7 @@ export async function findWhatsAppChat(ctx: ToolCtx, ref: string): Promise<WaCha
 
 /** The card: to whom (the name, never the number), what they last said and the exact words, and that the bot will stay out of the chat. */
 export async function whatsappCard(ctx: ToolCtx, args: WaSend): Promise<Card> {
+  refuseTooManyButtons(args);
   const chat = await findWhatsAppChat(ctx, args.conversation);
   const t = dict(ctx.lang);
   const last = [...chat.lines].reverse().find((l) => l.from === "them");
@@ -70,7 +77,7 @@ export async function whatsappCard(ctx: ToolCtx, args: WaSend): Promise<Card> {
   const said = last ? clip(waLabel(last, t), 200) : "";
   if (said) lines.push({ label: NEW.field.lastMessage[ctx.lang], value: said });
   lines.push({ label: NEW.field.message[ctx.lang], value: args.text });
-  if (args.buttons?.length) lines.push({ label: NEW.field.buttons[ctx.lang], value: clip(args.buttons.slice(0, WA_MAX_BUTTONS).map((b) => b.title).join(" | "), 200) });
+  if (args.buttons?.length) lines.push({ label: NEW.field.buttons[ctx.lang], value: clip(args.buttons.map((b) => b.title).join(" | "), 200) });
   // sendWhatsAppAction pauses the thread after a manual reply: the person should know before pressing Confirm.
   lines.push({ label: NEW.field.note[ctx.lang], value: NEW.waBotPaused[ctx.lang] });
   return { title: NEW.title.sendMessage[ctx.lang], lines };
@@ -78,8 +85,9 @@ export async function whatsappCard(ctx: ToolCtx, args: WaSend): Promise<Card> {
 
 /** Looked at again (a card can wait for its Confirm), then sent by the screen's action to the number the chat was found by. */
 export async function whatsappSend(ctx: ToolCtx, args: WaSend): Promise<WriteResult> {
+  refuseTooManyButtons(args);
   const chat = await findWhatsAppChat(ctx, args.conversation);
-  const buttons = (args.buttons ?? []).slice(0, WA_MAX_BUTTONS);
+  const buttons = args.buttons ?? [];
   const r = buttons.length ? await sendWhatsAppButtonsAction(chat.buyerId, args.text, buttons.map((b) => ({ title: b.title, id: b.payload }))) : await sendWhatsAppAction(chat.buyerId, args.text);
   return r.ok ? { ok: true, text: NEW.done.sent[ctx.lang] } : { ok: false, text: r.error };
 }

@@ -13,6 +13,7 @@ import type { Lang } from "@/lib/i18n/lang";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { chosenAccounts } from "@/lib/tools/accounts-arg";
 import { confirmTokenArg, requireConfirm } from "./confirm-token";
+import { refuseSeveral } from "./one-account";
 import { defineRead, defineWrite, ToolRefusal, type Card, type ReadResult, type ReadTool, type ToolCtx, type WriteResult, type WriteTool } from "../types";
 
 const words = (ckb: string, ar: string, en: string): Record<Lang, string> => ({ ckb, ar, en });
@@ -276,9 +277,11 @@ export const setMessengerProfile = defineWrite({
     if (args.persistent_menu) lines.push([t("menu", ctx), args.persistent_menu.length ? args.persistent_menu.map((m) => `${m.title} (${m.type})`).join(" | ") : t("remove", ctx)]);
     if (!lines.length) refuse("Nothing to change: give at least one of get_started, greeting, ice_breakers or persistent_menu.");
     lines.push([t("note", ctx), t("profileNote", ctx)]);
+    await refuseSeveral(ctx, "META_FACEBOOK");
     return card(t("profileTitle", ctx), lines);
   },
   async execute(ctx, args) {
+    await refuseSeveral(ctx, "META_FACEBOOK");
     const [{ saveMessengerProfile }, { payloadFor }] = await Promise.all([import("@/lib/publishers/messenger-profile"), import("@/lib/shop/quick-replies")]);
     const getStarted = args.get_started ? (args.get_started.enabled ? args.get_started.payload || payloadFor("order", ctx.lang) : "") : undefined;
     const r = await saveMessengerProfile(ctx.tenantId, { getStarted, greeting: args.greeting, iceBreakers: args.ice_breakers, persistentMenu: args.persistent_menu });
@@ -324,9 +327,11 @@ export const updatePageInfo = defineWrite({
     if (args.emails !== undefined) lines.push([t("emails", ctx), args.emails.join(", ")]);
     if (args.hours !== undefined) lines.push([t("hours", ctx), args.hours.length ? args.hours.map((h) => `${h.day} ${h.open}-${h.close}`).join(", ") : t("clearHours", ctx)]);
     lines.push([t("note", ctx), t("infoNote", ctx)]);
+    await refuseSeveral(ctx, "META_FACEBOOK");
     return card(t("infoTitle", ctx), lines);
   },
   async execute(ctx, args) {
+    await refuseSeveral(ctx, "META_FACEBOOK");
     const { updatePageInfo: save } = await import("@/lib/publishers/facebook-manage");
     const r = await save(ctx.tenantId, args);
     return r.ok ? ok(s("infoSaved", ctx), { changed: r.data?.changed }) : fail(r.error ?? "Facebook refused.");
@@ -447,6 +452,7 @@ export const postFacebookGeo = defineWrite({
   label: (lang) => T.working[lang],
   async card(ctx, args) {
     if (args.link && !/^https:\/\//i.test(args.link)) refuse("The link must start with https://.");
+    await refuseSeveral(ctx, "META_FACEBOOK");
     return card(t("geoTitle", ctx), [
       [t("text", ctx), clip(args.text, 400)],
       [t("countries", ctx), args.countries.map((c) => c.toUpperCase()).join(", ")],
@@ -455,6 +461,7 @@ export const postFacebookGeo = defineWrite({
     ]);
   },
   async execute(ctx, args) {
+    await refuseSeveral(ctx, "META_FACEBOOK");
     const { publishGeoPost } = await import("@/lib/publishers/facebook-manage");
     const r = await publishGeoPost(ctx.tenantId, { message: args.text, link: args.link, countries: args.countries });
     return r.ok ? ok(s("geoPosted", ctx), { posts: [{ platform: "facebook", id: r.data?.id, countries: args.countries.map((c) => c.toUpperCase()) }] }) : fail(r.error ?? "Facebook refused.");

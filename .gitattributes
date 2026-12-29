@@ -1,0 +1,2 @@
+# Snapshots are written with LF: without this a fresh checkout on Windows changes them on the first test run and the deploy stops.
+*.snap text eol=lf

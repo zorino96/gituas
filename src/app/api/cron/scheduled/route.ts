@@ -11,6 +11,7 @@ import { finishPendingInstagram } from "@/lib/publishers/instagram-finish";
 import { pollStudio } from "@/lib/studio/jobs";
 import { moveChatJob, settleChatJobs, tellPostEnded } from "@/lib/chat/jobs";
 import { runCommentBatches } from "@/lib/comments/batch";
+import { noteFault } from "@/lib/ops/fault-words";
 import { telegramEnabled } from "@/lib/telegram/flag";
 import { runTelegramTick } from "@/lib/telegram/tick";
 
@@ -32,6 +33,8 @@ async function write(p: { id: string; tenantId: string; createdById: string; inp
   const save = () => db.scheduledPost.update({ where, data });
   // Tried twice: an answer that is lost here would turn a post that is out into one that "may be out".
   await save().catch(() => new Promise((r) => setTimeout(r, 1_000)).then(save));
+  // A post with answers per platform was told by the publish core: only one that never got that far is new here.
+  if (!turn.wait && turn.status === "FAILED" && !turn.outcomes) noteFault("scheduled", "not run", p.tenantId);
   if (turn.wait) await moveChatJob({ tenantId: p.tenantId, kind: "scheduled", jobId: p.id, dueAt: turn.at });
   // A post scheduled in a chat is announced there by settleChatJobs; one from the Publish screen has only this push.
   else if (turn.lastError) await tellPostEnded({ ...p, ...turn });
@@ -50,13 +53,13 @@ export async function GET(req: Request) {
   // The independent sub-jobs start together so the slowest one sets the time, not the sum; each one's
   // failure is caught on its own and never stops the others or the scheduled posts below.
   // AI video ads: the day's videos, one script and voice, posts of rendered videos (takes most of the minute).
-  const videosP = tickAdVideos({ deadline: Date.now() + 52_000 }).catch(() => ({}) as Record<string, number>);
+  const videosP = tickAdVideos({ deadline: Date.now() + 52_000 }).catch(() => (noteFault("cron", "ad videos"), {} as Record<string, number>));
   // Instagram videos that were still processing when they were published: finish the ready ones.
-  const instagramP = finishPendingInstagram().catch(() => ({ published: 0, failed: 0, waiting: 0 }));
+  const instagramP = finishPendingInstagram().catch(() => (noteFault("cron", "instagram finishing"), { published: 0, failed: 0, waiting: 0 }));
   // Studio pictures whose Higgsfield webhook did not arrive, and renders that were cut.
-  const studioP = pollStudio().catch(() => ({ checked: 0 }));
+  const studioP = pollStudio().catch(() => (noteFault("cron", "studio pictures"), { checked: 0 }));
   // Comment replies the chat or /mcp queued (many comments, one card): sent paced, for as long as this call has; never throws.
-  const commentsP = runCommentBatches({ deadline: Date.now() + 50_000 }).catch(() => ({ checked: 0, finished: 0, parts: 0 }));
+  const commentsP = runCommentBatches({ deadline: Date.now() + 50_000 }).catch(() => (noteFault("cron", "comment batches"), { checked: 0, finished: 0, parts: 0 }));
 
   // Telegram's health check and recurring work: has its own time box, is off without the flag, and its result is not part of the answer.
   const telegramP = telegramEnabled() ? runTelegramTick(new Date()).catch(() => undefined) : Promise.resolve();
@@ -66,7 +69,7 @@ export async function GET(req: Request) {
     .then((r) => {
       if (r.sent || r.failed) console.log(`[half-paid] sent=${r.sent} failed=${r.failed}`);
     })
-    .catch(() => undefined);
+    .catch(() => noteFault("cron", "half paid mail"));
 
   // Posts due within the hour: an account or a file that would stop them is told to the owner while there is time to fix it.
   const aheadP = checkAhead();
@@ -80,6 +83,7 @@ export async function GET(req: Request) {
     for (const p of await db.scheduledPost.findMany({ where: stale, take: BATCH, select })) {
       const turn = cutOffTurn(p.input, Date.now(), (await postWords(p.tenantId)).actions.publish.cutOff);
       const c = await db.scheduledPost.updateMany({ where: { id: p.id, ...stale }, data: turnData(p.input, turn) as Prisma.ScheduledPostUpdateManyMutationInput });
+      if (c.count === 1) noteFault("scheduled", "cut off", p.tenantId);
       if (c.count === 1 && !turn.wait) await tellPostEnded({ ...p, ...turn });
     }
   } catch (e) {
@@ -104,13 +108,16 @@ export async function GET(req: Request) {
   }
 
   // In parallel: one slow Instagram video must not starve the rest of the minute.
-  await Promise.allSettled(claimed.map(async (p) => write(p, await runScheduledPost(p), claimedAt)));
+  const ran = await Promise.allSettled(claimed.map(async (p) => write(p, await runScheduledPost(p), claimedAt)));
+  ran.forEach((r, i) => {
+    if (r.status === "rejected") noteFault("scheduled", "turn threw", claimed[i].tenantId);
+  });
 
   // Jobs the chat started (a video, a scheduled post) that have ended since the last call: one message into their thread and one push each.
   // Last, so the posts above have their final status; it never throws.
   // The batches go first so a batch that just ended is announced in the same call.
   const comments = await commentsP;
-  const chatJobs = await settleChatJobs().catch(() => ({ checked: 0, wrote: 0, closed: 0 }));
+  const chatJobs = await settleChatJobs().catch(() => (noteFault("cron", "chat jobs"), { checked: 0, wrote: 0, closed: 0 }));
   const [videos, instagram, studio, ahead] = await Promise.all([videosP, instagramP, studioP, aheadP, telegramP, halfPaidP]);
 
   return NextResponse.json({ due: due.length, ran: claimed.length, instagram, studio, videos, comments, chatJobs, ahead });

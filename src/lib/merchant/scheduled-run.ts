@@ -12,6 +12,7 @@ import { ckb, type Dict } from "@/lib/i18n/ckb";
 import { en } from "@/lib/i18n/en";
 import { publishForWorkspace, type PublishInput, type PublishOutcome } from "@/lib/merchant/publish-core";
 import { storyProblem } from "@/lib/merchant/story";
+import { noteFault } from "@/lib/ops/fault-words";
 import { ACCOUNT_UNREAD, classifyFailure, CUT_OFF } from "@/lib/publishers/failure";
 import { ownerUiLang } from "@/lib/workspace/outside";
 
@@ -126,7 +127,10 @@ export async function runScheduledPost(row: { tenantId: string; input: unknown; 
   // The post was authorised when it was scheduled, so it runs as the owner.
   const answer = await publishForWorkspace({ id: row.tenantId, role: "OWNER" }, known.length ? onlyFor(post, todo) : post, ...(t === ckb ? ([] as const) : ([t] as const))).catch(
     // Everything that reaches a platform is settled inside the core, so a throw comes from before that: nothing was sent.
-    (): PublishOutcome[] => todo.map((o) => ({ ...o, error: ACCOUNT_UNREAD })),
+    (): PublishOutcome[] => {
+      noteFault("scheduled", "publish threw", row.tenantId);
+      return todo.map((o) => ({ ...o, error: ACCOUNT_UNREAD }));
+    },
   );
   if (!Array.isArray(answer)) {
     if (!known.length) return refuse(answer.error);

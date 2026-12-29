@@ -10,6 +10,7 @@ import { giveBackAutoDay } from "./auto-day";
 import { AD_CLAIM_MS, AD_MAX_TRIES, createAdVideo, prepareQueued, type Target } from "./prepare";
 import { chooseTier } from "@/lib/ai/meter";
 import { rendersLeft } from "@/lib/ai/render-spend";
+import { noteFault } from "@/lib/ops/fault-words";
 import { loadProfiles } from "@/lib/shop/profile";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { DEFAULT_ZONE, startOfDay, wallClock, zoneOf } from "@/lib/time-zone";
@@ -241,10 +242,11 @@ export async function tickAdVideos(opts: { deadline: number }): Promise<Record<s
     }
 
     // A post cut off mid-way may already be out: never retried by itself.
-    await db.adVideo.updateMany({
+    const cut = await db.adVideo.updateMany({
       where: { status: "POSTING", updatedAt: { lt: new Date(Date.now() - POSTING_STUCK_MS) } },
       data: { status: "RENDERED", autoPost: false, error: "Posting did not finish: check the page before posting again." },
     });
+    if (cut?.count) noteFault("video", "posting cut off", undefined, cut.count);
     // Jobs that ran out of tries without ever answering (a function killed on its last attempt, or a render that was
     // handed out and never reported): failed, and the allowance goes back.
     const stuck = await db.adVideo.findMany({
@@ -259,6 +261,7 @@ export async function tickAdVideos(opts: { deadline: number }): Promise<Record<s
     });
     for (const d of stuck) {
       const c = await db.adVideo.updateMany({ where: { id: d.id, status: d.status, tries: { gte: AD_MAX_TRIES } }, data: { status: "FAILED", error: "the video could not be made", claimedAt: null } });
+      if (c.count === 1) noteFault("video", "stuck", d.tenantId);
       if (c.count === 1 && isVideoTier(d.tier)) {
         const voicePaid = await voiceWasPaid(d.tenantId, d.id);
         await refundVideo(d.tenantId, d.tier, d.createdAt, { keepDay: voicePaid, story: langAndKindOf(d.spec).kind === "story" });

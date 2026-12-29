@@ -7,6 +7,7 @@ import { AD_MAX_TRIES } from "@/lib/advideo/prepare";
 import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { publishAdVideo } from "@/lib/advideo/publish";
 import { isWaitNote } from "@/lib/advideo/wait-note";
+import { noteFault } from "@/lib/ops/fault-words";
 import { MEDIA_HOST } from "@/lib/storage-host";
 
 export const runtime = "nodejs";
@@ -44,6 +45,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     // Only while the job is still being rendered: the sweeper may have returned or failed it (and given the
     // video back) already, and a second report must not move it again or refund it twice.
     const moved = await db.adVideo.updateMany({ where: { id, status: "RENDERING" }, data: { error, status: last ? "FAILED" : "READY", claimedAt: null } });
+    if (moved.count === 1 && last) noteFault("video", "render", job.tenantId);
     if (moved.count === 1 && last && isVideoTier(job.tier)) await refundVideo(job.tenantId, job.tier, job.createdAt, { keepDay: true });
     return NextResponse.json({ ok: false });
   }

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { publishForWorkspace, type PublishInput, type PublishOutcome } from "@/lib/merchant/publish-core";
 import { isOwnBlobUrl, isOwnPathname } from "@/lib/merchant/caption";
+import { noteFault } from "@/lib/ops/fault-words";
 import { adVideoEnabled } from "./enabled";
 import type { Target } from "./prepare";
 import { youtubeChannels } from "./targets";
@@ -141,5 +142,7 @@ export async function publishAdVideo(jobId: string, requested?: Target[], deps: 
       metadata: { jobId: job.id, tier: job.tier, targets: [...targets, ...(yt ? ["YT"] : [])], results: results as Prisma.InputJsonValue },
     },
   });
+  // Rows per platform were told by the publish core; a post refused or thrown before that was not.
+  if (!ok && (!Array.isArray(results) || s.status === "rejected" || y.status === "rejected")) noteFault("video", "post refused", job.tenantId);
   return ok ? { ok: true, results } : { ok: false, error: "failed", results };
 }

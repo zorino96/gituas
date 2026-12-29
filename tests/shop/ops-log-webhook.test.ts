@@ -12,13 +12,15 @@ vi.mock("next/server", () => ({
 vi.mock("@/lib/db", () => ({
   db: {
     auditLog: { count: async () => m.count, create: m.create },
-    tenant: { findFirst: async () => ({ id: "t1" }) },
+    user: { findMany: async () => [{ id: "boss", email: "boss@example.test" }] },
+    membership: { findFirst: async () => ({ tenantId: "t1" }) },
   },
 }));
 vi.mock("@/lib/shop/pipeline", () => ({ processMessage: vi.fn() }));
 vi.mock("@/lib/shop/voice-note", () => ({ transcribeVoiceNote: vi.fn() }));
 
 process.env.INSTAGRAM_APP_SECRET = "test-secret";
+process.env.PLATFORM_OWNER_EMAIL = "boss@example.test";
 
 async function bad() {
   const { POST } = await import("@/app/api/meta/webhooks/route");
@@ -31,7 +33,7 @@ describe("ops log on bad webhook signature", () => {
     const res = await bad();
     expect(res.status).toBe(401);
     expect(m.create).toHaveBeenCalledTimes(1);
-    expect(m.create.mock.calls[0][0].data.action).toBe("ops.webhook_bad_signature");
+    expect(m.create.mock.calls[0][0].data).toMatchObject({ action: "ops.webhook_bad_signature", tenantId: "t1" });
   });
   it("writes nothing more once the per-minute cap is hit", async () => {
     m.count = 1;

@@ -2,6 +2,7 @@
 // Nothing is stored for scheduling: the slow jobs are throttled in memory (a restart only makes them run once sooner),
 // and every job is idempotent, so two instances running it do no harm.
 import { db } from "@/lib/db";
+import { noteFault } from "@/lib/ops/fault-words";
 import { tgTokenFor } from "./account";
 import { sampleMembers } from "./channels";
 import { telegramEnabled, telegramEnabledFor } from "./flag";
@@ -154,6 +155,7 @@ async function body(now: Date, out: TickResult, deadline: number) {
           metadata: { storeId: s.id, botId: s.tgBotId },
         },
       });
+      noteFault("connection", "telegram revoked", s.tenantId);
     }
   }
 }

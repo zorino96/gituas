@@ -3,6 +3,7 @@
 // tools) and by writes-more.ts (the tools that call a core function directly).
 import { db } from "@/lib/db";
 import type { McpToolCtx, McpToolResult } from "@/lib/mcp/tools/types";
+import { noteFault } from "@/lib/ops/fault-words";
 
 /** The same request_id within this time gives the first result back. */
 export const IDEMPOTENCY_MS = 10 * 60_000;
@@ -59,7 +60,7 @@ function replayText(text: string): string {
 }
 
 /** One audit row per write call. The metadata never holds a token, a link or the words that were posted. */
-export async function audit(c: McpToolCtx, tool: string, risk: string, ok: boolean, extra: { rid?: string; result?: string; reason?: string }): Promise<void> {
+export async function audit(c: McpToolCtx, tool: string, risk: string, ok: boolean, extra: { rid?: string; result?: string; reason?: string; told?: boolean }): Promise<void> {
   try {
     await db.auditLog.create({
       data: {
@@ -72,5 +73,7 @@ export async function audit(c: McpToolCtx, tool: string, risk: string, ok: boole
   } catch {
     // the change is done; a missing audit row must not undo the answer
   }
+  // `told`: this failure reaches the owner another way already, or is no fault. A refusal and a limit are never one.
+  if (!ok && !extra.told && (extra.reason === "failed" || extra.reason === "error" || extra.reason === "unknown")) noteFault("mcp", `${tool} ${extra.reason}`, c.auth.tenantId);
 }
 

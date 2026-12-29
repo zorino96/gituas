@@ -16,6 +16,7 @@ import { PRIVATE_REPLY_MAX_CHARS } from "@/lib/publishers/private-reply";
 import { pauseThread } from "@/lib/shop/pause";
 import { classifyMetaError, type MetaFailure } from "@/lib/shop/meta-errors";
 import { ACTIONS_METRIC, MONTH_BUCKETS, OUTBOUND_METRIC, giveBackSlots, type Taken } from "@/lib/mcp/limits";
+import { noteFault } from "@/lib/ops/fault-words";
 import { BULK, bulkMessage, type BatchReason, type BatchSummary } from "./batch-words";
 import { BATCH_MAX } from "./bulk-args";
 
@@ -359,6 +360,13 @@ const asItems = (v: unknown): BatchItem[] => (Array.isArray(v) ? (v as BatchItem
  * unsent places given back; the thread's closing message comes from settleChatJobs) or left for the next minute, after a backoff if Meta
  * said slow down. Never throws: the table may not exist yet.
  */
+/** The parts that did not go out for a fault (not the window, a comment that is gone or one already answered), one notice per kind. */
+function noteBatchFaults(items: readonly BatchItem[], tenantId: string): void {
+  const faults = new Map<string, number>();
+  for (const item of items) for (const r of Object.values(item.result ?? {})) if (r === "failed" || r === "token" || r === "timeout" || r === "rate_limit") faults.set(r, (faults.get(r) ?? 0) + 1);
+  for (const [r, n] of faults) noteFault("comments", r, tenantId, n);
+}
+
 export async function runCommentBatches(o: { deadline: number; deps?: BatchDeps }): Promise<BatchReport> {
   const deps = o.deps ?? realDeps;
   const report: BatchReport = { checked: 0, finished: 0, parts: 0 };
@@ -398,6 +406,7 @@ export async function runCommentBatches(o: { deadline: number; deps?: BatchDeps 
           await db.auditLog
             .create({ data: { tenantId: row.tenantId, actor: row.source === "mcp" ? "AI_CLAUDE" : "USER", action: "app.comment_batch", reasoning: `Replied to ${summary.answered} of ${summary.total} ${row.platform} comments in a batch.`, metadata: { batchId: row.id, source: row.source, ...summary } as unknown as Prisma.InputJsonValue } })
             .catch(() => undefined);
+          noteBatchFaults(items, row.tenantId);
           report.finished++;
         } else {
           // Left for the next minute; after a rate limit, for later.
@@ -408,6 +417,7 @@ export async function runCommentBatches(o: { deadline: number; deps?: BatchDeps 
           });
         }
       } catch {
+        noteFault("comments", "batch threw");
         // One bad batch never stops the others; its lease runs out and it is tried again.
       }
     }

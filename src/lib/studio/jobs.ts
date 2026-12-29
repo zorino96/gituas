@@ -14,6 +14,7 @@ import { signRenderToken } from "@/lib/cards/render-token";
 import { renderUrlServer } from "@/lib/cards/server-render";
 import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
+import { noteFault } from "@/lib/ops/fault-words";
 import { randomUUID } from "node:crypto";
 
 import { imagePrice } from "./pricing";
@@ -76,6 +77,8 @@ export async function failAsset(id: string, status: "FAILED" | "BLOCKED", error:
     where: { id, status: { in: ["QUEUED", "RUNNING", "RENDERING"] } },
     data: { status, error: error.slice(0, 300) },
   });
+  // BLOCKED is the platform's moderation of the person's own request: no fault.
+  if (r.count === 1 && status === "FAILED") noteFault("picture", "failed", a.tenantId);
   if (r.count === 1) await refundWallet(a.tenantId, a.priceIqd, id);
 }
 
@@ -173,6 +176,7 @@ export async function advanceAsset(id: string, now = Date.now()): Promise<void> 
 /** The picture is made and kept, but the text could not be drawn: the shop keeps the picture and can change the text. */
 async function markDrawFailed(id: string, e: unknown): Promise<void> {
   await db.studioAsset.update({ where: { id }, data: { status: "DONE", error: (e instanceof Error ? e.message : "the text could not be drawn").slice(0, 300) } });
+  noteFault("picture", "text not drawn");
 }
 
 /** The minute clock: pictures whose webhook did not come, cut renders, and starts that never finished. */

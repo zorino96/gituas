@@ -8,6 +8,7 @@
 
 import { takeDaily } from "@/lib/ai/slots";
 import { db } from "@/lib/db";
+import { noteFault } from "@/lib/ops/fault-words";
 import type { Classification, CommentAction, CommentDecision, DmAction, Intent } from "../policy";
 import { loadActiveRules, loadUsage, ruleScope, takeRuleDay } from "./db";
 import { rulesDryRun, rulesEnabled } from "./enabled";
@@ -307,6 +308,8 @@ export async function finishRules(tail: RuleTail | null | undefined): Promise<vo
       if (pauses && job.status === "SENT") pause = true;
     }
     await markRuns(updates);
+    const failed = updates.filter((u) => u.status === "FAILED").length;
+    if (failed) noteFault("rule", "no job", tail.tenantId, failed);
     if (pause && tail.threadKey) {
       try {
         // No end: the owner's rule said to stay out.

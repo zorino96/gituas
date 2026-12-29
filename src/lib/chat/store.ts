@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { isOwnBlobUrl } from "@/lib/merchant/caption";
 import type { AccountChoice } from "@/lib/oauth/account-scope";
 import type { Lang } from "@/lib/i18n/lang";
+import { noteFault } from "@/lib/ops/fault-words";
 import { LIMITS } from "./budget";
 import { say } from "./text";
 import { parseVerify } from "./verify/report";
@@ -332,6 +333,7 @@ export async function settleStaleRuns(threadId: string, lang: Lang, now = Date.n
     // result.unknownOutcome is the same marker confirm.ts writes when a change times out: the health check tells such a run from a plain failure by it.
     data: { status: "FAILED", error: say("unknownOutcome", lang), result: { unknownOutcome: true }, finishedAt: new Date(now) },
   });
+  if (r.count) noteFault("chat", "run cut off", undefined, r.count);
   return r.count;
 }
 

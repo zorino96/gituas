@@ -23,6 +23,7 @@ const m = vi.hoisted(() => {
       store: empty(),
       tenant: empty(),
       invoice: empty(),
+      usage: { ...empty(), deleteMany: vi.fn(async () => ({ count: 0 })) },
       modelOverlay: {
         findUnique: vi.fn(async (a: { where: { key: string } }) => rows.get(a.where.key) ?? null),
         createMany: vi.fn(async (a: { data: { key: string; kind: string; data: unknown }[] }) => {

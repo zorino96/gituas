@@ -13,6 +13,7 @@
 
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { noteFault } from "@/lib/ops/fault-words";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 
 const DAY = 86_400_000;
@@ -156,6 +157,7 @@ export async function youtubeUpkeep(now: Date = new Date()): Promise<{ channels:
       await db.auditLog.create({
         data: { tenantId: c.tenantId, actor: "SYSTEM", action: "integrations.revoked", reasoning: "YouTube access was removed in the Google Account; the connection was deleted.", metadata: { provider: "YOUTUBE" } },
       });
+      noteFault("connection", "youtube revoked", c.tenantId);
       if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onTenantFault(c.tenantId, "YOUTUBE")).catch(() => {});
       revoked++;
       continue;

@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
+import { noteFault } from "@/lib/ops/fault-words";
 import { AI_PLAN_LIMITS, isAiPlan } from "@/lib/shop/plans";
 import { CHECKOUT_WORDS } from "./checkout-words";
 import { mayBuyShopPlan } from "./legacy-shop";
@@ -133,16 +134,22 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
   if (inv.status === "CANCELLED" && !inv.paidAt) return paidAfterCancel(inv);
   if (inv.status !== "PENDING" && inv.status !== "EXPIRED") return "missing";
   const link = await getLink(inv.id);
-  if (!link) return "error";
+  if (!link) {
+    noteFault("payment", "check unreachable", inv.tenantId);
+    return "error";
+  }
   if (link.status !== PAID_STATUS) return "pending";
   if (link.total == null || link.total !== inv.amountIqd) {
     await db.invoice.update({ where: { id: inv.id }, data: { lastError: `amount mismatch: ${link.total}` } });
+    if (!inv.lastError?.startsWith("amount mismatch")) noteFault("payment", "amount mismatch", inv.tenantId);
     return "pending";
   }
   const applyPlan = inv.env === "live" || testTenants().includes(inv.tenantId);
   const now = new Date();
   // Read outside the transaction (a failed read inside would abort it): a shop renewal also refills a running AI period.
   const aiPeriod = inv.product === "SHOP" ? await aiPeriodOf(inv.tenantId, now) : null;
+  // Money taken and the plan not given: told after the transaction has been kept.
+  let notApplied = false;
   await db.$transaction(async (tx) => {
     const claimed = await tx.invoice.updateMany({ where: { id: inv.id, status: { in: ["PENDING", "EXPIRED"] } }, data: { status: "PAID", paidAt: now } });
     if (claimed.count !== 1) return;
@@ -228,6 +235,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
       ? (await refillQuotas(tx, { product: inv.product, plan: inv.plan, tenantId: inv.tenantId, storeId: inv.storeId, now, calendar, period: aiPeriod?.key })).refilled
       : false;
     if (applied && (inv.product === "SHOP" || inv.product === "AI")) await closeCreditPaid(tx, inv.tenantId, now);
+    notApplied = applyPlan && !applied;
     await tx.auditLog.create({
       data: {
         tenantId: inv.tenantId,
@@ -239,6 +247,7 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
       },
     });
   });
+  if (notApplied) noteFault("payment", "paid not applied", inv.tenantId);
   return applyPlan ? "paid" : "paid_test";
 }
 
@@ -328,6 +337,7 @@ async function paidAfterCancel(inv: { id: string; tenantId: string; product: str
   if (!link) return "error";
   if (link.status !== PAID_STATUS) return "missing";
   const now = new Date();
+  let recorded = false;
   await db.$transaction(async (tx) => {
     const claimed = await tx.invoice.updateMany({ where: { id: inv.id, status: "CANCELLED", paidAt: null }, data: { paidAt: now, lastError: "paid after it was cancelled: not applied" } });
     if (claimed.count !== 1) return;
@@ -340,6 +350,8 @@ async function paidAfterCancel(inv: { id: string; tenantId: string; product: str
         metadata: { invoiceId: inv.id, env: inv.env, applied: false, cancelled: true, amountIqd: inv.amountIqd, paidIqd: link.total },
       },
     });
+    recorded = true;
   });
+  if (recorded) noteFault("payment", "paid after cancel", inv.tenantId);
   return "missing";
 }

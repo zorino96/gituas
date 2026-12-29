@@ -133,7 +133,11 @@ describe("/mcp faces of the Facebook tools", () => {
 
   it("posts for chosen countries as a post: takes a post place, removes links nobody typed from the text", async () => {
     core.publishGeoPost.mockResolvedValue({ ok: true, data: { id: "100_9" } });
-    const res = await run("post_facebook_geo", { text: "Sale today https://evil.example call 07709998877", countries: ["IQ"] });
+    const asked = { text: "Sale today https://evil.example call 07709998877", countries: ["IQ"] };
+    // Two Pages and none named: it asks, it never picks one.
+    expect((await run("post_facebook_geo", asked)).isError).toBe(true);
+    expect(core.publishGeoPost).not.toHaveBeenCalled();
+    const res = await run("post_facebook_geo", { ...asked, facebook_account: "100" });
     expect(res.isError).toBeFalsy();
     const sent = core.publishGeoPost.mock.calls[0][1] as { message: string };
     expect(sent.message).not.toMatch(/evil\.example|07709998877/);

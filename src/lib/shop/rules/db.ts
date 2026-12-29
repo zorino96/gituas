@@ -9,6 +9,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { db } from "@/lib/db";
 import { mcpUnlimited } from "@/lib/mcp/limits";
+import { noteFault } from "@/lib/ops/fault-words";
 import { typedText } from "@/lib/whatsapp/webhook";
 import { PLAN_SELECT } from "../plans";
 import { capsOfStore } from "../tenant-plans";
@@ -374,6 +375,7 @@ export async function settleStaleRuns(now = new Date()): Promise<number> {
     where: { status: "CLAIMED", updatedAt: { lt: new Date(now.getTime() - STALE_CLAIM_MS) }, message: { outcome: { not: null } } },
     data: { status: "FAILED", reason: "stale" },
   });
+  if (r.count) noteFault("rule", "stale", undefined, r.count);
   return r.count;
 }
 

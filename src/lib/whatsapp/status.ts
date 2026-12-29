@@ -6,6 +6,8 @@
 // table never breaks the webhook or a tool: every function here catches and says "not active" instead.
 
 import { db } from "@/lib/db";
+import { classifyMetaError } from "@/lib/shop/meta-errors";
+import { noteFault } from "@/lib/ops/fault-words";
 import type { WaEvent } from "@/lib/whatsapp/webhook";
 
 type StatusEvent = Extract<WaEvent, { kind: "status" }>;
@@ -19,15 +21,18 @@ export function nextStatus(current: string | null | undefined, incoming: string)
   return (RANK[incoming] ?? 0) >= (RANK[current] ?? 0) ? incoming : current;
 }
 
-async function ours(storeId: string, messageId: string): Promise<boolean> {
-  const row = await db.conversationMessage.findFirst({ where: { storeId, externalMessageId: messageId, direction: "OUTBOUND" }, select: { id: true } });
-  return !!row;
+async function ours(storeId: string, messageId: string): Promise<{ store?: { tenantId: string } | null } | null> {
+  return db.conversationMessage.findFirst({ where: { storeId, externalMessageId: messageId, direction: "OUTBOUND" }, select: { id: true, store: { select: { tenantId: true } } } });
 }
+
+/** WhatsApp's own rules, not faults: the 24-hour window, a number that is not there or said no, and Meta's limits on marketing. */
+const ORDINARY_CODES = new Set([131047, 131026, 131049, 131050, 130472]);
 
 /** Keep one status report. Returns false when it was not stored (not our message, or the table is not there yet). Meta redelivers: a repeat is harmless. */
 export async function recordStatus(storeId: string, ev: StatusEvent): Promise<boolean> {
   try {
-    if (!(await ours(storeId, ev.messageId))) return false;
+    const row = await ours(storeId, ev.messageId);
+    if (!row) return false;
     const found = await db.waMessageStatus.findUnique({ where: { storeId_messageId: { storeId, messageId: ev.messageId } }, select: { status: true } });
     const status = nextStatus(found?.status, ev.status);
     const at = ev.at ? new Date(ev.at) : null;
@@ -45,6 +50,8 @@ export async function recordStatus(storeId: string, ev: StatusEvent): Promise<bo
     });
     if (ev.status === "failed") {
       await db.conversationMessage.updateMany({ where: { storeId, externalMessageId: ev.messageId, direction: "OUTBOUND" }, data: { status: "FAILED" } });
+      // Meta redelivers: the message is told once.
+      if (found?.status !== "failed" && !ORDINARY_CODES.has(ev.errorCode ?? 0)) noteFault("whatsapp", `delivery ${classifyMetaError(400, { error: { code: ev.errorCode ?? undefined } })}`, row.store?.tenantId);
     }
     return true;
   } catch {

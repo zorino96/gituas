@@ -6,6 +6,7 @@ import { signatureValid } from "@/lib/billing/wayl";
 import { takeDaily } from "@/lib/ai/slots";
 import { callerKey } from "@/lib/mcp/http";
 import { sha256hex } from "@/lib/mcp/tokens";
+import { noteFault } from "@/lib/ops/fault-words";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,7 +34,10 @@ export async function POST(req: Request) {
   if (!inv) return NextResponse.json({ ok: true }); // not ours; don't make Wayl retry
   const sig = req.headers.get("x-wayl-signature-256");
   if (sig) {
-    if (!signatureValid(raw, sig, inv.webhookSecret)) return NextResponse.json({ error: "bad signature" }, { status: 401 });
+    if (!signatureValid(raw, sig, inv.webhookSecret)) {
+      noteFault("payment", "webhook signature");
+      return NextResponse.json({ error: "bad signature" }, { status: 401 });
+    }
   } else {
     const [a, b] = await Promise.all([
       takeDaily(`waylinv:${inv.id}`, "wayl_unsigned_inv_day", 1, UNSIGNED_PER_INVOICE_DAY),

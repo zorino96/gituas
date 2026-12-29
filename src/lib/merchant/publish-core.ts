@@ -27,6 +27,7 @@ import { publishToInstagram } from "@/lib/publishers/instagram";
 import { sanitizeIgOptions, type IgPostOptions } from "@/lib/publishers/instagram-options";
 import { parkInstagramContainer } from "@/lib/publishers/instagram-finish";
 import { takeDaily } from "@/lib/ai/slots";
+import { noteFault, ordinaryPublishRefusal, publishDetail } from "@/lib/ops/fault-words";
 import { publishToYouTube } from "@/lib/publishers/youtube";
 import { getTikTokPostContext, publishPhotoToTikTok, publishToTikTok } from "@/lib/publishers/tiktok";
 import { tagPublishedPost } from "@/lib/shop/state";
@@ -431,6 +432,7 @@ export async function publishForWorkspace(
     } catch (e) {
       console.error("publish audit failed:", e instanceof Error ? e.message : "unknown error");
     }
+    if (!r.ok && !r.pending && !ordinaryPublishRefusal(r.error)) noteFault("publish", publishDetail(r.target, r.error), ws.id);
   }
 
   // A story id is not a post people comment on, so a story is never tagged with a product.

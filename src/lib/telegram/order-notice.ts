@@ -9,6 +9,7 @@
 //  - Never throws; a failure is recorded on the row and the audit log (reason codes only, never the buyer's text or the token).
 import { db } from "@/lib/db";
 import { telegramNoticeWords, type NoticeStatusKey } from "@/lib/i18n/telegram-notice";
+import { noteFault } from "@/lib/ops/fault-words";
 import { isNoticeStatus, orderRef } from "@/lib/orders/notice-rules";
 import { AI_NOTICE, noticeOn } from "@/lib/shop/ai-notice";
 import { formatMoney, LANGS, type Lang } from "@/lib/shop/money";
@@ -109,6 +110,7 @@ export async function sendTelegramOrderNotice(args: { tenantId: string; orderId:
     const result = outcome.ok ? "SENT" : SKIPPED.has(outcome.reason) ? "SKIPPED" : "FAILED";
     const reason = outcome.ok ? null : outcome.reason;
     await db.orderNotice.update({ where: { id: rowId }, data: { result, reason } });
+    if (result === "FAILED") noteFault("notice", `telegram ${reason}`, args.tenantId);
     await db.auditLog.create({
       data: {
         tenantId: args.tenantId,

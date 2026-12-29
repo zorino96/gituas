@@ -17,6 +17,7 @@ export type Counts = Record<string, Count>;
 /** Most serious first. `min`: below it a number is ordinary noise and is not named. `at`: what the ids of a hit are. */
 export const SIGNALS = [
   { id: "publish", min: 2, at: "workspace", text: "پۆست بڵاو نەبووەوە" },
+  { id: "mcp_refused", min: 1, at: "workspace", text: "داواکارییەکی بەرنامەی AI ڕەتکرایەوە" },
   { id: "chat_unanswered", min: 2, at: "thread", text: "پرسیاری چات بێ وەڵام مایەوە" },
   { id: "chat_error", min: 2, at: "thread", text: "وەڵامی چات بە هەڵە کۆتایی هات" },
   { id: "bot_silent", min: 5, at: "workspace", text: "وەڵامی ئۆتۆماتیکی هەڵکراوە و نامە هاتووە، بەڵام هیچ وەڵامێک نەنێردراوە (ژمارەی نامەکان بۆ هەر فرۆشگایەک)" },
@@ -183,6 +184,7 @@ export const MAIN_NUMBERS = {
   signups: "خۆتۆمارکردنی نوێ",
   connected: "لەوانە هەژماریان بەستەوە",
   paid: "پارەدان",
+  refused: "داواکاریی ڕەتکراوەی بەرنامەی AI",
 } as const;
 export type MainNumbers = Record<keyof typeof MAIN_NUMBERS, { now: number; before: number }>;
 
@@ -216,3 +218,46 @@ export const ALERTS = {
   webhooks: (hours: number) => `لە ${hours} کاتژمێری ڕابردوودا هیچ نامە یان کۆمێنتێکی کڕیاران نەگەیشتووە، بەڵام لەم کاتەدا ئاسایی نامە دێت. لەوانەیە پەیوەندی لەگەڵ مێتا پچڕابێت.`,
 } as const;
 export type AlertId = keyof typeof ALERTS;
+
+/** One count of MCP calls turned back: which tool, which refusal, in which workspace, in which hour. */
+export interface Refusal {
+  tool: string;
+  name: string;
+  tenantId: string;
+  hour: string;
+  n: number;
+}
+/** The ordinary path of a call (no permission, nothing connected, a plan limit, coming soon): counted, never named as a fault. */
+const ORDINARY = new Set(["scope", "role", "notConnected", "limit", "soon", "rate", "burst"]);
+/** Refusals that nothing the person or the app did can cause. */
+export const OURS = new Set(["internal", "crashed", "storyNotApplied", "carouselNotApplied"]);
+const ARGS = "arguments at ";
+const SAME_FIELD_IN_AN_HOUR = 3;
+
+export const refusalHits = (rows: readonly Refusal[]): Hit[] => rows.filter((r) => !ORDINARY.has(r.name)).map((r) => ({ key: `${r.tool} ${r.name}`, at: r.tenantId, n: r.n }));
+
+/** What cannot wait for the morning: a fault of ours at once, and one tool turned back at one argument three times in one hour. */
+export function urgentRefusals(rows: readonly Refusal[]): { key: string; text: string }[] {
+  const ours = tally(rows.filter((r) => OURS.has(r.name)).map((r) => ({ key: `${r.tool} ${r.name}`, at: r.tenantId, n: r.n })));
+  // "unfit" is the same kind of refusal, from the step behind the tool, which names no argument.
+  const fields = tally(
+    rows.flatMap((r) => {
+      const of = r.name === "unfit" ? [""] : r.name.startsWith(ARGS) ? r.name.slice(ARGS.length).split(", ") : [];
+      return of.map((field) => ({ key: `${r.tool} ${field} ${r.hour}`, at: r.tenantId, n: r.n }));
+    }),
+  );
+  const where = (at: readonly string[]) => `\n${PLACE.workspace}: ${at.join(" ")}`;
+  const out = new Map<string, string>();
+  for (const [key, c] of Object.entries(ours)) {
+    const [tool, name] = key.split(" ");
+    out.set(key, `${tool} لە بەرنامەی AI ـەوە ${c.n} جار ڕەتکرایەوە (${name}). ئەمە هەڵەی خۆمانە، پێویستە چاک بکرێت.${where(c.at)}`);
+  }
+  for (const [k, c] of Object.entries(fields)) {
+    if (c.n < SAME_FIELD_IN_AN_HOUR) continue;
+    // "the top level" has spaces: the tool is the first word, the hour the last.
+    const words = k.split(" ");
+    const [tool, field] = [words[0], words.slice(1, -1).join(" ")];
+    out.set(`${tool} args ${field}`, `${tool} لە یەک کاتژمێردا ${c.n} جار ڕەتکرایەوە لەبەر ${field ? `خانەی ${field}` : "زانیاریی نەگونجاو"}. لەوانەیە هەڵەی خۆمان بێت.${where(c.at)}`);
+  }
+  return [...out].map(([key, text]) => ({ key: `mcp_refused:${key}`, text }));
+}

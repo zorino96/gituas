@@ -8,6 +8,7 @@
 //  expired token cannot be recovered and needs a reconnect).
 
 import { db } from "@/lib/db";
+import { noteFault } from "@/lib/ops/fault-words";
 import { vaultDecrypt } from "@/lib/vault";
 import { refreshIgToken } from "./instagram";
 
@@ -44,6 +45,7 @@ export async function igUpkeep(now: Date = new Date()): Promise<{ checked: numbe
           metadata: { provider: "META_INSTAGRAM", expiresAt: c.expiresAt?.toISOString() ?? null },
         },
       });
+      noteFault("connection", "instagram refresh", c.tenantId);
       if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onTenantFault(c.tenantId, "INSTAGRAM")).catch(() => {});
     } catch {
       /* the cron never throws */
