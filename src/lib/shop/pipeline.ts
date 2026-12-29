@@ -26,6 +26,7 @@ import { autoQuickRepliesOn, classificationFor, parsePayload, REPLY_KINDS, stand
 import { aiVaryUsed, countAiVary } from "./quota";
 import { hasMcpUnlimited } from "./rules/db";
 import { isPostLimit, pastLimit, type PostLimit } from "./past-limit";
+import { isFullStopMessage, stopMark } from "./rules/optout";
 import { commentDecisionWithRule, dmActionsWithRule, finishRules, noneLeft, noteUnrun, ownerRule, rulesFor, type RuleCarry } from "./rules/pipeline-hook";
 import { smartTry } from "./smart-glue";
 import { smartShortage } from "./smart-room";
@@ -301,6 +302,10 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     await finish(msg.id, past ? "SKIPPED" : "FLAGGED", past ? past.reason : why);
     return [];
   }
+  // Outside Iraq a writer who asks to be left alone gets nothing automatic, and the owner sees it (rules/optout.ts).
+  const said = outside && isFullStopMessage(msg.content ?? "");
+  const stop = said || !!c.stop;
+  const intent = stopMark(said, c) ?? c.intent;
   const say = replyLang(c.language, outside);
   const templateId = post.templateId ?? store.defaultTemplateId;
   const template = templateId ? await db.automationTemplate.findUnique({ where: { id: templateId } }) : null;
@@ -315,7 +320,7 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     canPrivateReply,
   });
   // Past the post limits the shop plans nothing of its own: no reply, like, hide, thanks, card or flag.
-  const base: CommentDecision = past ? { actions: [], flag: null } : limited ? limitDecision(full) : full;
+  const base: CommentDecision = past ? { actions: [], flag: null } : limited || stop ? limitDecision(full) : full;
 
   // The owner's rules (SHOP_RULES_ENABLED): their fixed text for this kind of comment replaces our reply; a flag goes to "needs you".
   // ownerRule never throws: any failure is "no rule" and everything below is exactly what it was before rules existed.
@@ -327,7 +332,7 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
   });
   carry.tail = rule.tail;
   if (past && !rule.reply && !rule.flag) {
-    await finish(msg.id, "SKIPPED", past.reason, { commentType: c.type, intent: c.intent, language: unworded ? unworded.code : (c.tongue ?? c.language), confidence: c.confidence });
+    await finish(msg.id, "SKIPPED", past.reason, { commentType: c.type, intent, language: unworded ? unworded.code : (c.tongue ?? c.language), confidence: c.confidence });
     return [];
   }
   const decision = rule.reply ? commentDecisionWithRule(base, rule.reply) : base;
@@ -382,20 +387,20 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
   const specs = buildCommentJobs({ decision, platform, commentId, authorName: msg.authorHandle, publicText, card, defaultDm });
   const ids = await createJobs(msg, say, specs, null, c.tongue);
   const language = unworded ? unworded.code : (c.tongue ?? c.language);
-  if (limited && !decision.flag && !specs.length && !rule.flag) {
-    await finish(msg.id, "SKIPPED", "author_limit", { commentType: c.type, intent: c.intent, language, confidence: c.confidence });
+  if (limited && !stop && !decision.flag && !specs.length && !rule.flag) {
+    await finish(msg.id, "SKIPPED", "author_limit", { commentType: c.type, intent, language, confidence: c.confidence });
     // No second reply for this buyer today, but an order is still an order.
     if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE && !noPrice) await openOrder(msg, product);
     return [];
   }
   const replied = specs.some((s) => s.kind === "PUBLIC_REPLY" || s.kind === "PRIVATE_REPLY");
-  await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag || (!past && noPrice && SMART_TYPES.includes(c.type)) ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
-    commentType: c.type, intent: c.intent, language, confidence: c.confidence, boundProductId: product?.id ?? null,
+  await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag || stop || (!past && noPrice && SMART_TYPES.includes(c.type)) ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
+    commentType: c.type, intent, language, confidence: c.confidence, boundProductId: product?.id ?? null,
   });
   // A buyer asking to order is an order whatever the shop answered, even when it only flagged the comment for the merchant.
   // Low confidence is a guess, and a guess must not open an order the merchant then has to sort out.
   // No order is started from a post past the limits: there only the owner's rules act.
-  if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE && !noPrice && !past) await openOrder(msg, product);
+  if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE && !noPrice && !past && !stop) await openOrder(msg, product);
   return ids;
 }
 
@@ -563,6 +568,9 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     }
   }
 
+  // Outside Iraq, a whole message that asks to be left alone is no answer to the order being collected (rules/optout.ts).
+  const said = outside && isFullStopMessage(text);
+
   const find = (words: string) =>
     whatsapp ? whatsappProduct(store.id, senderId, words, now) : telegram ? telegramProduct(store.id, senderId, words, now) : metaProduct(store.id, platform, senderId, words, now, media && !!words);
 
@@ -607,7 +615,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   const viaVoice = (msg.content ?? "").trimStart().startsWith("[audio]") || !!turn?.viaVoice;
 
   // A buyer in the middle of giving their order details (or whose order comment we answered privately): this message is the next answer.
-  const collecting = text ? ((await collectingOrder(store.id, senderId, now)) ?? (whatsapp ? null : await commentOrder(store.id, senderId, now))) : null;
+  const collecting = text && !said ? ((await collectingOrder(store.id, senderId, now)) ?? (whatsapp ? null : await commentOrder(store.id, senderId, now))) : null;
   // Outside Iraq: an order just taken up from a comment is the only one this buyer's next "yes" may record.
   if (outside && collecting && collecting.collect == null) await leaveOthers(store.id, senderId, collecting.id);
   /** A fixed reply about the order being collected, in the buyer's language. */
@@ -729,13 +737,17 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     c = { ...c, language: unworded.lang, tongue: unworded.tongue };
   }
   const say = replyLang(c?.language ?? "ckb", outside);
+  // The fixed list, or the label: nothing automatic is sent and the owner sees the chat. Nobody is stored on a list: the next
+  // message of theirs is answered as any other.
+  const stop = said || !!c?.stop;
+  const mark = stopMark(said, c);
   // The type is stored, so the sweep does not look at (and pay for) this message again.
   if (late && !(c && c.confidence >= MIN_CONFIDENCE && LATE_TYPES.includes(c.type))) {
-    await finish(msg.id, "SKIPPED", "thread_paused", { commentType: c?.type ?? "OTHER" });
+    await finish(msg.id, "SKIPPED", "thread_paused", { commentType: c?.type ?? "OTHER", ...(mark ? { intent: mark } : {}) });
     return [];
   }
   const decision = decideDm(c, { boundProduct: !!product, firstReply: photosSent === 0, hasPhotos: (product?.photos.length ?? 0) > 0 });
-  const ordering = c?.type === "ORDER" && c.confidence >= MIN_CONFIDENCE;
+  const ordering = !stop && c?.type === "ORDER" && c.confidence >= MIN_CONFIDENCE;
   // Iraq's governorates say nothing about a buyer abroad ("Babil Road, London").
   const city = outside ? null : cityIn(text);
   const noPrice = unpriced(outside, product);
@@ -750,6 +762,12 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     hasProductCard: decision.actions.some((a) => a.kind === "DM_ANSWER"), orderInProgress: !!collecting, outside,
   });
   carry.tail = rule.tail;
+  if (stop) {
+    await finish(msg.id, "FLAGGED", "needs_you", {
+      commentType: c?.type ?? null, intent: mark ?? c?.intent ?? null, language: unworded ? unworded.code : (c?.tongue ?? c?.language ?? null), confidence: c?.confidence ?? null, boundProductId: product?.id ?? null,
+    });
+    return [];
+  }
 
   let answer: string | null = null;
   let waButtons: ReturnType<typeof orderButtons> | undefined;

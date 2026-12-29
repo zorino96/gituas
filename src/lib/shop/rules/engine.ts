@@ -220,7 +220,7 @@ export function pickRule(input: PickInput, rules: readonly RuleRecord[]): PickRe
     const reasons: ReasonCode[] = [];
 
     if (reply) {
-      const block = replyBlock(rule, input, (optedOut ??= isStopRequest(text, input.outside)));
+      const block = replyBlock(rule, input, (optedOut ??= !!input.c?.stop || isStopRequest(text, input.outside)));
       if (block) reasons.push(block);
       else if (result.reply) reasons.push("reply_taken");
       else {

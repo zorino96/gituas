@@ -289,10 +289,10 @@ export async function sendWhatsAppButtonsAction(to: string, text: string, button
   const last = await db.conversationMessage.findFirst({
     where: { storeId: c.storeId, platform: "WHATSAPP", direction: "INBOUND", authorId: to },
     orderBy: { createdAt: "desc" },
-    select: { createdAt: true, content: true },
+    select: { createdAt: true, content: true, intent: true },
   });
   if (!last || Date.now() - last.createdAt.getTime() > DAY) return { ok: false, error: e.outsideWindow };
-  if (await askedToStopShop(ws.id, last.content ?? "")) return { ok: false, error: e.optedOut };
+  if (await askedToStopShop(ws.id, last.content ?? "", last.intent)) return { ok: false, error: e.optedOut };
 
   const r = await sendWa(c.acc.accountId, c.acc.token, to, wire);
   if (!r.ok) return { ok: false, error: r.failure === "window" ? e.outsideWindow : e.failed(r.error) };
@@ -319,10 +319,10 @@ export async function requestContactInfoAction(to: string): Promise<Result> {
   const last = await db.conversationMessage.findFirst({
     where: { storeId: c.storeId, platform: "WHATSAPP", direction: "INBOUND", authorId: to },
     orderBy: { createdAt: "desc" },
-    select: { createdAt: true, content: true },
+    select: { createdAt: true, content: true, intent: true },
   });
   if (!last || Date.now() - last.createdAt.getTime() > DAY) return { ok: false, error: e.outsideWindow };
-  if (await askedToStopShop(ws.id, last.content ?? "")) return { ok: false, error: e.optedOut };
+  if (await askedToStopShop(ws.id, last.content ?? "", last.intent)) return { ok: false, error: e.optedOut };
   const text = t.wa.askPhoneBody;
   const r = await requestContactInfo(c.acc.accountId, c.acc.token, to, text);
   if (!r.ok) return { ok: false, error: r.failure === "window" ? e.outsideWindow : e.failed(r.error) };

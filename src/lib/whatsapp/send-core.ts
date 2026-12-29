@@ -40,13 +40,13 @@ export async function waStoreOf(tenantId: string): Promise<WaStore | null> {
 }
 
 /** The buyer's newest message, to check the window and STOP (and to quote or react to). */
-export async function lastInbound(storeId: string, to: string): Promise<{ id: string; messageId: string | null; at: Date; content: string } | null> {
+export async function lastInbound(storeId: string, to: string): Promise<{ id: string; messageId: string | null; at: Date; content: string; intent?: string } | null> {
   const last = await db.conversationMessage.findFirst({
     where: { storeId, platform: "WHATSAPP", direction: "INBOUND", authorId: to },
     orderBy: { createdAt: "desc" },
-    select: { id: true, externalMessageId: true, createdAt: true, content: true },
+    select: { id: true, externalMessageId: true, createdAt: true, content: true, intent: true },
   });
-  return last ? { id: last.id, messageId: last.externalMessageId, at: last.createdAt, content: last.content ?? "" } : null;
+  return last ? { id: last.id, messageId: last.externalMessageId, at: last.createdAt, content: last.content ?? "", ...(last.intent ? { intent: last.intent } : {}) } : null;
 }
 
 export interface FreeformRequest {
@@ -75,7 +75,7 @@ export async function sendWaFreeform(req: FreeformRequest): Promise<FreeformResu
   const last = await lastInbound(s.id, req.to);
   const now = req.now ?? Date.now();
   if (!last || now - last.at.getTime() > DAY) return { ok: false, reason: "outside_window" };
-  if (await askedToStopShop(req.tenantId, last.content)) return { ok: false, reason: "opted_out" };
+  if (await askedToStopShop(req.tenantId, last.content, last.intent)) return { ok: false, reason: "opted_out" };
 
   const built = typeof req.body === "function" ? req.body({ messageId: last.messageId }) : req.body;
   if (!built) return { ok: false, reason: "missing" };

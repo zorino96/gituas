@@ -12,6 +12,7 @@
 //
 // This file holds Arabic-script text as ordinary characters (no invisible or bidi characters); the folding does the rest.
 
+import type { Classification } from "../policy";
 import { fold, tokens } from "./fold";
 
 /** Phrases that mean "stop writing to me" wherever they stand in the message. Written as people type them. */
@@ -44,8 +45,9 @@ const ALONE: readonly string[] = [
 ];
 
 /**
- * Spanish and Portuguese count only as a whole message that says it in full. No single word does: "pare" and "para" are Kurdish
- * for money, "cancelar" cancels an order, and "baja" and "sair" are ordinary words.
+ * Phrases of the languages of shops outside Iraq count only as a whole message that says it in full. No single word does: "pare" and
+ * "para" are Kurdish for money, "cancelar" cancels an order, and "baja" and "sair" are ordinary words. Other words for it are heard
+ * by the label (classify.ts "stop"); this list is for where no label is asked.
  */
 const IN_FULL: readonly string[] = [
   "no me escribas más", "no me escriba más", "no me escriban más", "no me mandes más mensajes", "no me manden más mensajes",
@@ -53,14 +55,36 @@ const IN_FULL: readonly string[] = [
   "darme de baja", "quiero darme de baja", "cancelar suscripción", "cancelar la suscripción",
   "não me mande mais mensagens", "não me mande mais mensagem", "não me mande mensagem", "não me envie mais mensagens",
   "não me escreva mais", "pare de me mandar mensagens", "descadastrar", "quero me descadastrar", "cancelar inscrição",
+  "ya no me manden mensajes", "ya no me mandes mensajes", "ya no me envíen mensajes", "ya no me escriban", "ya no me escribas",
+  "no me manden mensajes", "no me mandes mensajes", "dejad de escribirme", "dejen de escribirme",
+  "não quero mais receber mensagens", "não quero receber mais mensagens",
+  "arrêtez de m'envoyer des messages", "arrête de m'envoyer des messages", "ne m'envoyez plus de messages", "ne m'écrivez plus",
+  "keine Nachrichten mehr schicken", "schreiben Sie mir nicht mehr", "schreib mir nicht mehr",
+  "non scrivetemi più", "non scrivermi più", "non mandatemi più messaggi",
+  "bana mesaj atmayın", "bana mesaj atmayın artık", "artık bana mesaj atmayın", "bana bir daha mesaj atmayın",
+  "don't message me", "don't message me again", "do not message me again", "don't text me again", "stop messaging me", "stop texting me",
 ];
-const FULL: ReadonlySet<string> = new Set(IN_FULL.flatMap((p) => [p, `${p} por favor`, `por favor ${p}`]).map(fold));
+const PLEASE = ["por favor", "porfa", "please", "pls", "bitte", "lütfen", "per favore", "svp"];
+const FULL: ReadonlySet<string> = new Set(IN_FULL.flatMap((p) => [p, ...PLEASE.flatMap((w) => [`${p} ${w}`, `${w} ${p}`])]).map(fold));
 
-/** The whole message is a Spanish or Portuguese request to stop, accents and punctuation aside. */
+/** The whole message is one of those requests to stop, accents and punctuation aside. */
 export const isFullStopMessage = (text: string): boolean => FULL.has(fold(text));
 
 const PHRASES: readonly string[][] = [...new Set(ANYWHERE.map(fold))].filter(Boolean).map(tokens);
 const WHOLE: ReadonlySet<string> = new Set(ALONE.map(fold).filter(Boolean));
+
+/** ConversationMessage.intent of a message that asked the shop to stop writing (outside Iraq): the later send refusals read it. */
+export const STOP_MARK = "stop";
+
+/** Types of message that are about an order or a product. */
+const ABOUT_SHOPPING: ReadonlySet<Classification["type"]> = new Set(["ORDER", "QUESTION", "NEGOTIATION"]);
+
+/**
+ * The mark to store with a message, or null. `said`: the fixed list heard it. The label alone marks only a message that is about no
+ * order or product: otherwise it gets no automatic reply and the owner looks, but later sends are not refused.
+ */
+export const stopMark = (said: boolean, c: Classification | null): string | null =>
+  said || (c?.stop && c.intent === "none" && !ABOUT_SHOPPING.has(c.type)) ? STOP_MARK : null;
 
 /** A text already folded and split into tokens (the engine folds once and reuses it). */
 export interface FoldedText {

@@ -27,7 +27,7 @@ confidence: how sure you are about "type".`;
  * The same labels for a shop outside Iraq, whose buyers write in any language. A text of its own, so that the one above stays as it is.
  */
 export const CLASSIFY_SYSTEM_OUTSIDE = `You label comments and direct messages that buyers send to small shops on social media and chat apps. Buyers write in any language.
-Return JSON only: {"type": "...", "intent": "...", "language": "...", "confidence": 0.0-1.0}. Never write anything else.
+Return JSON only: {"type": "...", "intent": "...", "language": "...", "confidence": 0.0-1.0, "stop": true or false}. Never write anything else.
 
 type:
 - QUESTION: asks about the product — price, size, colour, delivery, where the shop is, whether it is available. e.g. "price?", "¿precio?", "quanto custa?", "do you ship to Berlin?"
@@ -43,7 +43,9 @@ intent — for QUESTION and ORDER only, otherwise "none": price | delivery | siz
 
 language: the language of the buyer's message itself, not of the product name. ckb = Central Kurdish (Sorani) in Arabic script; kmr = Badini (Northern Kurdish) in Arabic script; ar = Arabic; ku_latn = Kurdish in Latin letters; en = English; es = Spanish; pt = Portuguese; any other language = its ISO 639-1 two-letter code, e.g. fr, de, it, tr. Tell close languages apart by their own words: "lo voglio" is Italian; "lo quiero" and "me la quedo" are Spanish; "eu quero" is Portuguese. Use ku_latn only when the message really is Kurdish: a short word that another language also has does not make it Kurdish. Emoji only: "en".
 
-confidence: how sure you are about "type".`;
+confidence: how sure you are about "type".
+
+stop: true only when the writer clearly asks the shop to stop sending them messages at all, in any language, e.g. "please don't message me again", "dejad de escribirme", "bitte keine Nachrichten mehr". false for everything else: asking to wait ("stop, wait"), refusing or changing one item, colour or size ("don't send the red one", "no me mandes la talla M"), cancelling an order, or saying when to write ("don't text me before 9").`;
 
 /**
  * Null when the answer does not fit. A shop `outside` Iraq also accepts Spanish and Portuguese, and any other language: that one reads
@@ -61,7 +63,8 @@ export function parseClassification(d: unknown, outside = false): Classification
   if (!known && !tongue) return null;
   if (!Number.isFinite(confidence)) return null;
   const language = tongue ? "en" : (o.language as Lang);
-  return { type: o.type as CommentType, intent: intent as Intent, language, ...(tongue ? { tongue } : {}), confidence: Math.min(1, Math.max(0, confidence)) };
+  const stop = outside && o.stop === true;
+  return { type: o.type as CommentType, intent: intent as Intent, language, ...(tongue ? { tongue } : {}), confidence: Math.min(1, Math.max(0, confidence)), ...(stop ? { stop } : {}) };
 }
 
 /** Labels only — the model never writes text for the buyer here. Null on empty input or any failure. */

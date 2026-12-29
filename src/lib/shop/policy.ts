@@ -12,6 +12,8 @@ export interface Classification {
   /** The buyer's own language (ISO 639 code) when there are no fixed phrases for it; `language` is then "en". */
   tongue?: string;
   confidence: number;
+  /** Outside Iraq only (classify.ts): the writer asks not to be messaged any more. */
+  stop?: boolean;
 }
 
 /** Below this the shop stays silent and asks the merchant. */

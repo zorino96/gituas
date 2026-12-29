@@ -65,11 +65,11 @@ export async function sendWaMedia(req: WaMediaRequest): Promise<WaMediaSend> {
   const last = await db.conversationMessage.findFirst({
     where: { storeId: store.id, platform: "WHATSAPP", direction: "INBOUND", authorId: req.to },
     orderBy: { createdAt: "desc" },
-    select: { createdAt: true, content: true },
+    select: { createdAt: true, content: true, intent: true },
   });
   const now = req.now ?? Date.now();
   if (!last || now - last.createdAt.getTime() > DAY) return { ok: false, reason: "outside_window" };
-  if (await askedToStopShop(req.tenantId, last.content ?? "")) return { ok: false, reason: "opted_out" };
+  if (await askedToStopShop(req.tenantId, last.content ?? "", last.intent)) return { ok: false, reason: "opted_out" };
 
   let url: string;
   let pathname: string | null;

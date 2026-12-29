@@ -12,6 +12,7 @@ import { telegramNoticeWords, type NoticeStatusKey } from "@/lib/i18n/telegram-n
 import { isNoticeStatus, orderRef } from "@/lib/orders/notice-rules";
 import { AI_NOTICE, noticeOn } from "@/lib/shop/ai-notice";
 import { formatMoney, LANGS, type Lang } from "@/lib/shop/money";
+import { STOP_MARK } from "@/lib/shop/rules/optout";
 import { isStopWord } from "@/lib/whatsapp/webhook";
 import { tgTokenFor } from "./account";
 import { telegramEnabled, telegramEnabledFor } from "./flag";
@@ -136,9 +137,9 @@ async function attempt(
   const latest = await db.conversationMessage.findFirst({
     where: { storeId: store.id, platform: "TELEGRAM", direction: "INBOUND", authorId: chatId },
     orderBy: { createdAt: "desc" },
-    select: { content: true },
+    select: { content: true, intent: true },
   });
-  if (stopped(latest?.content ?? null, store.tenant?.region === "outside")) return { ok: false, reason: "opted_out" };
+  if (latest?.intent === STOP_MARK || stopped(latest?.content ?? null, store.tenant?.region === "outside")) return { ok: false, reason: "opted_out" };
 
   const token = await tgTokenFor(store);
   if (!token) return { ok: false, reason: "no_token" };

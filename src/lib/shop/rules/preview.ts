@@ -9,6 +9,7 @@ import { classifyByRules } from "../classify-rules";
 import { COMMENT_TYPES, INTENTS, type Classification, type CommentType, type Intent } from "../policy";
 import { LANGS, phraseLang, tongueOf } from "../money";
 import { pickRule, type PickInput, type RuleReply, type RuleRecord } from "./engine";
+import { STOP_MARK } from "./optout";
 import { namedPost, needsLabel } from "./match";
 import { scriptsOf } from "./fold";
 import { postIdsOf, type RuleSpecT } from "./spec";
@@ -194,13 +195,14 @@ export interface BacktestResult {
 
 function storedLabel(m: StoredMessage): Classification | null {
   if (!COMMENT_TYPES.includes(m.type as CommentType)) return null;
-  const intent = (m.intent ?? "none") as Intent;
+  const stop = m.intent === STOP_MARK;
+  const intent = (stop ? "none" : (m.intent ?? "none")) as Intent;
   if (!INTENTS.includes(intent)) return null;
   // A language with no phrases of ours is stored by its own code ("fr"): it was answered as English, so it is judged as English.
   if (!LANGS.includes(m.language as Lang) && !tongueOf(m.language)) return null;
   const confidence = typeof m.confidence === "number" && Number.isFinite(m.confidence) ? m.confidence : null;
   if (confidence === null) return null;
-  return { type: m.type as CommentType, intent, language: phraseLang(m.language, "en"), confidence };
+  return { type: m.type as CommentType, intent, language: phraseLang(m.language, "en"), confidence, ...(stop ? { stop } : {}) };
 }
 
 /**

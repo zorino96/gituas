@@ -72,10 +72,10 @@ export async function sendWaTemplateMessage(req: WaTemplateRequest): Promise<WaT
   const latest = await db.conversationMessage.findFirst({
     where: { storeId: c.storeId, platform: "WHATSAPP", direction: "INBOUND", authorId: req.to },
     orderBy: { createdAt: "desc" },
-    select: { content: true },
+    select: { content: true, intent: true },
   });
   if (!latest) return { ok: false, reason: "not_opted_in" };
-  if (await askedToStopShop(req.tenantId, latest.content ?? "")) return { ok: false, reason: "opted_out" };
+  if (await askedToStopShop(req.tenantId, latest.content ?? "", latest.intent)) return { ok: false, reason: "opted_out" };
 
   const values = req.params ?? [];
   const listed = await listTemplates(c.wabaId, c.acc.token);

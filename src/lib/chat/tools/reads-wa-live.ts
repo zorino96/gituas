@@ -12,6 +12,7 @@ import { ownerFlag } from "@/lib/chat/needs-you";
 import { db } from "@/lib/db";
 import { inboxMedia } from "@/lib/whatsapp/media";
 import { adOfThread, type WaThreadAd } from "@/lib/whatsapp/referral";
+import { STOP_MARK } from "@/lib/shop/rules/optout";
 import { isStopWord } from "@/lib/whatsapp/webhook";
 import { isOutsideShop } from "@/lib/workspace/outside";
 import { withinDeadline } from "./reads-shared";
@@ -66,6 +67,8 @@ export interface WaChat {
   lastInboundText: string;
   /** Set when the shop is outside Iraq and that message is a stop request only there (Spanish, Portuguese). */
   outside?: boolean;
+  /** The label of that message heard a stop request (outside Iraq, shop/rules/optout.ts STOP_MARK). */
+  askedStop?: boolean;
   /** Why the assistant left the buyer's last message for the owner. */
   flag?: "needs_you" | "unclear";
   /**
@@ -91,6 +94,7 @@ export async function waStoreOf(tenantId: string): Promise<WaStore | null> {
 }
 
 interface Acc {
+  askedStop?: boolean;
   buyerId: string;
   name: string | null;
   lines: WaLine[];
@@ -114,7 +118,7 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
       where: { storeId: store.id, platform: "WHATSAPP", createdAt: { gt: since }, ...(opts.authorId ? { authorId: opts.authorId } : {}) },
       orderBy: { createdAt: "desc" },
       take: WA_ROWS_MAX,
-      select: { id: true, direction: true, content: true, authorId: true, authorName: true, createdAt: true, outcomeReason: true, audioUrl: true, referral: true },
+      select: { id: true, direction: true, content: true, authorId: true, authorName: true, createdAt: true, outcomeReason: true, audioUrl: true, referral: true, intent: true },
     }),
     db.outboxJob.findMany({
       where: {
@@ -143,6 +147,7 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
       c.name = r.authorName ?? c.name;
       c.lastInboundAt = r.createdAt.toISOString();
       c.lastInboundText = r.content ?? "";
+      c.askedStop = r.intent === STOP_MARK;
       // Only the buyer's newest message counts: once a later one was answered, the chat is out of the pile.
       c.reason = now - r.createdAt.getTime() <= FLAG_DAYS * DAY ? r.outcomeReason : null;
     }
@@ -170,6 +175,7 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
       lines: [...c.lines].sort((a, b) => a.at.localeCompare(b.at)),
       lastInboundAt: c.lastInboundAt,
       lastInboundText: c.lastInboundText,
+      ...(c.askedStop ? { askedStop: true } : {}),
       ...(ownerFlag(c.reason) ? { flag: ownerFlag(c.reason) } : {}),
       ...(adOfThread(c.referrals) ? { ad: adOfThread(c.referrals)! } : {}),
     }))
