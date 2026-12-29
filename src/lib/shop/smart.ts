@@ -113,6 +113,9 @@ const toWestern = (s: string) =>
 
 const withoutSeparators = (n: string) => n.replace(/[,.٫٬،]/g, "");
 
+/** "1 250 €" is 1250, as French writes it: groups of three after a space, only right beside money. */
+const SPACED_MONEY = /(?<![\d.,])\d{1,3}(?:\p{Zs}\d{3})+(?=(?:,\d{1,2})?\p{Zs}?(?:[€£$₺]|(?:TL|CHF|EUR|GBP|USD)(?!\p{L})))|(?<=[€£$₺]\p{Zs}?)\d{1,3}(?:\p{Zs}\d{3})+(?!\d)/gu;
+
 /** "1.250,50", "1,250.50" and "1250,5" are one value: one or two digits after the last comma or dot are cents, three are thousands. */
 function valueOf(n: string): string {
   const cents = /[,.٫،](\d{1,2})$/.exec(n);
@@ -126,7 +129,7 @@ function valueOf(n: string): string {
  * outside Iraq, whose prices have cents: there "12,50" is "12.5" and can never pass for "1.250".
  */
 export function numbersIn(s: string, byValue = false): string[] {
-  const found = toWestern(s).match(/\d+(?:[,.٫٬،]\d+)*/g) ?? [];
+  const found = (byValue ? toWestern(s).replace(SPACED_MONEY, (n) => n.replace(/\p{Zs}/gu, "")) : toWestern(s)).match(/\d+(?:[,.٫٬،]\d+)*/g) ?? [];
   return found.map(byValue ? valueOf : withoutSeparators);
 }
 

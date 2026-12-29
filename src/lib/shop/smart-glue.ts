@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { cityLabel } from "@/lib/orders/cities";
 import { noticeOn, noticeRequired } from "./ai-notice";
 import { COPY, cityTerms, cityTimes, deliveryLine, termCities, type CardProduct, type CardStore } from "./compose";
-import { cityLangOf, formatMoney, type Lang } from "./money";
+import { cityLangOf, formatMoney, tongueMoney, type Lang } from "./money";
 import { playbookEnabled } from "./playbook/flag";
 import { playbookPromptLines } from "./playbook/store";
 import { countSmart } from "./quota";
@@ -21,10 +21,10 @@ const CATALOG_MAX = 10;
 /** More rows are read than shown, so that fully sold-out products only fill the places the in-stock ones leave. */
 const CATALOG_READ = 20;
 
-/** A product as the assistant is told about it: the name and the prices exactly as the shop shows them. */
-export function productFacts(p: CardProduct, lang: Lang): SmartProduct {
+/** A product as the assistant is told about it: the name and the prices as the shop shows them, money as `tongue` writes it. */
+export function productFacts(p: CardProduct, lang: Lang, tongue?: string): SmartProduct {
   const c = COPY[lang];
-  const price = (v: CardProduct["variants"][number]) => (v.inStock ? formatMoney(v.amountMinor, v.currency, lang) : c.soldOut);
+  const price = (v: CardProduct["variants"][number]) => (v.inStock ? (tongueMoney(v.amountMinor, v.currency, tongue) ?? formatMoney(v.amountMinor, v.currency, lang)) : c.soldOut);
   const single = p.variants.length === 1 && !p.variants[0].label.trim();
   const named = (inStock: boolean) => p.variants.filter((v) => v.inStock === inStock && v.label.trim()).map((v) => v.label.trim());
   return {
@@ -37,14 +37,14 @@ export function productFacts(p: CardProduct, lang: Lang): SmartProduct {
 }
 
 /** The shop's delivery terms as lines: the general fee and time, then each city that has its own fee or time. */
-export function deliveryFacts(s: CardStore, lang: Lang): string[] {
+export function deliveryFacts(s: CardStore, lang: Lang, tongue?: string): string[] {
   const out: string[] = [];
-  const general = deliveryLine(s, lang);
+  const general = deliveryLine(s, lang, null, tongue);
   if (general) out.push(general);
   const times = cityTimes(s);
   for (const city of termCities(s)) {
     // A city with its own fee but no own time keeps the old line: the general time is already in the general line.
-    const text = city in times ? cityTerms(s, lang, city) : cityTerms({ ...s, deliveryTime: null }, lang, city);
+    const text = city in times ? cityTerms(s, lang, city, tongue) : cityTerms({ ...s, deliveryTime: null }, lang, city, tongue);
     if (text) out.push(`${cityLabel(city, cityLangOf(lang))}: ${text}`);
   }
   return out;
@@ -84,7 +84,7 @@ export interface SmartContext {
   shared?: SmartInput["shared"];
 }
 
-async function catalog(storeId: string, exceptId: string | null, lang: Lang): Promise<SmartProduct[]> {
+async function catalog(storeId: string, exceptId: string | null, lang: Lang, tongue?: string): Promise<SmartProduct[]> {
   const rows = await db.product.findMany({
     where: { storeId, active: true, ...(exceptId ? { id: { not: exceptId } } : {}) },
     orderBy: { updatedAt: "desc" },
@@ -92,7 +92,7 @@ async function catalog(storeId: string, exceptId: string | null, lang: Lang): Pr
     include: { variants: { orderBy: { position: "asc" } } },
   });
   const facts = rows.map((p) =>
-    productFacts({ name: p.name, photos: [], variants: p.variants.map((v) => ({ label: v.label, amountMinor: v.amountMinor, currency: v.currency, inStock: v.inStock })) }, lang),
+    productFacts({ name: p.name, photos: [], variants: p.variants.map((v) => ({ label: v.label, amountMinor: v.amountMinor, currency: v.currency, inStock: v.inStock })) }, lang, tongue),
   );
   // Products with something in stock first (newest first inside each group; the sort is stable), fully sold-out ones last and tagged.
   return [...facts.filter((f) => !f.allSoldOut), ...facts.filter((f) => f.allSoldOut)].slice(0, CATALOG_MAX);
@@ -159,9 +159,9 @@ export async function smartTry(ctx: SmartContext): Promise<SmartOutput | null> {
     const facts: SmartFacts = {
       shop: store.name.trim() || "the shop",
       tagline: kit?.tagline?.trim() || null,
-      delivery: [...(kit?.deliveryNote?.trim() ? [kit.deliveryNote.trim()] : []), ...deliveryFacts(store, ctx.lang)],
-      asked: ctx.product ? productFacts(ctx.product, ctx.lang) : null,
-      catalog: await catalog(store.id, ctx.product?.id ?? null, ctx.lang),
+      delivery: [...(kit?.deliveryNote?.trim() ? [kit.deliveryNote.trim()] : []), ...deliveryFacts(store, ctx.lang, ctx.tongue)],
+      asked: ctx.product ? productFacts(ctx.product, ctx.lang, ctx.tongue) : null,
+      catalog: await catalog(store.id, ctx.product?.id ?? null, ctx.lang, ctx.tongue),
       orderLink: ctx.waLink,
       ownerDm: store.defaultDm?.trim() || null,
       profile: profileLines(biz, { lang: ctx.lang, audience: "buyer" }),

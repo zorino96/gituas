@@ -1,5 +1,5 @@
 import { cityLabel, isCityCode } from "@/lib/orders/cities";
-import { cityLangOf, formatMoney, type Lang } from "./money";
+import { cityLangOf, formatMoney, tongueMoney, type Lang } from "./money";
 import type { Intent } from "./policy";
 
 export interface CardVariant {
@@ -132,22 +132,22 @@ export function timeFor(s: CardStore, city: string | null | undefined): string |
   return (city && city in times ? times[city] : s.deliveryTime) || null;
 }
 
-export function deliveryLine(s: CardStore, lang: Lang, city?: string | null): string | null {
+export function deliveryLine(s: CardStore, lang: Lang, city?: string | null, tongue?: string): string | null {
   const c = COPY[lang];
   const minor = feeFor(s, city);
   const time = timeFor(s, city);
   const where = city && (city in cityFees(s) || city in cityTimes(s)) ? ` (${cityLabel(city, cityLangOf(lang))})` : "";
   if (minor == null) return time ? `${c.delivery}${where}: ${time}` : null;
-  const fee = minor === 0 ? `${c.freeDelivery}${where}` : `${c.delivery}${where}: ${formatMoney(minor, s.deliveryCurrency, lang)}`;
+  const fee = minor === 0 ? `${c.freeDelivery}${where}` : `${c.delivery}${where}: ${tongueMoney(minor, s.deliveryCurrency, tongue) ?? formatMoney(minor, s.deliveryCurrency, lang)}`;
   return time ? `${fee} — ${time}` : fee;
 }
 
 /** One city's terms as a short text: "<fee> — <time>", the fee being its own or the store's one fee. */
-export function cityTerms(s: CardStore, lang: Lang, city: string | null): string {
+export function cityTerms(s: CardStore, lang: Lang, city: string | null, tongue?: string): string {
   const c = COPY[lang];
   const minor = feeFor(s, city);
   const time = timeFor(s, city);
-  const fee = minor == null ? null : minor === 0 ? c.freeDelivery : formatMoney(minor, s.deliveryCurrency, lang);
+  const fee = minor == null ? null : minor === 0 ? c.freeDelivery : (tongueMoney(minor, s.deliveryCurrency, tongue) ?? formatMoney(minor, s.deliveryCurrency, lang));
   return [fee, time].filter(Boolean).join(" — ");
 }
 

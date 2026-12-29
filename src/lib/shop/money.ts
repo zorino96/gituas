@@ -49,6 +49,25 @@ export function exponentOf(currency: string): number {
   return EXPONENT[currency.toUpperCase()] ?? 2;
 }
 
+/**
+ * German, French, Italian and Turkish have no fixed texts of ours, but the facts the model copies write money as they do: the amount
+ * first, a comma before the cents. Their thousands mark:
+ */
+const TONGUE_THOUSANDS = new Map([["de", "."], ["it", "."], ["tr", "."], ["fr", " "]]);
+/** Turkish shops write "1.250 TL". */
+const TONGUE_SIGN: Record<string, string> = { EUR: "€", GBP: "£", USD: "$", TRY: "TL" };
+
+/** Null for every other language: formatMoney writes it. */
+export function tongueMoney(amountMinor: number, currency: string, tongue: string | undefined): string | null {
+  const thousands = TONGUE_THOUSANDS.get(tongue ?? "");
+  if (!thousands) return null;
+  const cur = currency.toUpperCase();
+  const exp = exponentOf(cur);
+  const value = amountMinor / 10 ** exp;
+  const [whole, cents] = new Intl.NumberFormat("en-US", { minimumFractionDigits: Number.isInteger(value) ? 0 : exp, maximumFractionDigits: exp }).format(value).split(".");
+  return `${whole.split(",").join(thousands)}${cents ? `,${cents}` : ""} ${TONGUE_SIGN[cur] ?? cur}`;
+}
+
 /** Arabic-Indic digits for Arabic-script languages, Western digits otherwise; decimals only when there are some. */
 export function formatMoney(amountMinor: number, currency: string, lang: Lang): string {
   const cur = currency.toUpperCase();
