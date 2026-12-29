@@ -331,8 +331,11 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     hasProductCard: base.actions.some((a) => a.kind === "PRIVATE_REPLY" && a.content === "card"), orderInProgress: false, outside: noticeRequired(store.tenant.region),
   });
   carry.tail = rule.tail;
+  // Past the post limits no order is made and no card goes out, so an "I want it" goes on the owner's pile, answered or not. Only a
+  // comment a rule could meet has a label at all (pastPost), so no model is asked for this.
+  const wanted = !!past && !stop && c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE;
   if (past && !rule.reply && !rule.flag) {
-    await finish(msg.id, "SKIPPED", past.reason, { commentType: c.type, intent, language: unworded ? unworded.code : (c.tongue ?? c.language), confidence: c.confidence });
+    await finish(msg.id, wanted ? "FLAGGED" : "SKIPPED", wanted ? "needs_you" : past.reason, { commentType: c.type, intent, language: unworded ? unworded.code : (c.tongue ?? c.language), confidence: c.confidence });
     return [];
   }
   const decision = rule.reply ? commentDecisionWithRule(base, rule.reply) : base;
@@ -394,7 +397,7 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     return [];
   }
   const replied = specs.some((s) => s.kind === "PUBLIC_REPLY" || s.kind === "PRIVATE_REPLY");
-  await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag || stop || (!past && noPrice && SMART_TYPES.includes(c.type)) ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
+  await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag || stop || wanted || (!past && noPrice && SMART_TYPES.includes(c.type)) ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
     commentType: c.type, intent, language, confidence: c.confidence, boundProductId: product?.id ?? null,
   });
   // A buyer asking to order is an order whatever the shop answered, even when it only flagged the comment for the merchant.

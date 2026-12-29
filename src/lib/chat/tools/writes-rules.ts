@@ -105,9 +105,10 @@ function postLines(spec: RuleSpecT, lang: ToolCtx["lang"]): CardLine[] {
 /** A named post that automatic replies leave alone: the rule would be on and never act. */
 const gapLines = (gaps: Awaited<ReturnType<typeof postGaps>>, lang: ToolCtx["lang"]): CardLine[] => gaps.map((g) => line(FIELD.warning[lang], NOTE.postGap[g.gap][lang]));
 
-/** Where a comment rule answers: every post with MCP Unlimited, else the plan's newest posts and days, said in numbers. */
-function commentScopeLines(scope: PostScope | null, lang: ToolCtx["lang"]): CardLine[] {
-  if (scope?.all) return [line(FIELD.note[lang], NOTE.commentScopeAll[lang]())];
+/** Where a comment rule answers: with MCP Unlimited every post, or the named ones; else the plan's newest posts and days, said in numbers. */
+function commentScopeLines(spec: RuleSpecT, scope: PostScope | null, lang: ToolCtx["lang"]): CardLine[] {
+  const named = spec.trigger.posts?.length;
+  if (scope?.all) return [line(FIELD.note[lang], named ? NOTE.commentScopeNamed[lang](named) : NOTE.commentScopeAll[lang]())];
   return [line(FIELD.note[lang], NOTE.commentScope[lang]()), ...(scope ? [line(FIELD.note[lang], NOTE.postLimit[lang](scope.posts, scope.days))] : [])];
 }
 
@@ -198,7 +199,7 @@ const create_rule = defineWrite({
       ...a.warnings.map((w) => line(FIELD.warning[lang], lintText(w, lang))),
       ...backtestLine(a, lang),
       ...switchLines(switches, spec, lang),
-      ...(spec.trigger.channel === "comment" ? commentScopeLines(scope, lang) : [line(FIELD.note[lang], NOTE.chatScope[lang]())]),
+      ...(spec.trigger.channel === "comment" ? commentScopeLines(spec, scope, lang) : [line(FIELD.note[lang], NOTE.chatScope[lang]())]),
       ...(rulesDryRun() ? [line(FIELD.note[lang], NOTE.testMode[lang])] : []),
       line(FIELD.note[lang], NOTE.startsNow[lang]),
     ];
@@ -303,7 +304,7 @@ const resume_rule = defineWrite({
         ...a.warnings.map((w) => line(FIELD.warning[lang], lintText(w, lang))),
         ...backtestLine(a, lang),
         ...switchLines(switches, spec, lang),
-        ...(spec.trigger.channel === "comment" ? commentScopeLines(scope, lang) : []),
+        ...(spec.trigger.channel === "comment" ? commentScopeLines(spec, scope, lang) : []),
         line(FIELD.note[lang], NOTE.resume[lang]),
       ],
       pin: { rule: rule.id },

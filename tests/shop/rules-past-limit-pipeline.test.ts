@@ -218,6 +218,78 @@ describe("past the limits, what still holds", () => {
   });
 });
 
+describe("past the limits, an \"I want it\" comment is not lost: it goes on the owner's \"needs you\" list", () => {
+  const order = (confidence = 0.9) => vi.fn(async () => ({ type: "ORDER", intent: "none", language: "en", confidence })) as unknown as Classify & ReturnType<typeof vi.fn>;
+  // The words meet the comment, the kind asked for does not: the rule could have answered and did not.
+  const priceOnly = () =>
+    infoRule({ trigger: { channel: "comment", platforms: ["META_FACEBOOK"], keywords: { any: ["info"] }, intents: ["price"] }, examples: [{ text: "info price", match: true, as: { intent: "price" } }, { text: "hello there", match: false }] });
+  const coat = () => {
+    db.product.findUnique.mockResolvedValue({ id: "p1", name: "Coat", photos: [], active: true, variants: [{ label: "", amountMinor: 25000, currency: "IQD", inStock: true }] });
+    world.post = { ...young(), productId: "p1" };
+  };
+
+  beforeEach(coat);
+
+  it("answered by a rule: the rule's reply and public line as before, and the owner is told", async () => {
+    const classify = order();
+    await processMessage("m1", { classify });
+    expect(kinds()).toEqual(["PRIVATE_REPLY", "PUBLIC_REPLY"]);
+    expect(textOf("PRIVATE_REPLY")).toContain("We deliver to every city");
+    expect(last()).toEqual({ outcome: "AUTO_REPLIED", outcomeReason: "needs_you" });
+    expect(classify).toHaveBeenCalledTimes(1);
+    expect(smartTry).not.toHaveBeenCalled();
+    expect(openOrder).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the 4th newest post", young, 3],
+    ["a post 31 days old", old, 0],
+  ] as const)("that a rule could have answered, on %s: nothing is sent, no order, no card, one label", async (_name, post, newer) => {
+    Object.assign(world, { post: { ...post(), productId: "p1" }, newer, rules: [rule(priceOnly())] });
+    const classify = order();
+    await processMessage("m1", { classify });
+    expect(world.jobs).toEqual([]);
+    expect(last()).toEqual({ outcome: "FLAGGED", outcomeReason: "needs_you" });
+    expect(classify).toHaveBeenCalledTimes(1);
+    expect(smartTry).not.toHaveBeenCalled();
+    expect(openOrder).not.toHaveBeenCalled();
+  });
+
+  it("from a person already answered on this post today, where only a flag rule for another kind could act", async () => {
+    db.conversationMessage.count.mockResolvedValue(1);
+    world.rules = [rule(infoRule({ ...priceOnly(), actions: [{ do: "flag_owner" }] }))];
+    await processMessage("m1", { classify: order() });
+    expect(world.jobs).toEqual([]);
+    expect(last()).toEqual({ outcome: "FLAGGED", outcomeReason: "needs_you" });
+    expect(openOrder).not.toHaveBeenCalled();
+  });
+
+  it("a label the model is not sure of changes nothing", async () => {
+    await processMessage("m1", { classify: order(0.3) });
+    expect(last()).toEqual({ outcome: "AUTO_REPLIED", outcomeReason: null });
+    world.rules = [rule(priceOnly())];
+    await processMessage("m1", { classify: order(0.3) });
+    expect(last()).toEqual({ outcome: "SKIPPED", outcomeReason: "post_slots" });
+  });
+
+  it("outside Iraq, a writer who asks us to stop stays off the list, as before", async () => {
+    world.msg = { ...aComment("info, stop messaging me"), store: { ...store, tenant: { ...store.tenant, region: "outside" } } };
+    world.rules = [rule(infoRule({ ...priceOnly(), actions: [{ do: "flag_owner" }] }))];
+    await processMessage("m1", { classify: vi.fn(async () => ({ type: "ORDER", intent: "none", language: "en", confidence: 0.9, stop: true })) as never });
+    expect(world.jobs).toEqual([]);
+    expect(last()).toEqual({ outcome: "SKIPPED", outcomeReason: "post_slots" });
+  });
+
+  it("no rule that could meet it: no label is asked and nothing changes", async () => {
+    world.rules = [rule(infoRule())];
+    world.msg = aComment("I want it");
+    const classify = order();
+    await processMessage("m1", { classify });
+    expect(classify).not.toHaveBeenCalled();
+    expect(last()).toEqual({ outcome: "SKIPPED", outcomeReason: "post_slots" });
+  });
+});
+
 describe("past the limits, a label is only paid for when a rule could still act", () => {
   const skippedUnasked = async () => {
     const classify = label();

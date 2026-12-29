@@ -223,3 +223,53 @@ describe("the tools", () => {
     expect((await create.execute(ctx(), create.schema.parse({ ...args, ...card.pin }))).text).toContain("sends nothing yet");
   });
 });
+
+describe("the card says where a comment rule answers", () => {
+  const unlimited = () => db.tenant.findUnique.mockResolvedValue({ mcpPlan: "UNLIMITED", mcpPaidUntil: new Date(Date.now() + 86_400_000), gituasPlan: null, gituasPaidUntil: null });
+  const resume = RULE_WRITE_TOOLS.find((t) => t.name === "resume_rule")!;
+  const notes = async (s: unknown, lang: ToolCtx["lang"] = "en") => {
+    const card = await create.card({ ...ctx(), lang }, create.schema.parse({ spec: s }));
+    return card.lines.map((l) => l.value).join("\n");
+  };
+  const two = () => {
+    (meta["/ig1/media"] as { data: Record<string, unknown>[] }).data[0].permalink = "https://www.instagram.com/reel/OTHER000000/";
+    return spec(IG_LINK, { trigger: { channel: "comment", platforms: ["META_INSTAGRAM"], posts: [{ post: IG_LINK }, { post: "17800000000000001" }], productCard: "replace" } });
+  };
+
+  beforeEach(unlimited);
+
+  it("a rule that names one post never says all posts, in the three languages", async () => {
+    const en = await notes(spec(IG_LINK));
+    expect(en).toContain("only on the post you named");
+    expect(en).toContain("within 7 days of the comment");
+    expect(en).not.toContain("all your posts");
+    const ckb = await notes(spec(IG_LINK), "ckb");
+    expect(ckb).toContain("تەنها لەسەر ئەو پۆستە کار دەکات کە دیاریت کردووە");
+    expect(ckb).not.toContain("هەموو پۆستەکانت");
+    const ar = await notes(spec(IG_LINK), "ar");
+    expect(ar).toContain("على المنشور الذي اخترته فقط");
+    expect(ar).not.toContain("كل منشوراتك");
+  });
+
+  it("a rule that names two posts says posts", async () => {
+    expect(await notes(two())).toContain("only on the posts you named");
+    expect(await notes(two(), "ckb")).toContain("تەنها لەسەر ئەو پۆستانە کار دەکات کە دیاریت کردوون");
+    expect(await notes(two(), "ar")).toContain("على المنشورات التي اخترتها فقط");
+  });
+
+  it("switching such a rule back on says the same", async () => {
+    const found = await find(IG_LINK);
+    db.shopRule.findFirst.mockResolvedValue({ id: "r1", tenantId: "t1", storeId: "s1", name: found.name, sentence: "", status: "PAUSED", version: 1, priority: 100, spec: found, specHash: "x", pausedReason: null, activatedAt: null, createdAt: new Date(), updatedAt: new Date(), store: { name: "Shop A", igUsername: null } });
+    const card = await resume.card(ctx(), resume.schema.parse({ rule: "r1" }));
+    const text = card.lines.map((l) => l.value).join("\n");
+    expect(text).toContain("only on the post you named");
+    expect(text).not.toContain("all your posts");
+  });
+
+  it("a rule about all posts keeps the line about all posts", async () => {
+    const general = spec(IG_LINK, { trigger: { channel: "comment", platforms: ["META_INSTAGRAM"], keywords: { any: ["info"] } }, examples: [{ text: "info please", match: true }, { text: "hello there", match: false }] });
+    const en = await notes(general);
+    expect(en).toContain("answers on all your posts");
+    expect(en).not.toContain("you named");
+  });
+});

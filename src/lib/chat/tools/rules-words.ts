@@ -114,6 +114,21 @@ export const NOTE = {
     () => `تعمل قاعدة التعليقات على كل منشوراتك، ما عدا منشورًا أوقفته بنفسك أو أقدم من التاريخ الذي حددته، وتُرسل الرسالة الخاصة خلال ${num(7, "ar")} أيام فقط من التعليق.`,
     () => "A comment rule answers on all your posts, except a post you switched off or one older than the date you set, and a private message can be sent only within 7 days of the comment.",
   ),
+  /** The same for a rule that names its posts (`count` of them): it says nothing about the other posts. */
+  commentScopeNamed: say(
+    (count: number) =>
+      count === 1
+        ? `ئەم یاسایە تەنها لەسەر ئەو پۆستە کار دەکات کە دیاریت کردووە، جگە لەوەی خۆت کوژاندبێتتەوە یان لە ڕێکەوتی دیاریکراوی خۆت کۆنتر بێت، و نامەی تایبەت تەنها تا ${num(7, "ckb")} ڕۆژ دوای کۆمێنتەکە دەنێردرێت.`
+        : `ئەم یاسایە تەنها لەسەر ئەو پۆستانە کار دەکات کە دیاریت کردوون، جگە لەو پۆستەی خۆت کوژاندووتەتەوە یان لە ڕێکەوتی دیاریکراوی خۆت کۆنترە، و نامەی تایبەت تەنها تا ${num(7, "ckb")} ڕۆژ دوای کۆمێنتەکە دەنێردرێت.`,
+    (count: number) =>
+      count === 1
+        ? `تعمل هذه القاعدة على المنشور الذي اخترته فقط، إلا إذا أوقفته بنفسك أو كان أقدم من التاريخ الذي حددته، وتُرسل الرسالة الخاصة خلال ${num(7, "ar")} أيام فقط من التعليق.`
+        : `تعمل هذه القاعدة على المنشورات التي اخترتها فقط، ما عدا منشورًا أوقفته بنفسك أو أقدم من التاريخ الذي حددته، وتُرسل الرسالة الخاصة خلال ${num(7, "ar")} أيام فقط من التعليق.`,
+    (count: number) =>
+      count === 1
+        ? "This rule answers only on the post you named, unless you switched that post off or it is older than the date you set, and a private message can be sent only within 7 days of the comment."
+        : "This rule answers only on the posts you named, except one you switched off or one older than the date you set, and a private message can be sent only within 7 days of the comment.",
+  ),
   /** Without MCP Unlimited, the two post limits in the workspace's own numbers. posts null: the plan has no count of posts. */
   postLimit: say(
     (posts: number | null, days: number) =>
