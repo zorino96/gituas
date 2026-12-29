@@ -22,16 +22,21 @@ const nextConfig: NextConfig = {
       { source: "/en/data-deletion", destination: "/data-deletion", permanent: true },
       // The Spanish and Portuguese website has no legal pages of its own: the English originals, not for good (a translation may follow).
       ...["es", "pt"].flatMap((l) => ["privacy", "terms", "data-deletion"].map((p) => ({ source: `/${l}/${p}`, destination: `/${p}`, permanent: false }))),
+      // /features, /compare and /answers have pages under them and none of their own: the guides of that language.
+      ...["en", "ku", "ar", "es", "pt"].flatMap((l) => ["features", "compare", "answers"].map((p) => ({ source: `/${l}/${p}`, destination: `/${l}/guides`, permanent: false }))),
       // Addresses people type by hand: a website page without its language (the saved language, else English), and the MCP address copied with the full stop of its sentence.
-      ...["pricing", "about", "features", "guides", "connect-ai", "compare", "answers", "facts", ...["facebook", "instagram", "whatsapp", "tiktok", "youtube", "telegram"].map((p) => `mcp/${p}`)].flatMap((p) => [
-        { source: `/${p}`, has: [{ type: "cookie" as const, key: "gm_lang", value: "ckb" }], destination: `/ku/${p}`, permanent: false },
-        { source: `/${p}`, has: [{ type: "cookie" as const, key: "gm_lang", value: "ar" }], destination: `/ar/${p}`, permanent: false },
-        // The Spanish and Portuguese website choice (gm_site), as "/" reads it (rootLang): not in Iraq, and only the pages they have.
-        ...(["features", "compare", "answers", "facts"].includes(p) ? [] : ["es", "pt"]).map((l) => ({
-          source: `/${p}`, has: [{ type: "cookie" as const, key: "gm_site", value: l }], missing: [{ type: "header" as const, key: "cf-ipcountry", value: "IQ" }], destination: `/${l}/${p}`, permanent: false,
-        })),
-        { source: `/${p}`, destination: `/en/${p}`, permanent: false },
-      ]),
+      ...["pricing", "about", "features", "guides", "connect-ai", "compare", "answers", "facts", ...["facebook", "instagram", "whatsapp", "tiktok", "youtube", "telegram"].map((p) => `mcp/${p}`)].flatMap((p) => {
+        const page = ["features", "compare", "answers"].includes(p) ? "guides" : p;
+        return [
+          { source: `/${p}`, has: [{ type: "cookie" as const, key: "gm_lang", value: "ckb" }], destination: `/ku/${page}`, permanent: false },
+          { source: `/${p}`, has: [{ type: "cookie" as const, key: "gm_lang", value: "ar" }], destination: `/ar/${page}`, permanent: false },
+          // The Spanish and Portuguese website choice (gm_site), as "/" reads it (rootLang): not in Iraq, and only the pages they have.
+          ...(p === "facts" ? [] : ["es", "pt"]).map((l) => ({
+            source: `/${p}`, has: [{ type: "cookie" as const, key: "gm_site", value: l }], missing: [{ type: "header" as const, key: "cf-ipcountry", value: "IQ" }], destination: `/${l}/${page}`, permanent: false,
+          })),
+          { source: `/${p}`, destination: `/en/${page}`, permanent: false },
+        ];
+      }),
       { source: "/mcp.", destination: "/mcp", permanent: false },
     ];
   },

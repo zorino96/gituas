@@ -5,6 +5,9 @@ import { SITE_PLATFORMS, type SitePath } from "@/lib/site/langs";
 
 import nextConfig from "../../next.config";
 
+// Addresses with pages under them and no index page of their own.
+const NO_INDEX = ["/features", "/compare", "/answers"];
+
 // /en/terms, /en/privacy and /en/data-deletion do not exist (the English originals are at /terms, /privacy and /data-deletion, the addresses
 // the platforms have registered); they redirect there for good. The Kurdish and Arabic translations are real pages and are not redirected.
 describe("the language-prefixed English legal addresses", () => {
@@ -17,8 +20,9 @@ describe("the language-prefixed English legal addresses", () => {
 
   it("leave the Kurdish and Arabic translations and every other page alone", async () => {
     const rules = await nextConfig.redirects!();
-    expect(rules.filter((r) => r.source.startsWith("/en/"))).toHaveLength(3);
-    for (const r of rules) {
+    const moved = rules.filter((r) => !/^\/(en|ku|ar)\/(features|compare|answers)$/.test(r.source));
+    expect(moved.filter((r) => r.source.startsWith("/en/"))).toHaveLength(3);
+    for (const r of moved) {
       expect(r.source).not.toMatch(/^\/(ku|ar)\//);
       expect(r.source).not.toMatch(/[(*:]/);
     }
@@ -37,10 +41,19 @@ describe("the language-prefixed English legal addresses", () => {
       const chosen = rules.filter((r) => r.has?.[0]?.key === "gm_site" && r.has[0].value === lang);
       expect(chosen.map((r) => r.source)).toContain("/about");
       for (const r of chosen) {
-        expect(r.destination).toBe(`/${lang}${r.source}`);
-        expect(hasPage(lang, r.source as SitePath)).toBe(true);
+        const page = NO_INDEX.includes(r.source) ? "/guides" : r.source;
+        expect(r.destination).toBe(`/${lang}${page}`);
+        expect(hasPage(lang, page as SitePath)).toBe(true);
         expect(r.missing).toEqual([{ type: "header", key: "cf-ipcountry", value: "IQ" }]);
       }
+    }
+  });
+
+  it("sends /features, /compare and /answers, which have no page of their own, to the guides of the language", async () => {
+    const rules = await nextConfig.redirects!();
+    for (const source of NO_INDEX) {
+      expect(rules.filter((r) => r.source === source).map((r) => r.destination)).toEqual(["/ku/guides", "/ar/guides", "/es/guides", "/pt/guides", "/en/guides"]);
+      for (const lang of ["en", "ku", "ar", "es", "pt"]) expect(rules).toContainEqual({ source: `/${lang}${source}`, destination: `/${lang}/guides`, permanent: false });
     }
   });
 

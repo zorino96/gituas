@@ -231,7 +231,7 @@ export const CONNECT_WORDS_PT: McpWords["connect"] = {
   claudeCode: { name: "Claude Code", steps: "1. Rode este comando. 2. Depois digite /mcp no Claude Code e escolha gituas > Authenticate." },
   cursor: { name: "Cursor", steps: "Um clique adiciona o Gituas ao Cursor. Depois faça o login quando ele pedir." },
   vscode: { name: "VS Code", steps: "Um clique adiciona o Gituas ao VS Code. Depois faça o login quando ele pedir." },
-  opencode: { name: "OpenCode", steps: "Cole isto no terminal. Ele adiciona o Gituas e abre o navegador uma vez: aperte Continue with Google (ou use o e-mail). Se ainda não tiver nenhuma conta conectada, antes você pode conectar uma." },
+  opencode: { name: "OpenCode", steps: "Cole isto no terminal. Ele adiciona o Gituas e abre o navegador uma vez: aperte Continue with Google (ou use o e-mail). Se ainda não tiver nenhuma conta conectada, antes você pode conectar uma, e pronto." },
   other: { name: "Outros aplicativos", steps: "Adicione isto nas configurações de MCP do aplicativo. Se o aplicativo não faz login com OAuth, use uma chave pessoal (Settings) como Bearer gk_..." },
   keyNote: "Troque gk_YOUR_KEY pela sua própria chave. Não compartilhe.",
 };

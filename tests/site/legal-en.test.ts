@@ -1,10 +1,12 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/db", () => ({ db: {} }));
 
-import { metadata as dataDeletion } from "@/app/(legal)/data-deletion/page";
-import { metadata as privacy } from "@/app/(legal)/privacy/page";
-import { metadata as terms } from "@/app/(legal)/terms/page";
+import DataDeletionPage, { metadata as dataDeletion } from "@/app/(legal)/data-deletion/page";
+import PrivacyPage, { metadata as privacy } from "@/app/(legal)/privacy/page";
+import TermsPage, { metadata as terms } from "@/app/(legal)/terms/page";
 import { LEGAL_KEYS } from "@/lib/site/legal-i18n";
 
 const pages = { privacy, terms, "data-deletion": dataDeletion };
@@ -21,4 +23,13 @@ describe("the English legal pages' metadata", () => {
       });
     });
   }
+});
+
+describe("the English legal pages' text", () => {
+  // The document around them may be in the visitor's app language, so the article says its own.
+  it("is marked as English", async () => {
+    for (const page of [createElement(PrivacyPage), createElement(TermsPage), await DataDeletionPage({ searchParams: Promise.resolve({}) })]) {
+      expect(renderToStaticMarkup(page)).toContain('<article lang="en">');
+    }
+  });
 });

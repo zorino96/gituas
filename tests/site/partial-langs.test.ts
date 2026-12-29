@@ -25,6 +25,7 @@ import * as home from "@/app/(site)/[lang]/page";
 import * as pricing from "@/app/(site)/[lang]/pricing/page";
 import { SiteFrame } from "@/app/(site)/_components/site-frame";
 import sitemap from "@/app/sitemap";
+import { mcpWords } from "@/lib/i18n/mcp-words";
 import { CHROME } from "@/lib/site/chrome";
 import { guideSlugs, guideSlugsFor } from "@/lib/site/content";
 import { LIVE_LANGS, pageLangs, PARTIAL_PAGES, PARTIAL_RELEASED } from "@/lib/site/coverage";
@@ -194,6 +195,21 @@ describe("the Spanish and Portuguese pages as they will be published", () => {
       for (const path of ["", "/pricing", "/connect-ai"] as SitePath[]) {
         expect(textOf((await render(lang, path)).body).split(note).length - 1, `${lang}${path}`).toBe(1);
       }
+    }
+  });
+
+  it("lets no English sentence of the connect box through", async () => {
+    const en = mcpWords("en").connect;
+    // The first three words of every sentence of the English word file, and the labels that stand alone.
+    const sentences = [en.title, en.hint, en.keyNote, ...Object.values(en).flatMap((v) => (typeof v === "object" ? [v.steps] : []))];
+    const starts = sentences.flatMap((s) => s.split(/(?<=[.;])\s+/)).map((s) => s.replace(/^\d\.\s*/, "").split(" ")).filter((w) => w.length >= 3).map((w) => w.slice(0, 3).join(" "));
+    const labels = [en.copy, en.copied, en.open, en.claude.name, en.other.name];
+    expect(starts.length).toBeGreaterThan(20);
+    for (const r of await every()) {
+      const at = `${r.lang}${r.path}`;
+      const text = textOf(r.body);
+      expect(starts.filter((s) => text.includes(s)), at).toEqual([]);
+      expect(labels.filter((l) => unescape(r.body).includes(`>${l}<`)), at).toEqual([]);
     }
   });
 

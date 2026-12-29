@@ -7,7 +7,7 @@ export const metadata: Metadata = legalEnglishMetadata("terms");
 
 export default function TermsPage() {
   return (
-    <article>
+    <article lang="en">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "terms") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Terms of Service</h1>
       <Translations page="terms" />

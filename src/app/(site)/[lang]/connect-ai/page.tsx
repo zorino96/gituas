@@ -6,6 +6,8 @@ import { McpConnect } from "@/components/mcp-connect";
 import { publicTools } from "@/lib/mcp/catalog";
 import { aeoFor, modifiedFor } from "@/lib/site/aeo";
 import { CHROME } from "@/lib/site/chrome";
+import { CONNECT_WORDS_ES } from "@/lib/site/chrome.es";
+import { CONNECT_WORDS_PT } from "@/lib/site/chrome.pt";
 import { hasPage, pageLangs } from "@/lib/site/coverage";
 import { isPublicLang, isSiteLang, MCP_PLATFORMS, SITE_TO_LANG, sitePath, siteUrl } from "@/lib/site/langs";
 import { telegramPublicTools } from "@/lib/site/telegram-tools";
@@ -68,7 +70,8 @@ export default async function ConnectAiPage({ params }: { params: Promise<{ lang
           <code>{MCP_URL}</code>
         </p>
         <p>{c.urlNote}</p>
-        <McpConnect lang={SITE_TO_LANG[lang]} />
+        {/* The app's word files have no Spanish or Portuguese: those two come from the website's. */}
+        <McpConnect lang={SITE_TO_LANG[lang]} words={lang === "es" ? CONNECT_WORDS_ES : lang === "pt" ? CONNECT_WORDS_PT : undefined} />
         <h2>{c.clientsTitle}</h2>
         <ul>
           {c.clients.map((x) => (

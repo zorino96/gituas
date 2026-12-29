@@ -7,7 +7,7 @@ export const metadata: Metadata = legalEnglishMetadata("privacy");
 
 export default function PrivacyPage() {
   return (
-    <article>
+    <article lang="en">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "privacy") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Privacy Policy</h1>
       <Translations page="privacy" />

@@ -22,7 +22,7 @@ export default async function DataDeletionPage({ searchParams }: { searchParams:
   const code = typeof raw === "string" ? raw.slice(0, 64) : null;
   const doneAt = code ? await requestStatus(code) : null;
   return (
-    <article>
+    <article lang="en">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: legalGraph("en", "data-deletion") }} />
       <h1 className="font-display text-4xl md:text-5xl leading-tight">Data Deletion</h1>
       <Translations page="data-deletion" />
