@@ -77,7 +77,7 @@
       "Puedes tener {ruleCount} reglas activas a la vez. Sin un plan Básico, Pro o Max, las respuestas automáticas se detienen al llegar a {rulesPerDay} al día.",
       "Gituas lee con IA cada mensaje que llega para saber si corresponde a una regla, dentro de tu cupo mensual de IA. Cuando se agota, las reglas esperan, salvo en las preguntas simples de precio.",
       "Una regla no contesta reclamos, insultos ni spam, y quien te pide que pares no recibe respuestas de reglas.",
-      "Al guardar una regla también se activan tus respuestas automáticas donde estén apagadas: con una regla de comentarios, en comentarios y mensajes, incluidos los me gusta y los agradecimientos a los elogios; con una regla de mensajes, en los mensajes. Puedes cambiarlo en la app.",
+      "Al guardar una regla también se activa lo que necesita. Si tus respuestas automáticas están apagadas, solo contestan tus reglas: no hay me gusta, agradecimientos, tarjetas de precio ni pasos de pedido hasta que las actives tú. Hay una excepción: si están activadas para los mensajes y apagadas para los comentarios, una regla de comentarios activa por completo las respuestas automáticas a comentarios, con los me gusta y los agradecimientos a los elogios.",
       "Para pausar o eliminar una regla, solo pídelo."
     ]
   },

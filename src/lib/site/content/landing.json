@@ -78,7 +78,7 @@
     "You can have {ruleCount} rules running at once. Without a Basic, Pro or Max plan, automatic replies stop at {rulesPerDay} a day.",
     "Gituas reads an incoming message with AI to match a rule, within your monthly AI allowance. When that is used up, rules wait, except for plain price questions.",
     "A rule does not answer complaints, insults or spam, and someone who asks you to stop gets no rule reply.",
-    "Saving a rule also switches your automatic replies on where they are off: a comment rule for comments and messages, including likes and thanks for praise, and a message rule for messages. You can change this in the app.",
+    "Saving a rule also switches on what it needs. Where your automatic replies are off, only your rules answer: no likes, thanks, price cards or order steps until you turn the replies on yourself. One exception: if they are on for messages and off for comments, a comment rule turns the automatic replies to comments on in full, with likes and thanks for praise.",
     "To pause or delete a rule, say so."
    ]
   },
@@ -429,7 +429,7 @@
     "دەتوانیت تا {ruleCount} یاسا پێکەوە کارا بکەیت. بەبێ پلانی بنەڕەت، پرۆ یان ماکس، وەڵامە خۆکارەکان لە ڕۆژێکدا لە {rulesPerDay} وەڵام دەوەستن.",
     "گیتواس نامەی هاتوو بە AI دەخوێنێتەوە تا بزانێت کام یاسا دەیگرێتەوە، و ئەمەش لە باڵانسی مانگانەی AI‌ـەکەتە. کە تەواو بوو، یاساکان دەوەستن، جگە لە پرسیاری سادەی نرخ.",
     "یاسا وەڵامی سکاڵا، جنێو و سپام ناداتەوە، و کەسێک داوای وەستان بکات هیچ وەڵامێکی یاسای بۆ ناچێت.",
-    "کە یاسایەک پاشەکەوت دەکەیت، وەڵامە خۆکارەکانیشت لەو شوێنانەی کوژاوەن چالاک دەبن: بە یاسای کۆمێنت بۆ کۆمێنت و نامە، لەگەڵ لایک و سوپاسکردنی ستایش، و بە یاسای نامە بۆ نامە. دەتوانیت لە ئەپەکەدا بیگۆڕیت.",
+    "کە یاسایەک پاشەکەوت دەکەیت، ئەوەی یاساکە پێویستی پێیەتی چالاک دەبێت. ئەگەر وەڵامە خۆکارەکانت کوژاوە بن، تەنها یاساکانت وەڵام دەدەنەوە: نە لایک، نە سوپاسی ستایش، نە کارتی نرخ و نە هەنگاوەکانی داواکاری، هەتا خۆت وەڵامە خۆکارەکان دادەگیرسێنیت. تەنها یەک حاڵەت جیاوازە: ئەگەر بۆ نامە چالاک بن و بۆ کۆمێنت کوژاوە، یاسای کۆمێنت وەڵامی خۆکاری کۆمێنت بە تەواوی دادەگیرسێنێت، لەگەڵ لایک و سوپاسکردنی ستایش.",
     "بۆ ڕاگرتن یان سڕینەوەی یاسایەک، تەنها بڵێ."
    ]
   },
@@ -780,7 +780,7 @@
     "يمكنك تشغيل {ruleCount} قاعدة معاً. ومن دون الخطة الأساسية أو الاحترافية أو ماكس تتوقف الردود التلقائية عند {rulesPerDay} رداً في اليوم.",
     "يقرأ Gituas الرسالة الواردة بالذكاء الاصطناعي ليعرف أي قاعدة تنطبق، من رصيدك الشهري للذكاء الاصطناعي. وإذا نفد الرصيد تنتظر القواعد، إلا أسئلة السعر البسيطة.",
     "القاعدة لا ترد على الشكاوى أو الإساءة أو الرسائل المزعجة، ومن يطلب منك التوقف لا يصله رد من أي قاعدة.",
-    "حفظ أي قاعدة يشغّل ردودك التلقائية أيضاً حيث تكون متوقفة: قاعدة التعليقات تشغّلها للتعليقات والرسائل، ومنها الإعجاب والشكر على المديح، وقاعدة الرسائل تشغّلها للرسائل. ويمكنك تغيير ذلك في التطبيق.",
+    "عند حفظ قاعدة يُشغَّل أيضاً ما تحتاج إليه. وإذا كانت ردودك التلقائية متوقفة، فقواعدك وحدها ترد: لا إعجاب، ولا شكر على المديح، ولا بطاقة سعر، ولا خطوات للطلب، إلى أن تشغّل الردود التلقائية بنفسك. والاستثناء الوحيد: إذا كانت مشغّلة للرسائل ومتوقفة للتعليقات، فإن قاعدة التعليقات تشغّل الردود التلقائية على التعليقات كاملةً، ومنها الإعجاب والشكر على المديح.",
     "لإيقاف قاعدة أو حذفها، يكفي أن تطلب ذلك."
    ]
   },

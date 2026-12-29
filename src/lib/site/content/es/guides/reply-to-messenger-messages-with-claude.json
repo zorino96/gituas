@@ -61,7 +61,7 @@
         "Claude actúa solo mientras conversas con él. Dos cosas siguen funcionando en los servidores de Gituas después de cerrarlo."
       ],
       "bullets": [
-        "Una regla que creas desde Claude. Por ejemplo: a quien escriba la palabra precio en Messenger se le envía este texto. Primero ves la regla completa y solo empieza cuando confirmas. Envía tus propias palabras, siempre las mismas. La IA clasifica los mensajes que llegan, lo que usa parte del saldo de IA de tu plan. Confirmar también puede encender las demás respuestas automáticas a mensajes, y el primer paso te avisa cuándo.",
+        "Una regla que creas desde Claude. Por ejemplo: a quien escriba la palabra precio en Messenger se le envía este texto. Primero ves la regla completa y solo empieza cuando confirmas. Envía tus propias palabras, siempre las mismas. La IA clasifica los mensajes que llegan, lo que usa parte del saldo de IA de tu plan. Si tus respuestas automáticas están apagadas, al confirmar se activan solo para tus reglas: nada más empieza a contestar. El primer paso te lo avisa.",
         "Las respuestas automáticas de Gituas, que enciendes en la app de Gituas. Contestan desde tu lista de productos en el idioma del comprador, entre ellos español, portugués, inglés, árabe y kurdo, y te dejan las quejas, el regateo y los mensajes poco claros. El plan gratis incluye una prueba de los primeros {trialOrders} pedidos o {trialReplies} respuestas con IA, lo que llegue primero."
       ]
     },

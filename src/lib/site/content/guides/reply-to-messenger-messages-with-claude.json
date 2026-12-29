@@ -63,7 +63,7 @@
      "Claude acts only while you chat with it. Two things on Gituas's servers keep working after you close it."
     ],
     "bullets": [
-     "A rule that you set up from Claude. For example: whoever writes the word price on Messenger gets this text. You see the whole rule first and it starts only after you confirm. It sends your own fixed words. Incoming messages are sorted by AI, which uses part of your plan's AI allowance. Confirming can also switch on the other automatic replies to messages, and the first step tells you when it will.",
+     "A rule that you set up from Claude. For example: whoever writes the word price on Messenger gets this text. You see the whole rule first and it starts only after you confirm. It sends your own fixed words. Incoming messages are sorted by AI, which uses part of your plan's AI allowance. If your automatic replies are off, confirming turns them on for your rules only, so nothing else starts answering. The first step tells you when that is so.",
      "Gituas's automatic replies, which you switch on in the Gituas app. They answer from your product list in the buyer's language, including English, Spanish, Portuguese, Arabic and Kurdish, and leave complaints, haggling and unclear messages to you. The Free plan includes a trial of the first {trialOrders} orders or {trialReplies} AI replies, whichever comes first."
     ]
    },
@@ -191,7 +191,7 @@
      "Claude تەنها کاتێک کار دەکات کە قسەی لەگەڵ دەکەیت. دوو شت لەسەر سێرڤەرەکانی گیتواس دوای داخستنیشی هەر کار دەکەن."
     ],
     "bullets": [
-     "یاسایەک کە لە Claude دایدەنێیت. بۆ نموونە: هەر کەسێک لە مەسنجەر وشەی «نرخ» بنووسێت ئەم دەقەی بۆ بچێت. سەرەتا هەموو یاساکە دەبینیت و تەنها دوای پشتڕاستکردنەوەت دەست پێ دەکات. دەقە نەگۆڕەکەی خۆت دەنێرێت. نامە هاتووەکان بە AI پۆلێن دەکرێن، کە بەشێک لە بڕی AI ی پلانەکەت دەبات. پشتڕاستکردنەوە دەتوانێت وەڵامە خۆکارەکانی تری نامەش هەڵبکات، و هەنگاوی یەکەم پێت دەڵێت کەی.",
+     "یاسایەک کە لە Claude دایدەنێیت. بۆ نموونە: هەر کەسێک لە مەسنجەر وشەی «نرخ» بنووسێت ئەم دەقەی بۆ بچێت. سەرەتا هەموو یاساکە دەبینیت و تەنها دوای پشتڕاستکردنەوەت دەست پێ دەکات. دەقە نەگۆڕەکەی خۆت دەنێرێت. نامە هاتووەکان بە AI پۆلێن دەکرێن، کە بەشێک لە بڕی AI ی پلانەکەت دەبات. ئەگەر وەڵامە خۆکارەکانت کوژاوە بن، پشتڕاستکردنەوە تەنها بۆ یاساکانت دایاندەگیرسێنێت و هیچ شتێکی تر دەست بە وەڵامدانەوە ناکات. هەنگاوی یەکەم ئەوەت پێ دەڵێت.",
      "وەڵامە خۆکارەکانی گیتواس، کە لە ئەپی گیتواس هەڵیان دەکەیت. لە لیستی کاڵاکانتەوە بە زمانی کڕیارەکە وەڵام دەدەنەوە، لەوانە ئینگلیزی، ئیسپانی، پورتوگالی، عەرەبی و کوردی، و سکاڵا، مامەڵەی نرخ و نامە ناڕوونەکان بۆ تۆ بەجێ دەهێڵن. پلانی بێبەرامبەر تاقیکردنەوەی یەکەم {trialOrders} داواکاری یان {trialReplies} وەڵامی AI ی تێدایە، هەر کامیان زووتر تەواو بێت."
     ]
    },
@@ -319,7 +319,7 @@
      "لا يعمل Claude إلا وأنت تحادثه. لكن أمرين على خوادم Gituas يستمران بعد إغلاقه."
     ],
     "bullets": [
-     "قاعدة تنشئها من Claude. مثلاً: كل من يكتب كلمة «سعر» في ماسنجر يصله هذا النص. ترى القاعدة كاملة أولاً ولا تبدأ إلا بعد تأكيدك. وهي ترسل كلامك الثابت نفسه. ويُصنّف الذكاء الاصطناعي الرسائل الواردة، وهذا يستهلك جزءاً من رصيد الذكاء الاصطناعي في خطتك. وقد يشغّل التأكيد أيضاً بقية الردود التلقائية على الرسائل، وتخبرك الخطوة الأولى متى يحدث ذلك.",
+     "قاعدة تنشئها من Claude. مثلاً: كل من يكتب كلمة «سعر» في ماسنجر يصله هذا النص. ترى القاعدة كاملة أولاً ولا تبدأ إلا بعد تأكيدك. وهي ترسل كلامك الثابت نفسه. ويُصنّف الذكاء الاصطناعي الرسائل الواردة، وهذا يستهلك جزءاً من رصيد الذكاء الاصطناعي في خطتك. وإذا كانت ردودك التلقائية متوقفة، فإن التأكيد يشغّلها لقواعدك وحدها، فلا يبدأ أي رد آخر. وتخبرك الخطوة الأولى بذلك.",
      "الردود التلقائية من Gituas، وتشغّلها من تطبيق Gituas. تجيب من قائمة منتجاتك بلغة المشتري، ومنها الإنجليزية والإسبانية والبرتغالية والعربية والكردية، وتترك لك الشكاوى والمساومة والرسائل غير الواضحة. وتتضمن الخطة المجانية تجربة لأول {trialOrders} طلباً أو {trialReplies} رد بالذكاء الاصطناعي، أيهما يأتي أولاً."
     ]
    },

@@ -77,7 +77,7 @@
    "Você pode ter {ruleCount} regras ativas ao mesmo tempo. Sem um plano Basic, Pro ou Max, as respostas automáticas param em {rulesPerDay} por dia.",
    "O Gituas lê com IA cada mensagem que chega para ver se ela se encaixa em uma regra, dentro da sua cota mensal de IA. Quando a cota acaba, as regras esperam, menos nas perguntas simples de preço.",
    "Uma regra não responde reclamação, ofensa nem spam, e quem pede para você parar não recebe resposta de regra.",
-   "Salvar uma regra também liga as suas respostas automáticas onde estiverem desligadas: com uma regra de comentários, nos comentários e nas mensagens, inclusive as curtidas e os agradecimentos a elogios; com uma regra de mensagens, nas mensagens. Você pode mudar isso no aplicativo.",
+   "Salvar uma regra também liga o que ela precisa. Se as suas respostas automáticas estiverem desligadas, só as suas regras respondem: nada de curtidas, agradecimentos, cartões de preço nem etapas de pedido até você mesmo ligar as respostas. Há uma exceção: se elas estiverem ligadas para mensagens e desligadas para comentários, uma regra de comentários liga por completo as respostas automáticas a comentários, com as curtidas e os agradecimentos a elogios.",
    "Para pausar ou excluir uma regra, é só pedir."
   ]
  },
