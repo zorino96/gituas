@@ -19,10 +19,13 @@ export interface BotOff {
   first?: { posts: number | null; days: number };
 }
 
-/** Connected shops of the workspace whose switch is off. A paused one is left out: it has to be reconnected, not switched on. */
+/**
+ * Connected shops of the workspace whose switch is off, or where only the owner's rules answer (Store.rulesOnly). A paused one is
+ * left out: it has to be reconnected, not switched on.
+ */
 const offStores = (tenantId: string) => ({
   tenantId,
-  automationEnabled: false,
+  AND: [{ OR: [{ automationEnabled: false }, { rulesOnly: true }] }],
   pausedReason: null,
   OR: [
     { fbPageId: { not: null } },
@@ -51,7 +54,7 @@ export async function botOffOf(tenantId: string, now = Date.now()): Promise<BotO
     const people = await db.conversationMessage
       .groupBy({
         by: ["authorId"],
-        where: { storeId: { in: stores.map((s) => s.id) }, direction: "INBOUND", outcomeReason: "store_off", authorId: { not: null }, createdAt: { gt: new Date(now - 7 * 86_400_000) } },
+        where: { storeId: { in: stores.map((s) => s.id) }, direction: "INBOUND", outcomeReason: { in: ["store_off", "rules_only"] }, authorId: { not: null }, createdAt: { gt: new Date(now - 7 * 86_400_000) } },
       })
       .catch(() => []);
     const first = await firstResultOf(tenantId).catch(() => undefined);
@@ -73,9 +76,9 @@ const FIRST_DM: Record<Lang, string> = {
  * answers almost nothing) and, where the owner wrote none, the first message for a question under a post. Returns how many were turned on.
  */
 export async function startBot(tenantId: string, lang: Lang): Promise<number> {
-  const stores = await db.store.findMany({ where: offStores(tenantId), select: { id: true, defaultDm: true }, take: 20 });
+  const stores = await db.store.findMany({ where: offStores(tenantId), select: { id: true, defaultDm: true, rulesOnly: true }, take: 20 });
   for (const s of stores) {
-    await db.store.update({ where: { id: s.id }, data: { automationEnabled: true, commentRepliesOff: false, aiReplies: true, ...(s.defaultDm?.trim() ? {} : { defaultDm: FIRST_DM[lang] }) } });
+    await db.store.update({ where: { id: s.id }, data: { automationEnabled: true, commentRepliesOff: false, aiReplies: true, ...(s.rulesOnly ? { rulesOnly: false } : {}), ...(s.defaultDm?.trim() ? {} : { defaultDm: FIRST_DM[lang] }) } });
   }
   return stores.length;
 }

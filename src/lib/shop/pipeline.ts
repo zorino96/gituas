@@ -252,6 +252,15 @@ async function pastPost(msg: Msg, input: GateInput, platform: MetaPlatform, post
   return { reason: past.reason, limited };
 }
 
+/**
+ * Store.rulesOnly: the rules that can still act on this message. None: no model is asked about it at all, so a shop whose rules
+ * are about a few words pays for no other label. As pastPost, for an author Meta does not name or rules whose day is used up.
+ */
+async function rulesThatMayAct(msg: Msg, buyerKey: string | null, comment: Parameters<typeof rulesFor>[1], now: Date): Promise<boolean> {
+  const rules = await rulesFor(msg.store.id, comment);
+  return !!buyerKey && !!rules.length && !(await noneLeft(rules, { storeId: msg.store.id, messageId: msg.id, buyerKey, now }));
+}
+
 async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostId?: string): Promise<string[]> {
   const store = msg.store;
   const now = new Date();
@@ -294,6 +303,19 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
   }
   // Already answered this author on this post today: classify anyway, so spam is still hidden and complaints still flagged.
   const limited = past ? past.limited : !g.ok;
+  // Rules only (Store.rulesOnly): as past the limits, nothing of the shop's own acts.
+  const only = !!past || !!store.rulesOnly;
+  if (store.rulesOnly && !past) {
+    const outside = noticeRequired(store.tenant.region);
+    const privateClosed = now.getTime() - msg.createdAt.getTime() >= PRIVATE_REPLY_WINDOW;
+    const comment = { platform, postIds: samePostId ? [postId, samePostId] : [postId], text: msg.content ?? "", limited, privateClosed, outside };
+    if (!(await rulesThatMayAct(msg, msg.authorId, comment, now))) {
+      // A request to stop is heard without a model.
+      if (outside && isFullStopMessage(msg.content ?? "")) await finish(msg.id, "FLAGGED", "needs_you", { intent: stopMark(true, null) });
+      else await finish(msg.id, "SKIPPED", g.ok ? "rules_only" : g.reason);
+      return [];
+    }
+  }
 
   const product = await loadProduct(post.productId);
   const outside = noticeRequired(store.tenant.region);
@@ -329,8 +351,8 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     whatsappAlways: template?.whatsappAlways ?? false,
     canPrivateReply,
   });
-  // Past the post limits the shop plans nothing of its own: no reply, like, hide, thanks, card or flag.
-  const base: CommentDecision = past ? { actions: [], flag: null } : limited || stop ? limitDecision(full) : full;
+  // Past the post limits, and in a rules-only shop, the shop plans nothing of its own: no reply, like, hide, thanks, card or flag.
+  const base: CommentDecision = only ? { actions: [], flag: null } : limited || stop ? limitDecision(full) : full;
 
   // The owner's rules (SHOP_RULES_ENABLED): their fixed text for this kind of comment replaces our reply; a flag goes to "needs you".
   // ownerRule never throws: any failure is "no rule" and everything below is exactly what it was before rules existed.
@@ -341,11 +363,14 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     hasProductCard: base.actions.some((a) => a.kind === "PRIVATE_REPLY" && a.content === "card"), orderInProgress: false, outside: noticeRequired(store.tenant.region),
   });
   carry.tail = rule.tail;
-  // Past the post limits no order is made and no card goes out, so an "I want it" goes on the owner's pile, answered or not. Only a
-  // comment a rule could meet has a label at all (pastPost), so no model is asked for this.
-  const wanted = !!past && !stop && c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE;
-  if (past && !rule.reply && !rule.flag) {
-    await finish(msg.id, wanted ? "FLAGGED" : "SKIPPED", wanted ? "needs_you" : past.reason, { commentType: c.type, intent, language: unworded ? unworded.code : (c.tongue ?? c.language), confidence: c.confidence });
+  // There no order is made and no card goes out, so an "I want it" goes on the owner's pile, answered or not. Only a comment a
+  // rule could meet has a label at all (pastPost, rulesThatMayAct), so no model is asked for this.
+  const wanted = only && !stop && c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE;
+  if (only && !rule.reply && !rule.flag) {
+    // What needs the owner reaches them in a rules-only shop too: a request to stop, an "I want it", a complaint.
+    const complaint = !!store.rulesOnly && c.type === "COMPLAINT" && c.confidence >= MIN_CONFIDENCE;
+    const owed = wanted || (!!store.rulesOnly && stop) ? "needs_you" : complaint ? "complaint" : null;
+    await finish(msg.id, owed ? "FLAGGED" : "SKIPPED", owed ?? past?.reason ?? (limited ? "author_limit" : "rules_only"), { commentType: c.type, intent, language: unworded ? unworded.code : (c.tongue ?? c.language), confidence: c.confidence });
     return [];
   }
   const decision = rule.reply ? commentDecisionWithRule(base, rule.reply) : base;
@@ -407,13 +432,13 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
     return [];
   }
   const replied = specs.some((s) => s.kind === "PUBLIC_REPLY" || s.kind === "PRIVATE_REPLY");
-  await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag || stop || wanted || (!past && noPrice && SMART_TYPES.includes(c.type)) ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
+  await finish(msg.id, replied ? "AUTO_REPLIED" : "FLAGGED", rule.flag || stop || wanted || (!only && noPrice && SMART_TYPES.includes(c.type)) ? "needs_you" : decision.flag ?? (replied ? (smartNeedsOwner ? "needs_you" : null) : "no_action"), {
     commentType: c.type, intent, language, confidence: c.confidence, boundProductId: product?.id ?? null,
   });
   // A buyer asking to order is an order whatever the shop answered, even when it only flagged the comment for the merchant.
   // Low confidence is a guess, and a guess must not open an order the merchant then has to sort out.
-  // No order is started from a post past the limits: there only the owner's rules act.
-  if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE && !noPrice && !past && !stop) await openOrder(msg, product);
+  // No order is started where only the owner's rules act (a post past the limits, a rules-only shop).
+  if (c.type === "ORDER" && c.confidence >= MIN_CONFIDENCE && !noPrice && !only && !stop) await openOrder(msg, product);
   return ids;
 }
 
@@ -515,6 +540,69 @@ async function planStart(msg: Msg, senderId: string, outside: boolean): Promise<
   return ids;
 }
 
+/**
+ * A chat of a rules-only shop (Store.rulesOnly): only the owner's rules act. No card, photos, order step, AI answer or reminder.
+ * A message no rule could meet is not labelled and is left alone, except a request to stop, which the owner sees.
+ */
+async function planRulesDm(msg: Msg, senderId: string, classify: Classify, carry: Carry, late: boolean): Promise<string[]> {
+  const store = msg.store;
+  const now = new Date();
+  const platform = msg.platform as ShopPlatform;
+  const outside = noticeRequired(store.tenant.region);
+  const telegram = platform === "TELEGRAM";
+  const own = buyerMediaOn(store.tenantId) ? storedMedia(msg.transcript) : null;
+  let text = own ? wordsOf(msg.content, own) : typedText(msg.content ?? "").trim();
+  const command = telegram ? commandOf(text) : null;
+  // /order, /contact... are plain requests a rule's words may meet; a bare /start asks for nothing.
+  if (command) text = commandRequest(text) ?? (command === "start" ? "" : text);
+  const viaVoice = (msg.content ?? "").trimStart().startsWith("[audio]");
+  const said = outside && isFullStopMessage(text);
+  const asked = !!text && (await rulesThatMayAct(msg, senderId, { channel: "dm", platform, postIds: [], text, viaVoice, limited: false, outside }, now));
+  if (!asked) {
+    if (said) await finish(msg.id, "FLAGGED", "needs_you", { intent: stopMark(true, null) });
+    else await finish(msg.id, "SKIPPED", "rules_only");
+    return [];
+  }
+  let c = await classify(text, { channel: "dm", ai: aiFor(store), ...(outside ? { outside } : {}) });
+  // Outside Iraq a message with no letters says nothing about its language: the one known from before answers.
+  let unworded: Known | null = null;
+  if (c && outside && (command || wordless(text))) {
+    unworded = await buyerLang(store.id, senderId, outside, null, telegram);
+    c = { ...c, language: unworded.lang, tongue: unworded.tongue };
+  }
+  const stop = said || !!c?.stop;
+  const mark = stopMark(said, c);
+  if (late && !(c && c.confidence >= MIN_CONFIDENCE && LATE_TYPES.includes(c.type))) {
+    await finish(msg.id, "SKIPPED", "thread_paused", { commentType: c?.type ?? "OTHER", ...(mark ? { intent: mark } : {}) });
+    return [];
+  }
+  const rule = await ownerRule({
+    channel: "dm", tenantId: store.tenantId, storeId: store.id, messageId: msg.id, platform, buyerKey: senderId, threadKey: senderId,
+    text, viaVoice, c, canPrivateReply: true, limited: false, hasProductCard: false, orderInProgress: false, outside,
+  });
+  carry.tail = rule.tail;
+  const data = {
+    commentType: c?.type ?? null, intent: mark ?? c?.intent ?? null, language: unworded ? unworded.code : (c?.tongue ?? c?.language ?? null), confidence: c?.confidence ?? null,
+  };
+  if (stop) {
+    await finish(msg.id, "FLAGGED", "needs_you", data);
+    return [];
+  }
+  const specs = rule.reply
+    ? buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: c?.intent ?? "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: rule.reply.text })
+    : [];
+  const ids = await createJobs(msg, c ? replyLang(c.language, outside) : outside ? "en" : "ckb", specs, null, c?.tongue);
+  // What needs the owner: a rule's flag, an "I want it" (no order is taken here), a complaint, a message the AI could not read.
+  const sure = !!c && c.confidence >= MIN_CONFIDENCE;
+  let flag: string | null = rule.flag || (sure && c?.type === "ORDER") ? "needs_you" : sure && c?.type === "COMPLAINT" ? "complaint" : null;
+  if (!flag && !rule.reply && !c) {
+    flag = await unlabelledReason(store);
+    carry.short = flag === "ai_limit";
+  }
+  await finish(msg.id, specs.length ? "AUTO_REPLIED" : flag ? "FLAGGED" : "SKIPPED", flag ?? (specs.length ? null : "rules_only"), data);
+  return ids;
+}
+
 async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: string | null = null, late = false, wait = false): Promise<string[]> {
   // The shop's /w/ page opens WhatsApp: a Telegram chat is never sent there, so no answer built below carries that link.
   if (msg.platform === "TELEGRAM") msg = { ...msg, store: { ...msg.store, tenant: { ...msg.store.tenant, whatsappNumber: null } } };
@@ -539,6 +627,8 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     else await finish(msg.id, "SKIPPED", g.reason);
     return [];
   }
+
+  if (store.rulesOnly) return planRulesDm(msg, senderId, classify, carry, late);
 
   const whatsapp = platform === "WHATSAPP";
   const outside = noticeRequired(store.tenant.region);

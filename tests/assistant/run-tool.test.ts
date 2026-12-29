@@ -141,6 +141,14 @@ describe("runToolAction", () => {
     expect(createVideoAction).not.toHaveBeenCalled();
   });
 
+  it("stopping the comments of a rules-only shop switches nothing else on, and says only the rules answer", async () => {
+    vi.mocked(saveStoreSettingsAction).mockResolvedValue({ ok: true });
+    db.store.findMany.mockResolvedValue([{ id: "s2", name: "Shop two", igUsername: null, fbPageId: "fb1", igUserId: null, automationEnabled: true, commentRepliesOff: false, rulesOnly: true }]);
+    const r = await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "set_auto_replies", args: { on: false, where: "comments" } });
+    expect(saveStoreSettingsAction).toHaveBeenCalledWith("s2", { commentRepliesOff: true });
+    expect(r).toMatchObject({ ok: true, text: en.assistant.done.repliesRulesOnly });
+  });
+
   it("turns the automatic replies, the autopilot and the daily video on through the app's own actions, for the connected shop", async () => {
     vi.mocked(saveStoreSettingsAction).mockResolvedValue({ ok: true });
     await runToolAction({ workspaceId: "t1", nonce: nonce(), tool: "set_auto_replies", args: { on: true } });

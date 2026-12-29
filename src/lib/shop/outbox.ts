@@ -57,7 +57,7 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   const job = await db.outboxJob.findUnique({
     where: { id: jobId },
     include: {
-      store: { select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true, automationEnabled: true, commentRepliesOff: true, aiNotice: true, tenant: { select: { region: true } } } },
+      store: { select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true, automationEnabled: true, commentRepliesOff: true, rulesOnly: true, aiNotice: true, tenant: { select: { region: true } } } },
       message: { select: { platform: true, channelType: true } },
     },
   });
@@ -71,6 +71,8 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   if (job.store.commentRepliesOff && job.message.channelType === "COMMENT") return void (await skip("comments_off"));
   // The nudge of 20 hours later is dropped as well when the merchant answered by hand since it was planned, even if the bot is back.
   const nudge = job.kind === "DM_FOLLOWUP";
+  // A reminder planned while the replies were on is not sent once only the owner's rules answer.
+  if (nudge && job.store.rulesOnly) return void (await skip("rules_only"));
   const keys = [payload.commentId, payload.recipientId].filter((k): k is string => !!k);
   if (keys.length && (await db.threadPause.count({ where: { tenantId: job.store.tenantId, platform, threadKey: { in: keys }, ...(nudge ? { OR: [...activePause(now).OR, { createdAt: { gt: job.createdAt } }] } : activePause(now)) } }))) {
     return void (await skip("thread_paused"));

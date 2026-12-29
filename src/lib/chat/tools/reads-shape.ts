@@ -2,7 +2,7 @@
 // addresses, no emails, customer text cut) and `view` blocks for the PERSON (their own data in full, in their language).
 // Pure: the tools in reads.ts do the reading and call these, so the privacy rules are tested without a database.
 
-import { REPLIES_MESSAGES_ONLY } from "@/lib/shop/reply-switches";
+import { REPLIES_MESSAGES_ONLY, REPLIES_RULES_ONLY } from "@/lib/shop/reply-switches";
 import { ago, kuDateTime } from "@/app/app/format";
 import { planLabel } from "@/lib/billing/prices";
 import type { Dict } from "@/lib/i18n/ckb";
@@ -660,6 +660,7 @@ export interface StoreRow {
   igUserId: string | null;
   automationEnabled: boolean;
   commentRepliesOff?: boolean;
+  rulesOnly?: boolean;
   pausedReason: string | null;
   aiReplies: boolean;
   aiBrief: string | null;
@@ -706,7 +707,7 @@ export function settingsForModel(s: StoreRow, areas: readonly SettingsArea[], op
   const out: Record<string, unknown> = compact({ id: s.id, name: modelText(storeName(s), 60), primary: opts.primary || undefined, plan: livePlan(s, opts.now) });
   if (areas.includes("replies")) {
     out.replies = compact({
-      automaticReplies: !s.automationEnabled ? "off" : s.pausedReason ? "paused" : s.commentRepliesOff ? REPLIES_MESSAGES_ONLY : "on",
+      automaticReplies: !s.automationEnabled ? "off" : s.pausedReason ? "paused" : s.rulesOnly ? REPLIES_RULES_ONLY : s.commentRepliesOff ? REPLIES_MESSAGES_ONLY : "on",
       pausedReason: s.pausedReason ?? undefined,
       aiReplies: s.aiReplies,
       aiBrief: s.aiBrief ? clip(s.aiBrief, 300) : undefined,
@@ -770,7 +771,7 @@ export function settingsView(
     const own = livePlan(s, now);
     const items: { label: string; value: string }[] = [{ label: t.billing.current, value: planLabel(own === "UNLIMITED" ? own : aiPlan ?? own, lang) }];
     if (areas.includes("replies")) {
-      items.push({ label: t.automation.switchLabel, value: !s.automationEnabled ? t.automation.switchOff : s.pausedReason ? t.automation.paused : s.commentRepliesOff ? t.automation.switchMessagesOnly : t.automation.switchOn });
+      items.push({ label: t.automation.switchLabel, value: !s.automationEnabled ? t.automation.switchOff : s.pausedReason ? t.automation.paused : s.rulesOnly ? t.automation.switchRulesOnly : s.commentRepliesOff ? t.automation.switchMessagesOnly : t.automation.switchOn });
       items.push({ label: t.automation.smartSec, value: yn(s.aiReplies) });
       if (s.aiBrief) items.push({ label: t.automation.smartBrief, value: clip(s.aiBrief, 300) });
       items.push({ label: t.automation.likeComments, value: yn(s.likeComments) });

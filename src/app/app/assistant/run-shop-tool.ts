@@ -170,7 +170,7 @@ export function cleanAttachments(raw: unknown, tenantId: string, max = 10): Chat
 export async function resolveShop(tenantId: string, connectedIds: string[], productHint: unknown, shopId?: unknown) {
   const hint = typeof productHint === "string" ? productHint.trim() : "";
   const [stores, found] = await Promise.all([
-    db.store.findMany({ where: { tenantId }, orderBy: { createdAt: "asc" }, take: 15, select: { id: true, name: true, igUsername: true, fbPageId: true, igUserId: true, videoLang: true, automationEnabled: true, commentRepliesOff: true } }),
+    db.store.findMany({ where: { tenantId }, orderBy: { createdAt: "asc" }, take: 15, select: { id: true, name: true, igUsername: true, fbPageId: true, igUserId: true, videoLang: true, automationEnabled: true, commentRepliesOff: true, rulesOnly: true } }),
     hint ? findProduct(tenantId, hint) : Promise.resolve(null),
   ]);
   // A shop the card pinned (a setting for one named shop): that shop exactly, or none when it was removed since.
@@ -481,8 +481,10 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
       const next = replySwitches(store, { on: !!args.on, where: args.where as ReplyPlace | undefined });
       if (!next) return { ok: false, error: a.errors.commentsAlone };
       const both = !args.where || args.where === "both";
-      const r = await saveStoreSettingsAction(store.id, both ? { automationEnabled: next.automationEnabled } : next);
-      return r.ok ? { ok: true, text: !next.automationEnabled ? a.done.repliesOff : next.commentRepliesOff ? a.done.repliesMessagesOnly : a.done.repliesOn } : { ok: false, error: r.error };
+      // Stopping the comments of a rules-only shop switches nothing on: only the comment switch is sent, and it stays rules-only.
+      const stays = !!store.rulesOnly && !args.on;
+      const r = await saveStoreSettingsAction(store.id, both ? { automationEnabled: next.automationEnabled } : stays && next.automationEnabled ? { commentRepliesOff: next.commentRepliesOff } : next);
+      return r.ok ? { ok: true, text: !next.automationEnabled ? a.done.repliesOff : stays ? a.done.repliesRulesOnly : next.commentRepliesOff ? a.done.repliesMessagesOnly : a.done.repliesOn } : { ok: false, error: r.error };
     }
     case "set_autopilot": {
       const r = await saveStoreSettingsAction(store.id, { autoMode: String(args.mode), ...(typeof args.perDay === "number" ? { autoPerDay: args.perDay } : {}) });

@@ -527,11 +527,11 @@ const set_telegram_chat_bot = defineWrite({
         const { answerMissed } = await import("@/lib/shop/missed");
         answered = await answerMissed(b.store.id, b.chatId, pause.createdAt, new Date(), "TELEGRAM").catch(() => false);
       }
-      const s = await db.store.findUnique({ where: { id: b.store.id }, select: { automationEnabled: true } });
+      const s = await db.store.findUnique({ where: { id: b.store.id }, select: { automationEnabled: true, rulesOnly: true } });
       await audit(ctx, "chat.telegram_bot_on", "Turned the bot on in one Telegram chat from the chat.", { chatId: b.chatId });
       return ok(
-        `The bot is on in this chat.${answered ? " The buyer's waiting message was taken up." : ""}${s && !s.automationEnabled ? " But the shop's automatic replies are switched off, so it stays silent until they are on." : ""}`,
-        { platform: "telegram", bot: "on", shop_replies_on: s?.automationEnabled ?? false },
+        `The bot is on in this chat.${answered ? " The buyer's waiting message was taken up." : ""}${s && !s.automationEnabled ? " But the shop's automatic replies are switched off, so it stays silent until they are on." : s?.rulesOnly ? " In this shop only your rules answer." : ""}`,
+        { platform: "telegram", bot: "on", shop_replies_on: s?.rulesOnly && s.automationEnabled ? "only your rules answer" : (s?.automationEnabled ?? false) },
       );
     }
     if (args.mode === "rest") {

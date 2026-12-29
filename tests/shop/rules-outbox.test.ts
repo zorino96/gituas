@@ -96,6 +96,13 @@ describe("runJob: a too-long text", () => {
     expect(db.conversationMessage.update).toHaveBeenCalledTimes(1);
   });
 
+  it("a reminder planned earlier is dropped once only the owner's rules answer (Store.rulesOnly)", async () => {
+    db.outboxJob.findUnique.mockResolvedValue(job("DM_FOLLOWUP", { store: { ...job("DM_FOLLOWUP").store, rulesOnly: true } }));
+    await runJob("j1", { immediate: true });
+    expect(meta.sendDm).not.toHaveBeenCalled();
+    expect(updates()).toEqual([{ where: { id: "j1" }, data: { status: "SKIPPED", lastError: "rules_only" } }]);
+  });
+
   it("a nudge that is too long fails too, but it was no answer, so the owner's list is left alone", async () => {
     db.outboxJob.findUnique.mockResolvedValue(job("DM_FOLLOWUP"));
     db.conversationMessage.count.mockResolvedValue(0);

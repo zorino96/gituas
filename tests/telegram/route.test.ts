@@ -335,6 +335,13 @@ describe("telegram webhook route: channels, edits, contacts, start", () => {
     expect(h.send.mock.calls[0][2].text).not.toContain("automatic AI reply");
   });
 
+  it("no welcome where only the owner's rules answer (Store.rulesOnly)", async () => {
+    h.store.findUnique.mockResolvedValue({ ...STORE, rulesOnly: true });
+    await call(startUpdate());
+    expect(h.send).not.toHaveBeenCalled();
+    expect(h.conversationMessage.create).toHaveBeenCalledTimes(1);
+  });
+
   it("silent when the bot is off, the chat rests, or the owner muted it; the row is still kept", async () => {
     h.store.findUnique.mockResolvedValue({ ...STORE, automationEnabled: false });
     await call(startUpdate());

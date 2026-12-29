@@ -54,6 +54,7 @@ export function AutomationClient({ store, stores, templates, products, postAutom
   const [settings, setSettings] = useState<StoreSettings>(() => ({
     automationEnabled: store.automationEnabled,
     commentRepliesOff: store.commentRepliesOff,
+    rulesOnly: store.rulesOnly,
     expiryDays: store.expiryDays,
     stopBefore: store.stopBefore,
     likeComments: store.likeComments,
@@ -74,7 +75,8 @@ export function AutomationClient({ store, stores, templates, products, postAutom
 
   async function save(patch: Partial<StoreSettings>) {
     const r = await saveStoreSettingsAction(store.id, patch);
-    if (r.ok) setSettings((s) => ({ ...s, ...patch }));
+    // Switching the replies on ends "only your rules answer" (actions.ts).
+    if (r.ok) setSettings((s) => ({ ...s, ...(patch.automationEnabled ? { rulesOnly: false } : {}), ...patch }));
     return r;
   }
 
@@ -103,13 +105,18 @@ export function AutomationClient({ store, stores, templates, products, postAutom
           <div className="gm-card">
             <SwitchRow
               label={a.switchLabel}
-              hint={!on ? a.switchOff : commentsOff ? a.switchMessagesOnly : a.switchOn}
+              hint={!on ? a.switchOff : settings.rulesOnly ? a.switchRulesOnly : commentsOff ? a.switchMessagesOnly : a.switchOn}
               checked={on}
               disabled={status.pending}
               onToggle={() => status.run(() => save(on ? { automationEnabled: false } : { automationEnabled: true, commentRepliesOff: false }))}
             />
             {on && (
               <SwitchRow label={a.commentsSwitch} hint={commentsOff ? a.commentsSwitchOff : undefined} checked={!commentsOff} disabled={status.pending} onToggle={() => status.run(() => save({ commentRepliesOff: !commentsOff }))} />
+            )}
+            {on && settings.rulesOnly && (
+              <button type="button" className="gm-btn small quiet" disabled={status.pending} onClick={() => status.run(() => save({ automationEnabled: true, commentRepliesOff: false }))}>
+                {a.switchAll}
+              </button>
             )}
             {store.pausedReason && <p className="gm-note warn" style={{ marginTop: 8 }}>{a.paused}</p>}
             <SaveMessage message={status.message} />

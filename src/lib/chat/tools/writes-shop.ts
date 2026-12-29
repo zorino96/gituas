@@ -55,7 +55,7 @@ async function settingShopFor(ctx: ToolCtx, hint: unknown) {
   if (want) {
     const named = await ruleShopFor(ctx, want);
     // The reply switches of that shop, which the rule lookup does not read.
-    const sw = await db.store.findUnique({ where: { id: named.store.id }, select: { automationEnabled: true, commentRepliesOff: true } });
+    const sw = await db.store.findUnique({ where: { id: named.store.id }, select: { automationEnabled: true, commentRepliesOff: true, rulesOnly: true } });
     const base = await shopFor(ctx);
     return { ...base, shopName: named.shopName, shopCount: named.shopCount, store: { ...base.store, ...named.store, ...(sw ?? {}) }, pin: { shop: named.store.id } };
   }
@@ -633,7 +633,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
       if (!args.where || args.where === "both") return card;
       // One place only: the line says what is answered afterwards, not just "on: no".
       const a = dict(ctx.lang).automation;
-      const value = !next.automationEnabled ? a.switchOff : next.commentRepliesOff ? a.switchMessagesOnly : a.switchOn;
+      const value = !next.automationEnabled ? a.switchOff : shop.store.rulesOnly && !args.on ? a.switchRulesOnly : next.commentRepliesOff ? a.switchMessagesOnly : a.switchOn;
       return { ...card, lines: [{ label: a.switchLabel, value }, ...card.lines.slice(1)] };
     },
     execute: (ctx, args) => runShop(ctx, "set_auto_replies", args),

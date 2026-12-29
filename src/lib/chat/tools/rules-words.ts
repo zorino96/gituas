@@ -93,6 +93,16 @@ export const NOTE = {
     "الردود التلقائية متوقفة لهذا المتجر، لذلك نشغّلها مع هذه القاعدة لكي تعمل.",
     "Automatic replies are switched off for this shop, so they are switched on with this rule, so that it works.",
   ),
+  onlyRules: w(
+    "لەم دووکانەدا تەنها یاساکانت وەڵام دەدەنەوە. هیچ شتێکی تر دەست پێ ناکات: نە لایک، نە سوپاسی ستایش، نە کارتی نرخ، نە هەنگاوەکانی داواکاری.",
+    "في هذا المتجر قواعدك وحدها ترد. لا يبدأ أي شيء آخر: لا إعجاب، ولا شكر على المديح، ولا بطاقة سعر، ولا خطوات للطلب.",
+    "In this shop only your rules answer. Nothing else starts: no likes, thanks, price cards or order steps.",
+  ),
+  offOnlyRules: w(
+    "وەڵامدانەوەی خۆکار بۆ ئەم دووکانە کوژاوەتەوە. بە پشتڕاستکردنەوەی یاساکە تەنها یاساکانت کار دەکەن: نە لایک، نە سوپاسی ستایش، نە کارتی نرخ، نە هەنگاوەکانی داواکاری.",
+    "الردود التلقائية متوقفة لهذا المتجر. بتأكيد القاعدة تعمل قواعدك وحدها: لا إعجاب، ولا شكر على المديح، ولا بطاقة سعر، ولا خطوات للطلب.",
+    "Automatic replies are switched off for this shop. With this rule only your rules answer: no likes, thanks, price cards or order steps.",
+  ),
   autoTurnedOn: w(
     "وەڵامدانەوەی خۆکار بۆ ئەم دووکانە داگیرسا، بۆیە یاساکە ئێستا کار دەکات.",
     "تم تشغيل الردود التلقائية لهذا المتجر، فالقاعدة تعمل الآن.",

@@ -312,11 +312,12 @@ describe("create_rule: the card", () => {
     expect(JSON.stringify(card)).not.toContain("please");
   });
 
-  it("says the shop's automatic replies are switched on with the rule, and when the whole server is still in test mode", async () => {
+  it("says that only the owner's rules answer where automatic replies are off, and when the whole server is still in test mode", async () => {
     db.store.findUnique.mockResolvedValue({ automationEnabled: false, pausedReason: null });
     process.env.RULES_DRY_RUN = "1";
     const card = await cardOf("create_rule", { spec: infoRule() });
-    expect(lineOf(card, "Note").join("\n")).toContain("they are switched on with this rule");
+    expect(lineOf(card, "Note").join("\n")).toContain("With this rule only your rules answer: no likes, thanks, price cards or order steps.");
+    expect(all(card)).not.toContain("switched on");
     expect(lineOf(card, "Note").join("\n")).toContain("test mode");
   });
 
@@ -427,16 +428,33 @@ describe("create_rule: Confirm", () => {
     expect(res.text).toContain("دۆخی تاقیکردنەوە");
   });
 
-  it("switches the shop's automatic replies on with the rule the owner asked for, and says so", async () => {
-    const card = await cardOf("create_rule", { spec: infoRule() });
+  it("where automatic replies were off, switches on only what the owner's rules need, and says so", async () => {
+    // Off when the run looks, rules only once saved.
     db.store.findUnique.mockResolvedValueOnce({ automationEnabled: false, commentRepliesOff: false, pausedReason: null });
-    db.store.findUnique.mockResolvedValue({ automationEnabled: true, commentRepliesOff: false, pausedReason: null });
-    const res = await run("create_rule", card.pin);
+    db.store.findUnique.mockResolvedValue({ automationEnabled: true, commentRepliesOff: false, pausedReason: null, rulesOnly: true });
+    const res = await run("create_rule", { spec: infoRule() });
     expect(res.ok).toBe(true);
-    expect(saveSettings).toHaveBeenCalledWith("s1", expect.objectContaining({ automationEnabled: true }));
-    expect(res.text).toContain("is on.");
+    expect(saveSettings).toHaveBeenCalledWith("s1", { automationEnabled: true, commentRepliesOff: false, rulesOnly: true });
+    expect(res.text).toContain("is on");
+    expect(res.text).toContain("In this shop only your rules answer");
+    expect(res.text).not.toContain("switched o");
+  });
+
+  it("a shop whose messages are answered and comments are not stays as before: no rulesOnly", async () => {
+    db.store.findUnique.mockResolvedValueOnce({ automationEnabled: true, commentRepliesOff: true, pausedReason: null });
+    db.store.findUnique.mockResolvedValue({ automationEnabled: true, commentRepliesOff: false, pausedReason: null });
+    const res = await run("create_rule", { spec: infoRule() });
+    expect(saveSettings).toHaveBeenCalledWith("s1", { automationEnabled: true, commentRepliesOff: false });
     expect(res.text).toContain("Automatic replies were switched on for this shop");
-    expect(res.text).not.toContain("switched off");
+  });
+
+  it("a rules-only shop's comment rule keeps it rules-only, and its card says nothing about a product card", async () => {
+    db.store.findUnique.mockResolvedValue({ automationEnabled: true, commentRepliesOff: true, pausedReason: null, rulesOnly: true });
+    const card = await cardOf("create_rule", { spec: infoRule() });
+    expect(lineOf(card, "Note").join("\n")).toContain("In this shop only your rules answer. Nothing else starts");
+    expect(all(card)).not.toContain("product card");
+    await run("create_rule", { spec: infoRule() });
+    expect(saveSettings).toHaveBeenCalledWith("s1", { automationEnabled: true, commentRepliesOff: false, rulesOnly: true });
   });
 
   it("does not say 'is on' without saying that nothing is sent when switching the replies on failed", async () => {

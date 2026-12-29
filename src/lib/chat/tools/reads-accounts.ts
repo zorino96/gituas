@@ -36,6 +36,7 @@ export interface GroupRow {
   /** The group's switches (what the Page or Instagram account follows once it is in the group): replies on/off, automatic posts, daily video, paused. */
   automationEnabled: boolean;
   commentRepliesOff?: boolean;
+  rulesOnly?: boolean;
   autoMode: string;
   videoAutoMode: string;
   pausedReason: string | null;
@@ -51,6 +52,7 @@ export const GROUP_SELECT = {
   createdAt: true,
   automationEnabled: true,
   commentRepliesOff: true,
+  rulesOnly: true,
   autoMode: true,
   videoAutoMode: true,
   pausedReason: true,

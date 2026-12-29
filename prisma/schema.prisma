@@ -1065,6 +1065,8 @@ model Store {
   automationEnabled Boolean              @default(false)
   /// The bot leaves comments alone (no reply, private reply, like or hiding) while automatic replies to messages go on.
   commentRepliesOff Boolean              @default(false)
+  /// Automatic replies were off when a rule was confirmed: only the owner's rules act. Cleared when the owner switches them on.
+  rulesOnly         Boolean              @default(false)
   expiryDays        Int                  @default(30)
   /// Lower than the plan's daily reply cap, when the merchant wants that.
   dailyCap          Int?

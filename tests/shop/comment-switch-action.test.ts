@@ -28,3 +28,21 @@ describe("saveStoreSettingsAction: the comment switch", () => {
     expect(saved()).toEqual({ automationEnabled: true, commentRepliesOff: true });
   });
 });
+
+describe("saveStoreSettingsAction: only the owner's rules answer (Store.rulesOnly)", () => {
+  beforeEach(() => db.store.findFirst.mockResolvedValue({ id: "s1", tenantId: "t1", rulesOnly: true }));
+
+  it("ends when the owner switches the replies on, not when they only stop something", async () => {
+    await saveStoreSettingsAction("s1", { automationEnabled: true });
+    expect(saved()).toEqual({ automationEnabled: true, commentRepliesOff: false, rulesOnly: false });
+    await saveStoreSettingsAction("s1", { automationEnabled: false });
+    expect(saved()).toEqual({ automationEnabled: false });
+    await saveStoreSettingsAction("s1", { commentRepliesOff: true });
+    expect(saved()).toEqual({ commentRepliesOff: true });
+  });
+
+  it("stays when a rule's confirm asks for it", async () => {
+    await saveStoreSettingsAction("s1", { automationEnabled: true, commentRepliesOff: false, rulesOnly: true });
+    expect(saved()).toEqual({ automationEnabled: true, commentRepliesOff: false, rulesOnly: true });
+  });
+});

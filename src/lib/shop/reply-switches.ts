@@ -10,6 +10,8 @@ export interface ReplySwitches {
 
 /** How the chat's data says "on, but comments are left alone". */
 export const REPLIES_MESSAGES_ONLY = "on for messages only, off for comments";
+/** And "only your rules answer" (Store.rulesOnly). */
+export const REPLIES_RULES_ONLY = "only your rules answer; the shop's other automatic replies are off";
 
 /**
  * The switches after "turn the replies on/off in this place". Null when it cannot be done: comments are never answered while messages

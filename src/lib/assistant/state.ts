@@ -9,7 +9,7 @@ import { imageEnabled } from "@/lib/ai/image";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { allowanceOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { aiNotInPlan, allowanceComesBack, mediaNotInPlan, mediaNotInPlanNote } from "@/lib/ai/not-in-plan";
-import { REPLIES_MESSAGES_ONLY } from "@/lib/shop/reply-switches";
+import { REPLIES_MESSAGES_ONLY, REPLIES_RULES_ONLY } from "@/lib/shop/reply-switches";
 import { db } from "@/lib/db";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { interviewDone, loadProfiles, profileEnabled, type Profile } from "@/lib/shop/profile";
@@ -57,6 +57,7 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
       tgBotId: true,
       automationEnabled: true,
       commentRepliesOff: true,
+      rulesOnly: true,
       pausedReason: true,
       aiReplies: true,
       autoMode: true,
@@ -126,7 +127,7 @@ export async function loadAssistantState(tenantId: string, connections: Assistan
         facebookPage: accountName("META_FACEBOOK", s.fbPageId),
         instagram: s.igUserId ? (s.igUsername ? `@${s.igUsername}` : accountName("META_INSTAGRAM", s.igUserId)) : null,
         // The switch starts OFF for a new shop; "paused" means the page's access expired.
-        automaticReplies: !s.automationEnabled ? "off (it starts off for a new shop; the owner has not necessarily touched it)" : s.pausedReason ? `paused (${s.pausedReason})` : s.commentRepliesOff ? REPLIES_MESSAGES_ONLY : "on",
+        automaticReplies: !s.automationEnabled ? "off (it starts off for a new shop; the owner has not necessarily touched it)" : s.pausedReason ? `paused (${s.pausedReason})` : s.rulesOnly ? REPLIES_RULES_ONLY : s.commentRepliesOff ? REPLIES_MESSAGES_ONLY : "on",
         aiWrittenReplies: !!s.aiReplies,
         autoPosts: s.autoMode,
         autoPostsPerDay: s.autoMode === "OFF" ? undefined : s.autoPerDay,

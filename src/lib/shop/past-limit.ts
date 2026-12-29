@@ -41,6 +41,9 @@ export interface PastComment {
   privateClosed?: boolean;
   /** A shop outside Iraq (rules/optout.ts). */
   outside?: boolean;
+  /** A chat message instead of a comment (a rules-only shop, pipeline.ts), and whether it is a voice note's transcript. */
+  channel?: "dm";
+  viaVoice?: boolean;
 }
 
 /**
@@ -50,7 +53,8 @@ export interface PastComment {
  */
 export function couldAct(rule: Pick<RuleRecord, "spec">, c: PastComment): boolean {
   const t = rule.spec.trigger;
-  if (t.channel !== "comment" || !t.platforms.includes(c.platform)) return false;
+  if (t.channel !== (c.channel ?? "comment") || !t.platforms.includes(c.platform)) return false;
+  if (c.viaVoice && !t.viaVoice) return false;
   if (t.posts && !namedPost(t, c.platform, c.postIds)) return false;
   if (t.keywords && !matchKeywords(c.text, t.keywords).matched) return false;
   const { reply, flag } = actionsOf(rule.spec);

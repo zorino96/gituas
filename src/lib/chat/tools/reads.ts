@@ -740,6 +740,7 @@ const STORE_SELECT = {
   igUserId: true,
   automationEnabled: true,
   commentRepliesOff: true,
+  rulesOnly: true,
   pausedReason: true,
   aiReplies: true,
   aiBrief: true,

@@ -241,11 +241,17 @@ export async function activeOthers(storeId: string, exceptId?: string): Promise<
   return out;
 }
 
-/** The shop's own master switches that decide whether any rule can act: automatic replies on, and not paused (an expired page access). */
-export async function storeSwitches(storeId: string): Promise<{ automatic: boolean; commentsOff: boolean; pausedReason: string | null } | null> {
-  const s = await db.store.findUnique({ where: { id: storeId }, select: { automationEnabled: true, commentRepliesOff: true, pausedReason: true } });
-  return s ? { automatic: s.automationEnabled, commentsOff: !!s.commentRepliesOff, pausedReason: s.pausedReason } : null;
+/**
+ * The shop's own master switches that decide whether any rule can act: automatic replies on, and not paused (an expired page access).
+ * `rulesOnly`: on, but only the owner's rules answer (Store.rulesOnly).
+ */
+export async function storeSwitches(storeId: string): Promise<{ automatic: boolean; commentsOff: boolean; pausedReason: string | null; rulesOnly?: boolean } | null> {
+  const s = await db.store.findUnique({ where: { id: storeId }, select: { automationEnabled: true, commentRepliesOff: true, pausedReason: true, rulesOnly: true } });
+  return s ? { automatic: s.automationEnabled, commentsOff: !!s.commentRepliesOff, pausedReason: s.pausedReason, ...(s.rulesOnly ? { rulesOnly: true } : {}) } : null;
 }
+
+/** Only the owner's rules answer in this shop, or will once a rule is confirmed: nothing of the shop's own starts with a rule. */
+export const onlyRulesAnswer = (s: Awaited<ReturnType<typeof storeSwitches>>): boolean => !!s && !s.pausedReason && (!s.automatic || !!s.rulesOnly);
 
 /**
  * Why automatic replies leave a named post alone (so a rule for it can never act), or null when they cover it. The same conditions, in

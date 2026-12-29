@@ -29,7 +29,7 @@ async function ownedStore(storeId: string) {
   const [ws, t] = await Promise.all([currentWorkspace(), getLang().then(dict)]);
   if (!ws) return { error: t.actions.common.signIn } as const;
   if (!can(ws.role, "configure")) return { error: t.common.notAllowed } as const;
-  const store = await db.store.findFirst({ where: { id: storeId, tenantId: ws.id }, select: { id: true, tenantId: true, expiryDays: true, defaultTemplateId: true, fbPageId: true, igUserId: true, deliveryFeeMinor: true, deliveryCurrency: true, deliveryCityFees: true } });
+  const store = await db.store.findFirst({ where: { id: storeId, tenantId: ws.id }, select: { id: true, tenantId: true, expiryDays: true, defaultTemplateId: true, fbPageId: true, igUserId: true, deliveryFeeMinor: true, deliveryCurrency: true, deliveryCityFees: true, rulesOnly: true } });
   if (!store) return { error: t.actions.automation.storeNotFound } as const;
   return { ws, store, m: { ...t.actions.common, ...t.actions.automation } } as const;
 }
@@ -44,7 +44,7 @@ const done = (id?: string): ActionResult => {
 /** Saves only the settings that are present: each screen section sends its own fields, so two quick saves cannot undo each other. */
 export async function saveStoreSettingsAction(
   storeId: string,
-  input: Partial<{ aiReplies: boolean; aiBrief: string; aiNotice: boolean; automationEnabled: boolean; commentRepliesOff: boolean; expiryDays: number; stopBefore: string; likeComments: boolean; autoHideSpam: boolean; deliveryFee: string; deliveryTime: string; defaultDm: string; cityFees: Record<string, string>; cityTimes: Record<string, string>; autoMode: string; autoPerDay: number; deliveryCurrency: string }>,
+  input: Partial<{ aiReplies: boolean; aiBrief: string; aiNotice: boolean; automationEnabled: boolean; commentRepliesOff: boolean; rulesOnly: boolean; expiryDays: number; stopBefore: string; likeComments: boolean; autoHideSpam: boolean; deliveryFee: string; deliveryTime: string; defaultDm: string; cityFees: Record<string, string>; cityTimes: Record<string, string>; autoMode: string; autoPerDay: number; deliveryCurrency: string }>,
 ): Promise<ActionResult> {
   const r = await ownedStore(storeId);
   if (r.error !== undefined) return { ok: false, error: r.error };
@@ -62,6 +62,8 @@ export async function saveStoreSettingsAction(
   // Switched on with no word about comments: comments and messages are both answered.
   if (input.commentRepliesOff !== undefined) data.commentRepliesOff = !!input.commentRepliesOff;
   else if (input.automationEnabled) data.commentRepliesOff = false;
+  // Switched on by the owner: the shop's own replies start too. A rule's confirm (chat/tools/writes-rules.ts) sends rulesOnly.
+  if (input.automationEnabled && (input.rulesOnly || r.store.rulesOnly)) data.rulesOnly = !!input.rulesOnly;
   if (input.likeComments !== undefined) data.likeComments = !!input.likeComments;
   if (input.autoHideSpam !== undefined) data.autoHideSpam = !!input.autoHideSpam;
   if (input.expiryDays !== undefined) {

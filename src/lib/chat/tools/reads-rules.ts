@@ -13,7 +13,7 @@ import { kuDateTime } from "@/app/app/format";
 import { db } from "@/lib/db";
 import { dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n/lang";
-import { activeOthers, findStoredRule, listStoredRules, recentInbound, RUN_KEEP_DAYS, storeSwitches, type StoredRule } from "@/lib/shop/rules/db";
+import { activeOthers, findStoredRule, listStoredRules, onlyRulesAnswer, recentInbound, RUN_KEEP_DAYS, storeSwitches, type StoredRule } from "@/lib/shop/rules/db";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
 import { reasonCounts, recentRuns, runCounts, type RunRow } from "@/lib/shop/rules/log";
 import { lintRule } from "@/lib/shop/rules/lint";
@@ -361,7 +361,9 @@ const preview_rule = defineRead({
     const declared = a.preview.rows.filter((r) => r.declared);
     const extra = a.preview.rows.filter((r) => !r.declared);
     const b = a.backtest;
-    const cardKept = keepsProductCard(spec);
+    // Where only rules answer (now, or once this one is confirmed) no card is sent for a rule to stay silent behind.
+    const only = onlyRulesAnswer(switches);
+    const cardKept = keepsProductCard(spec) && !only;
 
     const data = {
       // Minimal on purpose: the owner's own examples and counts. No customer's words are in here.
@@ -383,6 +385,7 @@ const preview_rule = defineRead({
           : { considered: b.considered, note: "too few earlier messages to say", unjudged: b.unjudged || undefined }
         : undefined,
       automaticRepliesOn: switches ? switches.automatic && !switches.pausedReason && !(switches.commentsOff && spec.trigger.channel === "comment") : undefined,
+      ...(only ? { afterConfirm: "only the owner's rules answer in this shop; nothing else is switched on" } : {}),
       specHash: specHash(spec),
       shop: shop.shopCount > 1 ? clip(shop.shopName, 60) : undefined,
     };
@@ -402,7 +405,8 @@ const preview_rule = defineRead({
       // Buyers' words: shown to the person (they own them), never part of `data`.
       if (b.examples.length) view.push({ kind: "list", title: VIEW.earlier[lang], items: b.examples.map((e) => ({ title: clip(e.text, VIEW_TEXT_MAX) })) });
     }
-    if (switches && (!switches.automatic || switches.pausedReason)) view.push({ kind: "note", tone: "warn", text: NOTE.autoOff[lang] });
+    if (only) view.push({ kind: "note", text: (switches?.automatic ? NOTE.onlyRules : NOTE.offOnlyRules)[lang] });
+    else if (switches && (!switches.automatic || switches.pausedReason)) view.push({ kind: "note", tone: "warn", text: NOTE.autoOff[lang] });
     else if (switches?.commentsOff && spec.trigger.channel === "comment") view.push({ kind: "note", tone: "warn", text: NOTE.commentsOff[lang] });
     return { data, view };
   },

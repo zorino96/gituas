@@ -12,6 +12,8 @@ export interface StoreSettings {
   automationEnabled: boolean;
   /** Automatic replies leave comments alone and answer messages only. */
   commentRepliesOff: boolean;
+  /** Only the owner's rules answer (Store.rulesOnly). */
+  rulesOnly?: boolean;
   expiryDays: number;
   stopBefore: string;
   likeComments: boolean;

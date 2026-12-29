@@ -455,12 +455,12 @@ export const set_chat_bot = defineWrite({
       const after = one.chat.pausedAt ? new Date(one.chat.pausedAt) : null;
       if (after) answered = await answerMissed(store.id, buyer, after).catch(() => false);
     } else await pauseThread(ctx.tenantId, "WHATSAPP", buyer, { forGood: true });
-    const s = await db.store.findUnique({ where: { id: store.id }, select: { automationEnabled: true } });
+    const s = await db.store.findUnique({ where: { id: store.id }, select: { automationEnabled: true, rulesOnly: true } });
     await db.auditLog.create({ data: { tenantId: ctx.tenantId, actor: "USER", action: args.on ? "app.whatsapp_bot_on" : "app.whatsapp_bot_off", reasoning: `Turned the bot ${args.on ? "on" : "off"} in one WhatsApp chat.`, metadata: {} } }).catch(() => undefined);
     const off = args.on && !s?.automationEnabled;
     return ok(
-      args.on ? `The bot is on in this chat.${answered ? " The customer's waiting message was taken up." : ""}${off ? " But the shop's automatic replies are switched off, so it stays silent until they are on." : ""}` : "The bot stays out of this chat until it is turned on again.",
-      { platform: "WA", bot: args.on, shop_replies_on: s?.automationEnabled ?? false },
+      args.on ? `The bot is on in this chat.${answered ? " The customer's waiting message was taken up." : ""}${off ? " But the shop's automatic replies are switched off, so it stays silent until they are on." : s?.rulesOnly ? " In this shop only your rules answer." : ""}` : "The bot stays out of this chat until it is turned on again.",
+      { platform: "WA", bot: args.on, shop_replies_on: s?.rulesOnly && s.automationEnabled ? "only your rules answer" : (s?.automationEnabled ?? false) },
     );
   },
 });

@@ -80,6 +80,7 @@ type StoreRow = {
   tenantId: string;
   tgBotId: string | null;
   automationEnabled: boolean;
+  rulesOnly: boolean;
   name: string;
   videoLang: string | null;
   tgWelcome: string | null;
@@ -164,9 +165,9 @@ function welcomeText(store: StoreRow, ev: TgDmEvent): string {
   return noticeOn({ aiNotice: store.aiNotice, tenant: { region: store.tenant?.region } }) ? `${AI_NOTICE[lang]}\n\n${body}` : body;
 }
 
-/** A shop with the bot off, a chat the owner answers by hand, or a chat the owner muted stays silent. */
+/** A shop with the bot off or with only its rules answering, a chat the owner answers by hand, or a muted chat stays silent. */
 async function mayWelcome(store: StoreRow, ev: TgDmEvent, contact: { ownerBlocked: boolean } | null): Promise<boolean> {
-  if (!store.automationEnabled || contact?.ownerBlocked) return false;
+  if (!store.automationEnabled || store.rulesOnly || contact?.ownerBlocked) return false;
   try {
     const paused = await db.threadPause.count({ where: { tenantId: store.tenantId, platform: "TELEGRAM", threadKey: ev.chatId, ...activePause() } });
     return paused === 0;
@@ -183,7 +184,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ botId: string 
   const store = await db.store.findUnique({
     where: { tgBotId: botId },
     select: {
-      id: true, tenantId: true, tgBotId: true, tgWebhookSecretHash: true, automationEnabled: true,
+      id: true, tenantId: true, tgBotId: true, tgWebhookSecretHash: true, automationEnabled: true, rulesOnly: true,
       name: true, videoLang: true, tgWelcome: true, aiNotice: true, tenant: { select: { region: true } },
       tgOwnerChatId: true,
     },

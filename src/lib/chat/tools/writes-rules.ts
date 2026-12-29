@@ -12,7 +12,7 @@
 import { z } from "zod";
 
 import { defineWrite, ToolRefusal, type Card, type CardLine, type ToolCtx, type WriteResult, type WriteTool } from "../types";
-import { countStored, findStoredRule, insertRule, MAX_STORED_RULES, postScope, setRuleStatus, storeSwitches, type PostScope, type StoredRule } from "@/lib/shop/rules/db";
+import { countStored, findStoredRule, insertRule, MAX_STORED_RULES, onlyRulesAnswer, postScope, setRuleStatus, storeSwitches, type PostScope, type StoredRule } from "@/lib/shop/rules/db";
 import { rulesDryRun, rulesEnabled } from "@/lib/shop/rules/enabled";
 import { lintText, ruleParts, ruleSentence } from "@/lib/shop/rules/render";
 import { actionsOf, parseRuleSpec, RuleSpec, specHash, type RuleSpecT } from "@/lib/shop/rules/spec";
@@ -115,7 +115,8 @@ function commentScopeLines(spec: RuleSpecT, scope: PostScope | null, lang: ToolC
 /**
  * The reply switches a rule needs and the shop does not have yet, or null (nothing to change, or a shop paused by Gituas, which a rule
  * cannot lift). The owner asked for a rule that answers by itself: confirming it also switches on what it needs (owner, 2026-12-18), a
- * comment rule the replies everywhere, a message rule the messages only (comments stay as they were).
+ * comment rule the replies everywhere, a message rule the messages only (comments stay as they were). Where automatic replies were off,
+ * only the owner's rules answer then (Store.rulesOnly, owner 2026-12-29).
  */
 function switchesFor(switches: Awaited<ReturnType<typeof storeSwitches>>, spec: RuleSpecT): ReplySwitches | null {
   if (!switches || switches.pausedReason) return null;
@@ -127,6 +128,7 @@ function switchesFor(switches: Awaited<ReturnType<typeof storeSwitches>>, spec: 
 /** What the shop's own switches say about whether this rule can act at all. */
 function switchLines(switches: Awaited<ReturnType<typeof storeSwitches>>, spec: RuleSpecT, lang: ToolCtx["lang"]): CardLine[] {
   if (!switches) return [];
+  if (onlyRulesAnswer(switches)) return [line(FIELD.note[lang], (switches.automatic ? NOTE.onlyRules : NOTE.offOnlyRules)[lang])];
   if (switchesFor(switches, spec)) return [line(FIELD.note[lang], NOTE.autoOnWith[lang])];
   if (!switches.automatic || switches.pausedReason) return [line(FIELD.warning[lang], NOTE.autoOff[lang])];
   return switches.commentsOff && spec.trigger.channel === "comment" ? [line(FIELD.warning[lang], NOTE.commentsOff[lang])] : [];
@@ -134,9 +136,10 @@ function switchLines(switches: Awaited<ReturnType<typeof storeSwitches>>, spec: 
 
 /** Switches on what the rule needs (see switchesFor); true when something was switched on. A failure leaves the rule saved and says it is off. */
 async function switchOnFor(storeId: string, spec: RuleSpecT): Promise<boolean> {
-  const next = switchesFor(await storeSwitches(storeId), spec);
+  const now = await storeSwitches(storeId);
+  const next = switchesFor(now, spec);
   if (!next) return false;
-  const r = await saveStoreSettingsAction(storeId, next);
+  const r = await saveStoreSettingsAction(storeId, { ...next, ...(onlyRulesAnswer(now) ? { rulesOnly: true } : {}) });
   return r.ok;
 }
 
@@ -195,7 +198,8 @@ const create_rule = defineWrite({
       ...(note ? [line(FIELD.note[lang], quoted(note, lang))] : []),
       ...exampleLines(a, lang),
       // The examples above were run with no product card in the way; the owner must see what a card does to this rule before Confirm.
-      ...(keepsProductCard(spec) ? [line(FIELD.warning[lang], NOTE.cardKept[lang])] : []),
+      // Where only rules answer, no card is sent for a rule to stay silent behind.
+      ...(keepsProductCard(spec) && !onlyRulesAnswer(switches) ? [line(FIELD.warning[lang], NOTE.cardKept[lang])] : []),
       ...a.warnings.map((w) => line(FIELD.warning[lang], lintText(w, lang))),
       ...backtestLine(a, lang),
       ...switchLines(switches, spec, lang),
@@ -227,7 +231,7 @@ const create_rule = defineWrite({
       const text = [
         DONE.created[ctx.lang](spec.name),
         ...(shop.shopCount > 1 && shop.shopName ? [`${FIELD.shop[ctx.lang]}: ${shop.shopName}`] : []),
-        ...(turnedOn ? [NOTE.autoTurnedOn[ctx.lang]] : []),
+        ...(!off && onlyRulesAnswer(switches) ? [NOTE.onlyRules[ctx.lang]] : turnedOn ? [NOTE.autoTurnedOn[ctx.lang]] : []),
         ...(off ? [NOTE.autoOff[ctx.lang]] : switches?.commentsOff && spec.trigger.channel === "comment" ? [NOTE.commentsOff[ctx.lang]] : []),
         ...new Set(gaps.map((g) => NOTE.postGap[g.gap][ctx.lang])),
         ...(rulesDryRun() ? [NOTE.testMode[ctx.lang]] : []),
@@ -300,7 +304,7 @@ const resume_rule = defineWrite({
         line(FIELD.rule[lang], ruleSentence(spec, lang)),
         ...postLines(spec, lang),
         ...gapLines(gaps, lang),
-        ...(keepsProductCard(spec) ? [line(FIELD.warning[lang], NOTE.cardKept[lang])] : []),
+        ...(keepsProductCard(spec) && !onlyRulesAnswer(switches) ? [line(FIELD.warning[lang], NOTE.cardKept[lang])] : []),
         ...a.warnings.map((w) => line(FIELD.warning[lang], lintText(w, lang))),
         ...backtestLine(a, lang),
         ...switchLines(switches, spec, lang),
@@ -320,7 +324,8 @@ const resume_rule = defineWrite({
       if (!a.ok) refuse("The rule no longer passes the checks.");
       if (!(await setRuleStatus(ctx.tenantId, rule.id, ["PAUSED", "PAUSED_AUTO"], "ACTIVE", null))) refuse("The rule is not paused any more.");
       const turnedOn = await switchOnFor(rule.storeId, spec);
-      return { ok: true, text: [DONE.resumed[ctx.lang](rule.name), ...(turnedOn ? [NOTE.autoTurnedOn[ctx.lang]] : [])].join("\n") };
+      const after = turnedOn ? await storeSwitches(rule.storeId) : null;
+      return { ok: true, text: [DONE.resumed[ctx.lang](rule.name), ...(turnedOn ? [(onlyRulesAnswer(after) ? NOTE.onlyRules : NOTE.autoTurnedOn)[ctx.lang]] : [])].join("\n") };
     });
   },
 });

@@ -172,10 +172,10 @@ function isOurs(url: string): boolean {
 }
 
 async function readPicture(messageId: string, storeId: string, media: DmMedia, kept: Promise<unknown> | undefined, deadline: number, paid: { read: boolean }): Promise<Found> {
-  const store = await db.store.findUnique({ where: { id: storeId }, select: { id: true, tenantId: true, aiReplies: true, automationEnabled: true, pausedReason: true, dailyCap: true, ...PLAN_SELECT } });
+  const store = await db.store.findUnique({ where: { id: storeId }, select: { id: true, tenantId: true, aiReplies: true, automationEnabled: true, rulesOnly: true, pausedReason: true, dailyCap: true, ...PLAN_SELECT } });
   const row = await messageRow(messageId, storeId);
   // Only where a smart reply could answer: anyone can send a picture, and reading one costs money.
-  if (!store || !row || !store.aiReplies || !store.automationEnabled || store.pausedReason) return {};
+  if (!store || !row || !store.aiReplies || !store.automationEnabled || store.rulesOnly || store.pausedReason) return {};
   if (row.authorId && (await db.threadPause.count({ where: { tenantId: store.tenantId, platform: row.platform as ShopPlatform, threadKey: row.authorId, ...activePause() } }))) return {};
   const gate = await smartGate(store).catch(() => ({ kind: "old" as const }));
   if (gate.kind === "blocked" || (gate.kind === "old" && (await countUsedUp(store)))) return {};

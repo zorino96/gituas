@@ -35,9 +35,10 @@ describe("botOffOf", () => {
   it("counts the people left without an answer, only for connected shops that are off and not paused", async () => {
     expect(await botOffOf("t1")).toEqual({ waiting: 2 });
     const where = db.store.findMany.mock.calls[0][0].where;
-    expect(where).toMatchObject({ tenantId: "t1", automationEnabled: false, pausedReason: null });
+    // Off, or only the owner's rules answer (Store.rulesOnly): the card is still offered.
+    expect(where).toMatchObject({ tenantId: "t1", AND: [{ OR: [{ automationEnabled: false }, { rulesOnly: true }] }], pausedReason: null });
     expect(where.OR).toHaveLength(3);
-    expect(db.conversationMessage.groupBy.mock.calls[0][0].where).toMatchObject({ outcomeReason: "store_off", direction: "INBOUND" });
+    expect(db.conversationMessage.groupBy.mock.calls[0][0].where).toMatchObject({ outcomeReason: { in: ["store_off", "rules_only"] }, direction: "INBOUND" });
   });
 
   it("asks nothing when every shop is on, or the read fails; a failed count still asks", async () => {
@@ -136,5 +137,13 @@ describe("the card", () => {
     expect(html).toContain("دایگیرسێنم");
     expect(html).toContain("5 کەس");
     expect(renderToStaticMarkup(createElement(BotStart, { workspaceId: "t1", off: { waiting: 0 } }))).not.toContain("0 کەس");
+  });
+});
+
+describe("startBot and a rules-only shop", () => {
+  it("one tap ends \"only your rules answer\"", async () => {
+    db.store.findMany.mockResolvedValue([{ id: "s1", defaultDm: "My own words", rulesOnly: true }]);
+    await startBot("t1", "en");
+    expect(db.store.update.mock.calls[0][0].data).toEqual({ automationEnabled: true, commentRepliesOff: false, aiReplies: true, rulesOnly: false });
   });
 });
