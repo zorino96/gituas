@@ -7,7 +7,7 @@
   "metaTitle": "Auto-reply to Facebook and Instagram comments",
   "metaDescription": "Gituas answers 'how much?' comments in English, Spanish, Portuguese, Arabic or Kurdish on Facebook and Instagram, price sent privately. Free plan included.",
   "h1": "Automatic replies to Facebook and Instagram comments",
-  "answer": "Gituas replies to Facebook and Instagram comments automatically, in English, Spanish, Portuguese, Arabic or Kurdish (Sorani). A comment such as “how much?” gets a short public reply, and the price and details go to the buyer in a private message, usually within about half a minute, day and night. Every number in a reply is checked against your product data and instructions.",
+  "answer": "Gituas replies to Facebook and Instagram comments automatically, in English, Spanish, Portuguese, Arabic or Kurdish (Sorani). A comment such as “how much?” gets a short public reply, and the price and details go to the buyer in a private message, usually within about half a minute, without you being online. Every number in a reply is checked against your product data and instructions.",
   "details": [
    {
     "h2": "What happens when someone comments",
@@ -75,7 +75,7 @@
   "metaTitle": "وەڵامی خۆکاری کۆمێنتی فەیسبووک و ئینستاگرام بە کوردی",
   "metaDescription": "گیتواس وەڵامی کۆمێنتی «نرخی چەندە؟» لە فەیسبووک و ئینستاگرام دەداتەوە بە کوردی، عەرەبی یان ئینگلیزی، بە وەڵامی گشتی و نامەی تایبەتی نرخ. پلانی بەخۆڕایی هەیە.",
   "h1": "وەڵامی خۆکاری کۆمێنتەکانی فەیسبووک و ئینستاگرام",
-  "answer": "گیتواس بە شێوەی خۆکار وەڵامی کۆمێنتەکانی فەیسبووک و ئینستاگرام دەداتەوە، بە کوردی (سۆرانی)، عەرەبی یان ئینگلیزی. کۆمێنتێک وەک «نرخی چەندە؟» وەڵامێکی گشتیی کورتی پێدەگات، و نرخ و وردەکارییەکان بە نامەیەکی تایبەت دەگەنە کڕیار، زۆربەی کات لە نزیکەی نیو خولەکدا، شەو و ڕۆژ. وەڵامەکە ئەو بەرهەمە بەکاردەهێنێت کە بە پۆستەکەوە بەستووتەوە، و هەموو ژمارەیەک لەناویدا بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت.",
+  "answer": "گیتواس بە شێوەی خۆکار وەڵامی کۆمێنتەکانی فەیسبووک و ئینستاگرام دەداتەوە، بە کوردی (سۆرانی)، عەرەبی یان ئینگلیزی. کۆمێنتێک وەک «نرخی چەندە؟» وەڵامێکی گشتیی کورتی پێدەگات، و نرخ و وردەکارییەکان بە نامەیەکی تایبەت دەگەنە کڕیار، زۆربەی کات لە نزیکەی نیو خولەکدا، بەبێ ئەوەی خۆت ئۆنلاین بیت. وەڵامەکە ئەو بەرهەمە بەکاردەهێنێت کە بە پۆستەکەوە بەستووتەوە، و هەموو ژمارەیەک لەناویدا بەرانبەر داتای بەرهەم و ڕێنماییەکانت دەپشکنرێت.",
   "details": [
    {
     "h2": "کاتێک کەسێک کۆمێنت دەکات چی ڕوودەدات",
@@ -143,7 +143,7 @@
   "metaTitle": "رد تلقائي على تعليقات فيسبوك وإنستغرام بالكردية والعربية",
   "metaDescription": "يرد Gituas على تعليق «كم السعر؟» في فيسبوك وإنستغرام بالكردية أو العربية أو الإنجليزية، برد علني ورسالة خاصة بالسعر. تتوفر خطة مجانية.",
   "h1": "الردود التلقائية على تعليقات فيسبوك وإنستغرام",
-  "answer": "يرد Gituas تلقائياً على تعليقات فيسبوك وإنستغرام، بالكردية (السورانية) أو العربية أو الإنجليزية. التعليق مثل «كم السعر؟» يحصل على رد علني قصير، ويصل السعر والتفاصيل إلى المشتري في رسالة خاصة، غالباً خلال نصف دقيقة تقريباً، ليلاً ونهاراً. ويستخدم الرد المنتج الذي ربطته بالمنشور، ويُتحقق من كل رقم فيه مقابل بيانات منتجك وتعليماتك.",
+  "answer": "يرد Gituas تلقائياً على تعليقات فيسبوك وإنستغرام، بالكردية (السورانية) أو العربية أو الإنجليزية. التعليق مثل «كم السعر؟» يحصل على رد علني قصير، ويصل السعر والتفاصيل إلى المشتري في رسالة خاصة، غالباً خلال نصف دقيقة تقريباً، دون أن تكون متصلاً. ويستخدم الرد المنتج الذي ربطته بالمنشور، ويُتحقق من كل رقم فيه مقابل بيانات منتجك وتعليماتك.",
   "details": [
    {
     "h2": "ماذا يحدث حين يعلّق أحدهم",

@@ -30,7 +30,7 @@ export interface Landing {
   /** Standing rules and their limits. */
   rules: { title: string; intro: string; points: string[] };
   /** What works on each platform: `cells` follow `columns` after the first (the platform's name). */
-  platforms: { title: string; caption: string; columns: string[]; rows: { id: SitePlatform; cells: string[] }[]; note: string };
+  platforms: { title: string; /** What Gituas does on each platform in one paragraph, above the table. */ lead: string; caption: string; columns: string[]; rows: { id: SitePlatform; cells: string[] }[]; note: string };
   /** The two MCP plans. */
   plans: { title: string; intro: string; rulesFree: string; rulesUnlimited: string; note: string };
   /** The section about the app itself (bot, orders, video), below the MCP. */

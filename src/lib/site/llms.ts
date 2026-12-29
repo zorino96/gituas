@@ -255,7 +255,7 @@ export function llmsFullTxt(): string {
   out.push(`### How it works`, ``, ...l.steps.map((s, i) => `${i + 1}. **${s.title}** ${s.body}`), ``);
   out.push(`### ${l.say.title}`, ``, ...l.say.items.map((s) => `- **${s.say}** ${s.happens}`), ``);
   out.push(`### ${l.rules.title}`, ``, l.rules.intro, ``, ...l.rules.points.map((x) => `- ${x}`), ``);
-  out.push(`### ${l.platforms.title}`, ``, ...tableLines({ caption: l.platforms.caption, columns: l.platforms.columns, rows: l.platforms.rows.map((r) => ({ head: CHROME.en.platforms[r.id], cells: r.cells })) }), l.platforms.note, ``);
+  out.push(`### ${l.platforms.title}`, ``, l.platforms.lead, ``, ...tableLines({ caption: l.platforms.caption, columns: l.platforms.columns, rows: l.platforms.rows.map((r) => ({ head: CHROME.en.platforms[r.id], cells: r.cells })) }), l.platforms.note, ``);
   out.push(`### ${l.plans.title}`, ``, l.plans.intro, ``, l.plans.rulesFree, ``, l.plans.rulesUnlimited, ``, l.plans.note, ``);
   out.push(`### Questions about the MCP server`, ``, ...l.mcpFaq.flatMap((f) => [`**${f.q}**`, f.a, ``]));
   out.push(`## ${l.also.title}`, ``, l.also.intro, ``);

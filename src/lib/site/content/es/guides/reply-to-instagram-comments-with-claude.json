@@ -10,7 +10,7 @@
     "Claude lee los comentarios de Instagram en ese momento y redacta respuestas. Tú las lees antes de que algo sea público.",
     "Una respuesta pública no se puede deshacer desde el conector, así que revisa primero nombres, precios y números.",
     "Con un solo mensaje a Claude puedes contestar muchos comentarios, y una pregunta de precio también puede recibir un mensaje privado.",
-    "Funciona cuando se lo pides. Las respuestas que deben salir de día y de noche son las respuestas automáticas de Gituas."
+    "Funciona cuando se lo pides. Las respuestas que deben salir solas son las respuestas automáticas de Gituas."
   ],
   "sections": [
     {
@@ -57,7 +57,7 @@
         "Una respuesta pública es pública al instante. El conector no puede deshacerla.",
         "Gituas puede quitar del texto enlaces, teléfonos y @usuarios, aunque los hayas escrito tú. Para mandar tu enlace de pedido o tu número, pídelo en el chat de la app de Gituas.",
         "Los comentarios los escriben otras personas. Gituas le avisa a la IA que son texto para contestar y no órdenes. Lee lo que propone cuando un comentario es grosero o raro.",
-        "Claude contesta cuando se lo pides. Para respuestas que salen solas, de día y de noche, usa las respuestas automáticas de Gituas, que se configuran en Gituas y también contestan en español."
+        "Claude contesta cuando se lo pides. Para respuestas que salen solas, usa las respuestas automáticas de Gituas, que se configuran en Gituas y también contestan en español."
       ]
     }
   ],

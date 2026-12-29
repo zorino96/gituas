@@ -9,11 +9,13 @@ import { CHROME } from "@/lib/site/chrome";
 import { CONTENT_UPDATED, featureFor, guidesFor, landingFor, mcpHubFor, mcpUiFor } from "@/lib/site/content";
 import { hasPage } from "@/lib/site/coverage";
 import { FEATURE_GUIDE, FEATURE_PAGE, GUIDE_FEATURES } from "@/lib/site/feature-guides";
+import { heroExample } from "@/lib/site/hero-example";
 import { isSiteLang, sitePath, type PublicLang } from "@/lib/site/langs";
 import { numberIn, usdIn, type PricingFacts } from "@/lib/site/pricing";
 import type { Guide, Landing, Qa } from "@/lib/site/types";
 import { ku as kuDigits } from "@/lib/site/digits";
 import { AeoSection, Definition, RelatedAnswers } from "./aeo-views";
+import { HeroChat } from "./hero-chat";
 import { PageLink, signupHref } from "./page-link";
 import { DemoSlot, TestimonialCards, TrustBar } from "./proof-views";
 
@@ -98,29 +100,39 @@ export function LandingView({ lang, landing, facts }: { lang: PublicLang; landin
   const c = CHROME[lang];
   const aeo = aeoFor(lang, "home");
   const rulesLines = { FREE: landing.plans.rulesFree, UNLIMITED: landing.plans.rulesUnlimited };
+  const example = heroExample(lang);
   return (
     <>
+      {/* The first screen: one headline, one short line, the button and a picture. Everything longer comes after it. */}
       <section className="site-hero">
-        <div className="site-wrap">
-          <h1>{landing.h1}</h1>
-          <p className="site-lead">{landing.lead}</p>
-          {aeo.definition ? <Definition def={aeo.definition} /> : <p className="site-definition" id="definition">{landing.definition}</p>}
-          <div className="site-cta">
-            <Link href={signupHref(lang)} className="site-btn big" prefetch={false}>
-              {landing.buttons.start}
-            </Link>
-            <PageLink lang={lang} path="/mcp" className="site-btn quiet big">
-              {landing.buttons.mcp}
-            </PageLink>
+        <div className="site-wrap site-hero-grid">
+          <div className="site-hero-copy">
+            <h1>{landing.h1}</h1>
+            <p className="site-lead">{landing.lead}</p>
+            <div className="site-cta">
+              <Link href={signupHref(lang)} className="site-btn big" prefetch={false}>
+                {landing.buttons.start}
+              </Link>
+              <PageLink lang={lang} path="/mcp" className="site-btn quiet big">
+                {landing.buttons.mcp}
+              </PageLink>
+            </div>
           </div>
-          <p className="site-more">
-            <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener" className="site-directory-chip" data-claude-directory="">
-              {c.connectAi.directory.label} <span aria-hidden="true">↗</span>
-            </a>
-          </p>
-          {c.appNote && <p className="site-note">{c.appNote}</p>}
+          <HeroChat lang={lang} />
+          <div className="site-hero-foot">
+            <p className="site-more">
+              <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener" className="site-directory-chip" data-claude-directory="">
+                {c.connectAi.directory.label} <span aria-hidden="true">↗</span>
+              </a>
+            </p>
+            {c.appNote && <p className="site-note">{c.appNote}</p>}
+          </div>
         </div>
       </section>
+
+      <div className="site-wrap site-define">
+        {aeo.definition ? <Definition def={aeo.definition} /> : <p className="site-definition" id="definition">{landing.definition}</p>}
+      </div>
 
       <DemoSlot lang={lang} />
       <TrustBar lang={lang} />
@@ -146,13 +158,21 @@ export function LandingView({ lang, landing, facts }: { lang: PublicLang; landin
 
       <section className="site-section site-wrap" aria-labelledby="say">
         <h2 id="say">{landing.say.title}</h2>
-        <div className="site-features two">
-          {landing.say.items.map((s) => (
-            <article key={s.say} className="site-feature site-say">
-              <h3>{s.say}</h3>
-              <p>{s.happens}</p>
-            </article>
-          ))}
+        <div className="site-say-list">
+          {/* A phone shows six examples; this box, drawn as a button under them, shows the rest. No script. */}
+          <input type="checkbox" id="say-more" className="site-say-toggle site-visually-hidden" />
+          <div className="site-features two site-say-grid">
+            {landing.say.items.map((s) => (
+              <article key={s.say} className="site-feature site-say">
+                <h3>{s.say}</h3>
+                <p>{s.happens}</p>
+              </article>
+            ))}
+          </div>
+          <label htmlFor="say-more" className="site-btn quiet site-say-more">
+            <span className="when-closed">{example.more}</span>
+            <span className="when-open">{example.less}</span>
+          </label>
         </div>
       </section>
 
@@ -168,6 +188,7 @@ export function LandingView({ lang, landing, facts }: { lang: PublicLang; landin
 
       <section className="site-section site-wrap" aria-labelledby="platforms">
         <h2 id="platforms">{landing.platforms.title}</h2>
+        <p className="site-prose-lead">{landing.platforms.lead}</p>
         <div className="site-table-wrap">
           <table className="site-table wide">
             <caption>{landing.platforms.caption}</caption>

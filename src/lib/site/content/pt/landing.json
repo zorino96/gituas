@@ -2,7 +2,7 @@
  "metaTitle": "Gituas MCP: cuide das suas redes sociais pelo Claude",
  "metaDescription": "Conecte Facebook, Instagram, WhatsApp, Telegram, TikTok e YouTube ao Claude: publique, agende, responda e crie regras. E mais: robô da loja e pedidos.",
  "h1": "Diga uma vez no Claude. O Gituas continua fazendo.",
- "lead": "Conecte suas contas e peça ao Claude, ou a outro aplicativo de IA, com as suas palavras. No Facebook e no Instagram ele publica, agenda, responde comentários e mensagens e consulta os seus números. No WhatsApp responde as conversas, no Telegram posta nos seus canais e responde no seu bot, no YouTube envia vídeos e no TikTok prepara um post que você finaliza.",
+ "lead": "Conecte Facebook, Instagram, WhatsApp, Telegram, TikTok ou YouTube ao Claude. Depois peça com suas palavras: publicar, responder e deixar respostas automáticas.",
  "definition": "O Gituas conecta suas contas do Facebook, Instagram, WhatsApp, Telegram, TikTok e YouTube ao Claude e a outros aplicativos de IA pelo MCP. Ele também tem o próprio aplicativo, com respostas automáticas, pedidos e anúncios em vídeo com IA (os vídeos ainda não saem em português).",
  "buttons": {
   "start": "Conecte sua IA grátis",
@@ -83,6 +83,7 @@
  },
  "platforms": {
   "title": "O que funciona em cada plataforma",
+  "lead": "Conecte suas contas e peça ao Claude, ou a outro aplicativo de IA, com as suas palavras. No Facebook e no Instagram ele publica, agenda, responde comentários e mensagens e consulta os seus números. No WhatsApp responde as conversas, no Telegram posta nos seus canais e responde no seu bot, no YouTube envia vídeos e no TikTok prepara um post que você finaliza.",
   "caption": "O que o seu aplicativo de IA pode fazer em cada plataforma pelo Gituas",
   "columns": [
    "Plataforma",

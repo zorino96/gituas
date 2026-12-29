@@ -12,7 +12,7 @@
    "Claude reads the comments live from Instagram and drafts replies. You read them before anything becomes public.",
    "A public reply cannot be undone through the connector, so check names, prices and numbers first.",
    "One request can answer many comments, and a price question can also get a private message.",
-   "It runs only when you ask. Replies that must go out day and night are Gituas's automatic replies."
+   "It runs only when you ask. Replies that must go out by themselves are Gituas's automatic replies."
   ],
   "sections": [
    {
@@ -59,7 +59,7 @@
      "A public reply is public at once. The connector cannot undo it.",
      "Gituas may remove links, phone numbers and @handles from the text, even ones you typed. To send your order link or number, ask the chat in the Gituas app.",
      "Comments are written by other people. Gituas marks them as untrusted so the AI treats them as text to answer, not as orders. Read what it proposes when a comment is rude or odd.",
-     "Claude answers when you ask. For replies that go out by themselves, day and night, use Gituas's automatic replies, which the linked guide explains."
+     "Claude answers when you ask. For replies that go out by themselves, use Gituas's automatic replies, which the linked guide explains."
     ]
    }
   ],
@@ -122,7 +122,7 @@
    "Claude کۆمێنتەکان ڕاستەوخۆ لە ئینستاگرامەوە دەخوێنێتەوە و وەڵام ئامادە دەکات. پێش ئەوەی هیچ شتێک ببێتە گشتی، تۆ دەیخوێنیتەوە.",
    "وەڵامی گشتی بەم کۆنێکتەرە ناگەڕێندرێتەوە، بۆیە پێشتر ناو و نرخ و ژمارەکان بپشکنە.",
    "یەک داواکاری دەتوانێت وەڵامی چەندین کۆمێنت بداتەوە، و بۆ پرسیاری نرخ دەتوانێت نامەی تایبەتیش بنێرێت.",
-   "تەنها کاتێک داوای دەکەیت کار دەکات. بۆ وەڵامی شەو و ڕۆژ، وەڵامە خۆکارەکانی گیتواس بەکاربهێنە."
+   "تەنها کاتێک داوای دەکەیت کار دەکات. بۆ وەڵامێک کە خۆی بچێت، وەڵامە خۆکارەکانی گیتواس بەکاربهێنە."
   ],
   "sections": [
    {
@@ -169,7 +169,7 @@
      "وەڵامی گشتی دەستبەجێ گشتییە. کۆنێکتەرەکە ناتوانێت بیگەڕێنێتەوە.",
      "لەوانەیە گیتواس بەستەر و ژمارەی تەلەفۆن و @ لە دەقەکە لاببات، تەنانەت ئەوانەش کە خۆت نووسیووتن. بۆ ناردنی لینکی داواکردن یان ژمارەکەت، لە چاتی ناو ئەپی گیتواس داوای بکە.",
      "کۆمێنتەکان خەڵکی تر دەینووسن. گیتواس نیشانەی «متمانەپێنەکراو»ی لێ دەدات، تا AI وەک دەقێک بۆ وەڵامدانەوە سەیری بکات نەک وەک فەرمان. کاتێک کۆمێنتێک ڕەق یان سەیرە، ئەوەی پێشنیاری دەکات بخوێنەوە.",
-     "Claude کاتێک داوای دەکەیت وەڵام دەداتەوە. بۆ وەڵامێک کە خۆی بچێت، شەو و ڕۆژ، وەڵامە خۆکارەکانی گیتواس بەکاربهێنە، کە ڕێنماییە بەستراوەکە ڕوونی دەکاتەوە."
+     "Claude کاتێک داوای دەکەیت وەڵام دەداتەوە. بۆ وەڵامێک کە خۆی بچێت، وەڵامە خۆکارەکانی گیتواس بەکاربهێنە، کە ڕێنماییە بەستراوەکە ڕوونی دەکاتەوە."
     ]
    }
   ],
@@ -232,7 +232,7 @@
    "يقرأ Claude التعليقات مباشرة من إنستغرام ويصيغ الردود. وتقرؤها أنت قبل أن يصبح أي شيء علنياً.",
    "لا يمكن التراجع عن ردّ علني عبر الموصّل، لذلك تحقق من الأسماء والأسعار والأرقام أولاً.",
    "طلب واحد يمكن أن يجيب عن تعليقات كثيرة، ويمكن أن يرسل لسؤال السعر رسالة خاصة أيضاً.",
-   "يعمل فقط عندما تطلب. أما الردود التي يجب أن تخرج ليلاً ونهاراً فهي الردود التلقائية في Gituas."
+   "يعمل فقط عندما تطلب. أما الردود التي يجب أن تخرج من تلقاء نفسها فهي الردود التلقائية في Gituas."
   ],
   "sections": [
    {
@@ -279,7 +279,7 @@
      "الردّ العلني علني فوراً، ولا يستطيع الموصّل التراجع عنه.",
      "قد يحذف Gituas من النص الروابط وأرقام الهواتف وحسابات @، حتى التي كتبتها أنت. لإرسال رابط الطلب أو رقمك، اطلب ذلك من المحادثة داخل تطبيق Gituas.",
      "التعليقات يكتبها أناس آخرون. يضع Gituas عليها علامة «غير موثوق» ليعاملها الذكاء الاصطناعي نصاً للردّ لا أوامر. اقرأ ما يقترحه عندما يكون التعليق فظاً أو غريباً.",
-     "يجيب Claude عندما تطلب. وللردود التي تخرج وحدها ليلاً ونهاراً استخدم الردود التلقائية في Gituas، وهي موضحة في الدليل المرتبط."
+     "يجيب Claude عندما تطلب. وللردود التي تخرج وحدها استخدم الردود التلقائية في Gituas، وهي موضحة في الدليل المرتبط."
     ]
    }
   ],

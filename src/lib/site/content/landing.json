@@ -3,7 +3,7 @@
   "metaTitle": "Gituas MCP: run your social accounts from Claude",
   "metaDescription": "Connect Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube to Claude: post, schedule, reply, set rules. Plus a shop bot and orders.",
   "h1": "Say it once in Claude. Gituas keeps doing it.",
-  "lead": "Connect your accounts and ask Claude, or another AI app, in plain words. On Facebook and Instagram it publishes, schedules, replies to comments and messages and reads your numbers. On WhatsApp it answers chats, on Telegram it posts to your channels and answers your bot, on YouTube it uploads videos, and on TikTok it prepares a post that you finish yourself.",
+  "lead": "Connect Facebook, Instagram, WhatsApp, Telegram, TikTok or YouTube to Claude. Then ask in plain words to post, reply and set automatic answers.",
   "definition": "Gituas connects your Facebook, Instagram, WhatsApp, Telegram, TikTok and YouTube accounts to Claude and other AI apps through MCP. It also has its own app with automatic replies, orders and AI video ads.",
   "buttons": {
    "start": "Connect your AI, free",
@@ -84,6 +84,7 @@
   },
   "platforms": {
    "title": "What works where",
+   "lead": "Connect your accounts and ask Claude, or another AI app, in plain words. On Facebook and Instagram it publishes, schedules, replies to comments and messages and reads your numbers. On WhatsApp it answers chats, on Telegram it posts to your channels and answers your bot, on YouTube it uploads videos, and on TikTok it prepares a post that you finish yourself.",
    "caption": "What your AI app can do on each platform through Gituas",
    "columns": [
     "Platform",
@@ -353,7 +354,7 @@
   "metaTitle": "گیتواس MCP: ئەکاونتەکانت لە Claude ـەوە بەڕێوە ببە",
   "metaDescription": "فەیسبووک، ئینستاگرام، واتساپ، تێلێگرام، تیکتۆک و یوتیوب بە Claude ببەستەوە: پۆست، کاتبەندی، وەڵام و یاسا. لەگەڵ بۆتی دوکان و وەرگرتنی داواکاری.",
   "h1": "جارێک بە Claude بڵێ. گیتواس بەردەوام بۆت دەیکات.",
-  "lead": "ئەکاونتەکانت ببەستەوە و بە قسەی ئاسایی داوا لە Claude یان ئەپێکی تری AI بکە. لە فەیسبووک و ئینستاگرام بڵاو دەکاتەوە، کاتبەندی دەکات، وەڵامی کۆمێنت و نامە دەداتەوە و ژمارەکانت دەخوێنێتەوە. لە واتساپ وەڵامی چاتەکان دەداتەوە، لە تێلێگرام بۆ کەناڵەکانت پۆست دەکات و وەڵامی نامەی بۆتەکەت دەداتەوە، لە یوتیوب ڤیدیۆ بار دەکات، و لە تیکتۆک پۆستێک ئامادە دەکات کە خۆت تەواوی دەکەیت.",
+  "lead": "فەیسبووک، ئینستاگرام، واتساپ، تێلێگرام، تیکتۆک یان یوتیوبت بە Claude ببەستەوە. ئینجا بە قسەی ئاسایی بڵێ: بڵاوی بکەرەوە، وەڵام بدەرەوە، یان وەڵامی خۆکار دابنێ.",
   "definition": "گیتواس (Gituas) ئەکاونتەکانی فەیسبووک، ئینستاگرام، واتساپ، تێلێگرام، تیکتۆک و یوتیوبت بە Claude و ئەپەکانی تری AI دەبەستێتەوە، بە ئێم سیپی (MCP): ڕێگایەک کە ئەپی AI‌ـەکەت بە هەژمارەکانت دەبەستێتەوە. ئەپی خۆیشی هەیە، بە وەڵامی خۆکار، وەرگرتنی داواکاری و ڤیدیۆی ڕیکلامی AI.",
   "buttons": {
    "start": "ئەپی AI‌ـەکەت ببەستەوە، بەخۆڕایی",
@@ -434,6 +435,7 @@
   },
   "platforms": {
    "title": "چی لە کوێ کار دەکات",
+   "lead": "ئەکاونتەکانت ببەستەوە و بە قسەی ئاسایی داوا لە Claude یان ئەپێکی تری AI بکە. لە فەیسبووک و ئینستاگرام بڵاو دەکاتەوە، کاتبەندی دەکات، وەڵامی کۆمێنت و نامە دەداتەوە و ژمارەکانت دەخوێنێتەوە. لە واتساپ وەڵامی چاتەکان دەداتەوە، لە تێلێگرام بۆ کەناڵەکانت پۆست دەکات و وەڵامی نامەی بۆتەکەت دەداتەوە، لە یوتیوب ڤیدیۆ بار دەکات، و لە تیکتۆک پۆستێک ئامادە دەکات کە خۆت تەواوی دەکەیت.",
    "caption": "ئەوەی ئەپی AI‌ـەکەت دەتوانێت بە گیتواس لەسەر هەر پلاتفۆرمێک بیکات",
    "columns": [
     "پلاتفۆرم",
@@ -703,7 +705,7 @@
   "metaTitle": "Gituas MCP: أدِر حساباتك من داخل Claude",
   "metaDescription": "اربط فيسبوك وإنستغرام وواتساب وتيليغرام وتيك توك ويوتيوب بـ Claude: انشر وجدوِل وردّ وضع قواعد. ومعها بوت للمتجر يستقبل الطلبات.",
   "h1": "قلها مرة واحدة في Claude، وGituas يواصل تنفيذها.",
-  "lead": "اربط حساباتك واطلب من Claude، أو من أي تطبيق ذكاء اصطناعي آخر، بكلامك العادي. على فيسبوك وإنستغرام ينشر ويجدول ويردّ على التعليقات والرسائل ويقرأ أرقامك. على واتساب يردّ على المحادثات، وعلى تيليغرام ينشر في قنواتك ويردّ على رسائل البوت، وعلى يوتيوب يرفع الفيديو، وعلى تيك توك يجهّز المنشور وأنت تكمله بنفسك.",
+  "lead": "اربط فيسبوك وإنستغرام وواتساب وتيليغرام وتيك توك ويوتيوب بـClaude، ثم اطلب بكلامك العادي: انشر وردّ واضبط ردوداً تلقائية.",
   "definition": "يربط Gituas (گیتواس) حساباتك على فيسبوك وإنستغرام وواتساب وتيليغرام وتيك توك ويوتيوب بتطبيق Claude وغيره من تطبيقات الذكاء الاصطناعي عبر إم سي بي (MCP)، وهي طريقة تربط تطبيق الذكاء الاصطناعي بحساباتك. وله تطبيقه الخاص أيضاً، فيه ردود تلقائية وطلبات وإعلانات فيديو بالذكاء الاصطناعي.",
   "buttons": {
    "start": "اربط تطبيقك الذكي مجاناً",
@@ -784,6 +786,7 @@
   },
   "platforms": {
    "title": "ماذا يعمل وأين",
+   "lead": "اربط حساباتك واطلب من Claude، أو من أي تطبيق ذكاء اصطناعي آخر، بكلامك العادي. على فيسبوك وإنستغرام ينشر ويجدول ويردّ على التعليقات والرسائل ويقرأ أرقامك. على واتساب يردّ على المحادثات، وعلى تيليغرام ينشر في قنواتك ويردّ على رسائل البوت، وعلى يوتيوب يرفع الفيديو، وعلى تيك توك يجهّز المنشور وأنت تكمله بنفسك.",
    "caption": "ما يستطيع تطبيق الذكاء الاصطناعي فعله على كل منصة عبر Gituas",
    "columns": [
     "المنصة",
