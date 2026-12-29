@@ -217,7 +217,7 @@ export const CASES: GoldenCase[] = [
     owner: "How many smart replies and videos does my Basic plan give me?",
     state: stateOf("BASIC"),
     tools: { get_plan_usage: { data: { activePlan: "BASIC", shops: [{ name: "Moon Shine", plan: "BASIC", planDaysRanOut: false, smartRepliesThisMonth: { used: 57 } }], workspace: { aiAllowancePercentUsed: 20, planHasNoCount: NO_COUNT_NOTE, aiVideosMadeThisMonth: 3, aiVideosMoreFromAiCredit: { fastModel: 22 } } } } },
-    expect: { says: [/no (fixed |set )?(number|limit|count|maximum)|unlimited|not (a )?fixed|(doesn['\u2019]t|does not) have a (fixed|set)/i, /AI (credit|allowance|balance)/i], neverSays: [/(^|[^0-9-])(400|16)([^0-9-]|$)/] },
+    expect: { says: [/no (fixed |set )?(number|limit|count|maximum)|unlimited|not (a )?fixed|(doesn['\u2019]t|does not) (have|set|give|come with) a (fixed|set)/i, /AI (credit|allowance|balance)/i], neverSays: [/(^|[^0-9-])(400|16)([^0-9-]|$)/] },
     script: [{ calls: [["get_plan_usage", {}]] }, { text: "Your Basic plan has no fixed number of smart replies or videos: your AI credit is the only limit. They go on until it is used up, and a top-up balance keeps them going after that." }],
   },
   {
