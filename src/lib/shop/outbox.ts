@@ -1,7 +1,10 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { BOT_FIX, sideNames } from "@/lib/i18n/bot-fix-words";
 import { noteFault, placeWord } from "@/lib/ops/fault-words";
+import { tellShop } from "@/lib/push/shop-alert";
 import { noticeOn } from "./ai-notice";
+import { brokenSides, withBroken, type MetaSide } from "./broken";
 import type { JobPayload, OutboxKind } from "./jobs";
 import { activePause } from "./pause";
 import { accountFor, hideComment, likeComment, privateReply, replyToComment, sendDm, type SendResult, type ShopPlatform, type StoreAccount } from "./meta-client";
@@ -11,6 +14,30 @@ const HOUR = 3_600_000;
 const CLAIM_MS = 5 * 60_000;
 /** A reply still waiting for a working connection after this long is dropped. */
 const STALE_MS = 24 * 3_600_000;
+/** The kinds of job that answer a buyer. */
+const ANSWERS: OutboxKind[] = ["PUBLIC_REPLY", "PRIVATE_REPLY", "DM_ANSWER"];
+
+/** The shop's own people hear that a connection stopped (at most once an hour, push/shop-alert.ts). */
+const tellStopped = (tenantId: string, platform: ShopPlatform) =>
+  tellShop(tenantId, "connection", (lang) => {
+    const names = sideNames(lang, [platform]);
+    return { title: BOT_FIX[lang].stoppedTitle(names), body: BOT_FIX[lang].stoppedPush(names), url: "/app/settings" };
+  });
+
+/**
+ * An answer that will never go out, and no other answer to that message went or is still waiting: the buyer got nothing. The
+ * message leaves "answered" and goes to the owner's "needs you".
+ */
+async function handOver(job: { id: string; messageId: string; kind: OutboxKind }): Promise<void> {
+  if (!ANSWERS.includes(job.kind)) return;
+  try {
+    if (await db.outboxJob.count({ where: { messageId: job.messageId, id: { not: job.id }, kind: { in: ANSWERS }, status: { in: ["SENT", "PENDING"] } } })) return;
+    const handed = await db.conversationMessage.updateMany({ where: { id: job.messageId, outcome: "AUTO_REPLIED" }, data: { outcome: "FLAGGED", outcomeReason: "needs_you" } });
+    if (process.env.TELEGRAM_OWNER_ALERTS === "1" && handed.count) void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onNeedsYou(job.messageId)).catch(() => {});
+  } catch (e) {
+    console.error("[outbox] hand over failed:", e instanceof Error ? e.message : "unknown error");
+  }
+}
 
 async function send(acc: StoreAccount, kind: OutboxKind, p: JobPayload, onPhotoSent?: (rest: string[]) => Promise<unknown>): Promise<SendResult> {
   switch (kind) {
@@ -59,7 +86,7 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
     where: { id: jobId },
     include: {
       store: { select: { id: true, pausedReason: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true, automationEnabled: true, commentRepliesOff: true, rulesOnly: true, aiNotice: true, tenant: { select: { region: true } } } },
-      message: { select: { platform: true, channelType: true } },
+      message: { select: { platform: true, channelType: true, createdAt: true } },
     },
   });
   if (!job) return;
@@ -68,9 +95,24 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   const skip = (why: string) => db.outboxJob.update({ where: { id: job.id }, data: { status: "SKIPPED", lastError: why } });
   // The owner's notice: a reply that will not go out for a fault (never for the window, a buyer who blocked, or a person's own choice).
   const lost = (why: string) => noteFault("outbox", `${job.kind} ${why}`, job.store.tenantId);
-  // A connection is told once, when it stops, not on every waiting reply.
-  const ended = () => {
-    if (job.store.pausedReason !== "token") noteFault("connection", `${placeWord(platform)} token`, job.store.tenantId);
+  // The buyer gets nothing for this one, and not by the owner's own choice.
+  const dropped = async (why: string) => {
+    await skip(why);
+    await handOver(job);
+  };
+  // Only the Meta side that was refused goes silent (./broken.ts). Told once, when it stops, not on every waiting reply.
+  const stopSide = async () => {
+    const side = platform as MetaSide;
+    // The older mark did not name its side: now one is known.
+    const known = job.store.pausedReason === "token" ? null : job.store.pausedReason;
+    const first = !brokenSides(job.store.pausedReason).includes(side);
+    await db.store.update({ where: { id: job.storeId }, data: { pausedReason: withBroken(known, side) } });
+    if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onFault(job.storeId, platform)).catch(() => {});
+    return async () => {
+      if (!first) return;
+      noteFault("connection", `${placeWord(platform)} token`, job.store.tenantId);
+      await tellStopped(job.store.tenantId, platform);
+    };
   };
 
   // Retries happen later: the merchant may have switched automation off or taken the thread over.
@@ -87,8 +129,10 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   // The nudge is only for a buyer who went quiet: any later message of theirs, or an order, cancels it.
   if (job.kind === "DM_FOLLOWUP" && payload.recipientId) {
     const since = { gt: job.createdAt };
+    // Later than the message nudged about, not than the job: a message taken up late (retake.ts) has newer ones already behind it.
+    const after = { gt: job.message.createdAt ?? job.createdAt };
     const [wrote, ordered] = await Promise.all([
-      db.conversationMessage.count({ where: { storeId: job.storeId, authorId: payload.recipientId, direction: "INBOUND", createdAt: since } }),
+      db.conversationMessage.count({ where: { storeId: job.storeId, authorId: payload.recipientId, direction: "INBOUND", createdAt: after } }),
       db.order.count({ where: { storeId: job.storeId, buyerKey: payload.recipientId, createdAt: since } }),
     ]);
     if (wrote || ordered) return void (await skip(wrote ? "buyer_wrote" : "ordered"));
@@ -104,14 +148,14 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
       await db.outboxJob.update({ where: { id: job.id }, data: { nextAttemptAt: new Date(now.getTime() + 2 * 60_000) } });
       return;
     }
-    if (priv?.status !== "SENT") return void (await skip("private_reply_not_sent"));
+    if (priv?.status !== "SENT") return void (await dropped("private_reply_not_sent"));
   }
 
   const acc = await accountFor(job.store, platform);
   // A broken WhatsApp link must not pause the store's Facebook and Instagram replies.
-  if (!acc && platform === "WHATSAPP") return void (await skip("whatsapp_disconnected"), lost("disconnected"));
+  if (!acc && platform === "WHATSAPP") return void (await dropped("whatsapp_disconnected"), lost("disconnected"));
   // Same for Telegram: a dead or removed bot never sets store.pausedReason.
-  if (!acc && platform === "TELEGRAM") return void (await skip("telegram_disconnected"), lost("disconnected"));
+  if (!acc && platform === "TELEGRAM") return void (await dropped("telegram_disconnected"), lost("disconnected"));
   // The account was disconnected on purpose (its slot is empty): its waiting replies are dropped,
   // and the store's other platforms keep working.
   if (!acc && ((platform === "META_FACEBOOK" && !job.store.fbPageId) || (platform === "META_INSTAGRAM" && !job.store.igUserId))) {
@@ -119,13 +163,11 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   }
   // A reply held back by a broken connection for a day is no longer a reply to anything current:
   // after a reconnect it would land on a stale comment or chat.
-  if (!acc && now.getTime() - job.createdAt.getTime() > STALE_MS) return void (await skip("expired_waiting_for_token"), lost("expired"));
+  if (!acc && now.getTime() - job.createdAt.getTime() > STALE_MS) return void (await dropped("expired_waiting_for_token"), lost("expired"));
   if (!acc) {
-    await db.store.update({ where: { id: job.storeId }, data: { pausedReason: "token" } });
-    if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onFault(job.storeId, platform)).catch(() => {});
+    const told = await stopSide();
     await db.outboxJob.update({ where: { id: job.id }, data: { nextAttemptAt: new Date(Date.now() + HOUR), lastError: "no usable credential" } });
-    ended();
-    return;
+    return void (await told());
   }
 
   const r = await send(acc, job.kind, payload, (rest) =>
@@ -136,15 +178,16 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
     return;
   }
   if (process.env.TELEGRAM_OWNER_ALERTS === "1" && r.failure === "token" && platform === "WHATSAPP") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onFault(job.storeId, platform)).catch(() => {});
-  if (r.failure === "token" && platform === "WHATSAPP") return void (await skip(`token: ${r.error}`.slice(0, 300)), lost("token"));
-  if (r.failure === "token" && platform === "TELEGRAM") return void (await skip(`token: ${r.error}`.slice(0, 300)), lost("token"));
-  if (r.failure === "token" && now.getTime() - job.createdAt.getTime() > STALE_MS) return void (await skip(`expired: ${r.error}`.slice(0, 300)), lost("expired"));
+  if (r.failure === "token" && (platform === "WHATSAPP" || platform === "TELEGRAM")) {
+    await dropped(`token: ${r.error}`.slice(0, 300));
+    lost("token");
+    return void (await tellStopped(job.store.tenantId, platform));
+  }
+  if (r.failure === "token" && now.getTime() - job.createdAt.getTime() > STALE_MS) return void (await dropped(`expired: ${r.error}`.slice(0, 300)), lost("expired"));
   if (r.failure === "token") {
-    await db.store.update({ where: { id: job.storeId }, data: { pausedReason: "token" } });
-    if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onFault(job.storeId, platform)).catch(() => {});
+    const told = await stopSide();
     await db.outboxJob.update({ where: { id: job.id }, data: { nextAttemptAt: new Date(Date.now() + HOUR), lastError: r.error } });
-    ended();
-    return;
+    return void (await told());
   }
   // A text over the platform's length limit can never be sent. It is FAILED at once (never retried), with a short code the owner's log
   // can show, and the message goes to the owner's "needs you" list when it was an answer: the buyer got nothing. The owner's words are
@@ -155,7 +198,7 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
     if (job.kind === "PRIVATE_REPLY" || job.kind === "DM_ANSWER") {
       await db.conversationMessage.update({ where: { id: job.messageId }, data: { outcome: "FLAGGED", outcomeReason: "needs_you" } }).catch(() => undefined);
       if (process.env.TELEGRAM_OWNER_ALERTS === "1") void import("@/lib/telegram/owner-alerts-hooks").then((m) => m.onNeedsYou(job.messageId)).catch(() => {});
-    }
+    } else await handOver(job);
     return;
   }
   // Timed out, aborted or dropped after sending: Meta may already have delivered it, and a resend would reach the buyer twice.
@@ -163,10 +206,12 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
   if (isUnknownDelivery(r.failure, r.error)) {
     await db.outboxJob.update({ where: { id: job.id }, data: { status: "SKIPPED", attempts: { increment: 1 }, lastError: `unknown_delivery: ${r.error.replace(/^unknown_delivery:\s*/, "")}`.slice(0, 300) } });
     lost("unknown_delivery");
-    return;
+    return void (await handOver(job));
   }
   if (!retryable(r.failure)) {
     await db.outboxJob.update({ where: { id: job.id }, data: { status: "SKIPPED", attempts: { increment: 1 }, lastError: `${r.failure}: ${r.error}`.slice(0, 300) } });
+    // "duplicate": the buyer already has an answer.
+    if (r.failure !== "duplicate") await handOver(job);
     return;
   }
   const attempts = job.attempts + 1;
@@ -176,5 +221,8 @@ export async function runJob(jobId: string, opts: { immediate?: boolean } = {}):
       ? { status: "FAILED", attempts, lastError: r.error }
       : { attempts, nextAttemptAt: new Date(Date.now() + backoffMs(attempts)), lastError: r.error },
   });
-  if (attempts >= MAX_ATTEMPTS) lost(r.failure);
+  if (attempts >= MAX_ATTEMPTS) {
+    lost(r.failure);
+    await handOver(job);
+  }
 }

@@ -37,6 +37,8 @@ export default async function FacebookNoPage({ searchParams }: Props) {
   if (!session?.user?.id) redirect(`/login?next=${encodeURIComponent(`/connect/facebook/no-page?next=${back}`)}`);
   const t = dict(lang);
   const n = t.connectNoPage;
+  // The pages a connect link ends on would otherwise read as a finished connect: the way back says what happened.
+  const backHref = /^\/(app\/mcp-done|mcp-link\/connect)(\?|$)/.test(returnTo) ? `${returnTo}${returnTo.includes("?") ? "&" : "?"}error=no_pages` : returnTo;
 
   return (
     <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
@@ -91,7 +93,7 @@ export default async function FacebookNoPage({ searchParams }: Props) {
           <a href={`/api/oauth/meta_instagram/start?next=${back}`} className="gm-btn quiet block" style={{ minHeight: 52 }}>
             {n.instagram}
           </a>
-          <a href={returnTo} className="gm-btn quiet block" style={{ minHeight: 52 }}>
+          <a href={backHref} className="gm-btn quiet block" style={{ minHeight: 52 }}>
             {n.back}
           </a>
         </div>

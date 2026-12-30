@@ -7,6 +7,7 @@ import { WA_GRAPH } from "@/lib/whatsapp/cloud";
 import { STT_MAX_BYTES, readAudio } from "@/lib/voice/stt";
 import { fileUrl, getFileInfo } from "@/lib/telegram/api";
 import { tgTokenFor } from "@/lib/telegram/account";
+import { pausedFor } from "./broken";
 import { accountFor } from "./meta-client";
 import { startOfShopDay } from "./pipeline";
 import { isStorePlan, PLAN_SELECT, storeCaps, type AiPlan } from "./plans";
@@ -174,7 +175,13 @@ export async function transcribeVoiceNote(messageId: string, storeId: string, sr
       const note = await db.conversationMessage.findFirst({ where: { id: messageId, storeId }, select: { authorId: true } });
       buyerCount = await db.conversationMessage.count({ where: { ...today, authorId: note?.authorId ?? null } });
     }
-    if (!voiceNoteAllowed({ automationEnabled: store.automationEnabled, pausedReason: store.pausedReason, plan: own, todayCount, aiPlan: ai, buyerCount })) return null;
+    // A refused Meta connection silences only its own side (./broken.ts); WhatsApp and Telegram notes are still read.
+    let paused = store.pausedReason;
+    if (paused) {
+      const platform = src.kind === "wa" ? "WHATSAPP" : src.kind === "tg" ? "TELEGRAM" : (await db.conversationMessage.findFirst({ where: { id: messageId, storeId }, select: { platform: true } }))?.platform;
+      paused = platform ? pausedFor(paused, platform) : paused;
+    }
+    if (!voiceNoteAllowed({ automationEnabled: store.automationEnabled, pausedReason: paused, plan: own, todayCount, aiPlan: ai, buyerCount })) return null;
     const got = await download(store, src);
     if (!got) return null;
     // On a paid AI plan the note comes out of the AI credit (allowance first, then the top-up balance); a credit that cannot

@@ -17,10 +17,13 @@ import { WhatsAppClient, type WaChat, type WaLine } from "./whatsapp-client";
 export const dynamic = "force-dynamic";
 
 const DAY = 86_400_000;
-/** Chats shown: the last 30 days of WhatsApp messages. */
+/** Chats shown: the last 30 days of WhatsApp messages, 100 chats; each "older chats" step drops the 30 days and adds another 100. */
 const SINCE_DAYS = 30;
+const MAX_ROWS = 3000;
+const MAX_CHATS = 100;
+const MAX_OLDER = 50;
 
-export default async function WhatsAppPage({ searchParams }: { searchParams: Promise<{ from?: string | string[]; back?: string | string[] }> }) {
+export default async function WhatsAppPage({ searchParams }: { searchParams: Promise<{ from?: string | string[]; back?: string | string[]; older?: string | string[] }> }) {
   const ws = await requireWorkspace();
   const t = dict(await getLang());
   // Sent here by an MCP connect link (the AI app's get_connect_link): one line telling the person to go back when done.
@@ -43,14 +46,16 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
   let notices = EMPTY_SETTINGS;
   let noticeRows: NoticeRow[] = [];
   let phoneImport: PhoneImportView | null = null;
+  const older = Math.min(MAX_OLDER, Math.max(0, Math.trunc(Number(sp.older) || 0)));
+  let total = 0;
   if (store) {
-    const since = new Date(Date.now() - SINCE_DAYS * DAY);
+    const since = older ? new Date(0) : new Date(Date.now() - SINCE_DAYS * DAY);
     const [rows, jobs, acc, cred] = await Promise.all([
       db.conversationMessage.findMany({
         where: { storeId: store.id, platform: "WHATSAPP", createdAt: { gt: since } },
         // The newest 3000 (put back in time order below), so a busy shop loses its oldest, not its latest.
         orderBy: { createdAt: "desc" },
-        take: 3000,
+        take: MAX_ROWS * (older + 1),
         select: { id: true, direction: true, content: true, audioUrl: true, authorId: true, authorName: true, createdAt: true, referral: true },
       }),
       db.outboxJob.findMany({
@@ -106,7 +111,14 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
     chats = [...byChat.values()]
       .map((c) => ({ ...c, lines: c.lines.sort((a: WaLine, b: WaLine) => a.at.localeCompare(b.at)) }))
       .sort((a, b) => b.lines[b.lines.length - 1].at.localeCompare(a.lines[a.lines.length - 1].at))
-      .slice(0, 100);
+      .slice(0, MAX_CHATS * (older + 1));
+    // Every chat there ever was (also one only the shop wrote in, as the list shows those too), so it can say what it leaves out. Unreadable only hides that line.
+    try {
+      const all = await db.conversationMessage.groupBy({ by: ["authorId"], where: { storeId: store.id, platform: "WHATSAPP" } });
+      total = all.filter((r) => r.authorId).length;
+    } catch {
+      total = 0;
+    }
 
     if (acc && store.waBusinessId) {
       const r = await listTemplates(store.waBusinessId, acc.token);
@@ -131,6 +143,8 @@ export default async function WhatsAppPage({ searchParams }: { searchParams: Pro
         </div>
       ) : null}
       <WhatsAppClient
+        total={total}
+        olderHref={older < MAX_OLDER ? `/app/whatsapp?older=${older + 1}` : null}
         connected={store ? { phone: store.waDisplayPhone ?? "", name: verifiedName } : null}
         canConfigure={can(ws.role, "configure")}
         sdk={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}

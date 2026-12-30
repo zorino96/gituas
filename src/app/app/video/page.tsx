@@ -36,7 +36,11 @@ export const dynamic = "force-dynamic";
 // Starting a video runs its script and voice after the answer is sent (next/server after()); this is the room it has.
 export const maxDuration = 60;
 
-export default async function VideoPage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
+/** The newest videos shown at first; "older videos" adds as many again. */
+const VIDEOS_SHOWN = 30;
+const VIDEOS_MAX = 3000;
+
+export default async function VideoPage({ searchParams }: { searchParams: Promise<{ store?: string; videos?: string }> }) {
   const ws = await requireWorkspace();
   if (!adVideoEnabled() || ws.kind !== "MERCHANT") redirect("/app");
   const t = dict(await getLang());
@@ -64,8 +68,9 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
     );
   }
   const { store } = state;
+  const shown = Math.min(VIDEOS_MAX, Math.max(VIDEOS_SHOWN, Math.trunc(Number(sp.videos) || 0)));
   const [jobs, allow, refs, plan, notes, aiState, profile] = await Promise.all([
-    db.adVideo.findMany({ where: { tenantId: ws.id, storeId: store.id }, orderBy: { createdAt: "desc" }, take: 30 }),
+    db.adVideo.findMany({ where: { tenantId: ws.id, storeId: store.id }, orderBy: { createdAt: "desc" }, take: shown }),
     allowances(ws.id),
     listRefs(ws.id, store.id),
     readTodaysBrief(ws.id, store.id),
@@ -74,6 +79,8 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
     // What the page is for (it never throws): a page that grows or earns from its content opens on a story, the others on an ad.
     loadProfile(store.id),
   ]);
+  // Only a full page can be hiding older videos, so only then are they counted.
+  const videoTotal = jobs.length === shown ? await db.adVideo.count({ where: { tenantId: ws.id, storeId: store.id } }) : jobs.length;
   const productName = new Map(state.products.map((p) => [p.id, p.name]));
   const storeLang = videoLangOf(store.videoLang);
   // A story costs about twice an ad: with no monthly count the form and the daily card must know what the credit pays for as STORIES.
@@ -179,6 +186,7 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
       defaultLang={storeLang}
       defaultKind={kindForGoal(profile?.goal ?? null)}
       jobs={views}
+      older={videoTotal > views.length ? { total: videoTotal, href: shown < VIDEOS_MAX ? `/app/video?store=${encodeURIComponent(store.id)}&videos=${shown + VIDEOS_SHOWN}` : null } : null}
       configure={can(ws.role, "configure")}
       workspaceId={ws.id}
       ytPrivate={isSoon("youtube_public")}

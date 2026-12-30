@@ -16,7 +16,8 @@ export const dynamic = "force-dynamic";
  */
 export default async function OwnLinksPage({ searchParams }: { searchParams: Promise<{ add?: string | string[] }> }) {
   const raw = (await searchParams).add;
-  const add = (typeof raw === "string" ? raw : "").slice(0, OWN_ENTRY_MAX);
+  // Never cut to the entry limit: a shortened address would look right and be saved. Only an absurd length is bounded.
+  const add = (typeof raw === "string" ? raw : "").slice(0, 10 * OWN_ENTRY_MAX);
   const ws = await requireWorkspace(add ? `/app/links?add=${encodeURIComponent(add)}` : "/app/links");
   if (ws.kind !== "MERCHANT") notFound();
   const lang = await getLang();
@@ -27,7 +28,7 @@ export default async function OwnLinksPage({ searchParams }: { searchParams: Pro
     <div className="gm-narrow">
       <h1 className="gm-title">{t.title}</h1>
       <p className="gm-sub">{t.intro} {t.alsoCounted}</p>
-      <LinksClient key={`${ws.id}:${add}`} lang={lang} workspaceId={ws.id} canChange={can(ws.role, "configure")} initial={row?.ownLinks ?? []} add={add} max={OWN_LINKS_MAX} />
+      <LinksClient key={`${ws.id}:${add}`} lang={lang} workspaceId={ws.id} canChange={can(ws.role, "configure")} initial={row?.ownLinks ?? []} add={add} max={OWN_LINKS_MAX} entryMax={OWN_ENTRY_MAX} />
     </div>
   );
 }

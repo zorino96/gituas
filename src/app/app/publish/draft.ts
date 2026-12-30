@@ -3,7 +3,7 @@
 // by the time it is kept, so the draft holds its link, never the file. Storage can be missing or
 // throw (private windows, blocked site data); every call here survives that and simply keeps nothing.
 
-import { isOwnBlobUrl, type Target } from "@/lib/merchant/caption";
+import { isOwnBlobUrl, YT_PRIVACY, type Target, type YtPrivacy } from "@/lib/merchant/caption";
 import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
 
 export type DraftMedia = { url: string; pathname: string; type: "IMAGE" | "VIDEO"; durationSec?: number };
@@ -20,6 +20,10 @@ export interface PublishDraft {
   runAtLocal: string;
   /** A 24-hour Story instead of a normal post. Missing (every draft saved before stories) means a normal post. */
   surface?: "FEED" | "STORY";
+  /** The accounts ticked, per platform, where there are several. Missing means the composer's own default. */
+  accounts?: Partial<Record<Target, string[]>>;
+  /** What the person typed or chose for YouTube; null = not touched (the title and description follow the caption). */
+  youtube?: { title: string | null; description: string | null; privacy: YtPrivacy | null; madeForKids: boolean | null };
   savedAt: number;
 }
 
@@ -81,6 +85,17 @@ export function readDraft(store: Store | null, workspaceId: string, now: number 
       mediaList = items as DraftMedia[];
       media = mediaList[0];
     }
+    const accounts: NonNullable<PublishDraft["accounts"]> = {};
+    for (const tg of TARGETS) {
+      const ids: unknown = d.accounts?.[tg];
+      if (Array.isArray(ids) && ids.every((x) => typeof x === "string")) accounts[tg] = ids;
+    }
+    const y = d.youtube;
+    const text = (v: unknown) => (typeof v === "string" ? v : null);
+    const youtube =
+      y && typeof y === "object"
+        ? { title: text(y.title), description: text(y.description), privacy: YT_PRIVACY.find((x) => x === y.privacy) ?? null, madeForKids: typeof y.madeForKids === "boolean" ? y.madeForKids : null }
+        : null;
     const draft: PublishDraft = {
       caption: d.caption,
       media,
@@ -90,6 +105,8 @@ export function readDraft(store: Store | null, workspaceId: string, now: number 
       mode: d.mode,
       runAtLocal: d.runAtLocal,
       ...(d.surface === "STORY" ? { surface: "STORY" as const } : {}),
+      ...(Object.keys(accounts).length ? { accounts } : {}),
+      ...(youtube ? { youtube } : {}),
       savedAt: d.savedAt,
     };
     return hasContent(draft) ? draft : null;

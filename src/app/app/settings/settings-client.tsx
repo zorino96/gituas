@@ -23,6 +23,7 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import { IceBreakersCard } from "./ice-breakers-card";
 import { iceWords } from "@/lib/i18n/ice-words";
 import { PARTNER_WORDS } from "@/lib/i18n/partner-words";
+import { ENTRY_WORDS } from "@/lib/i18n/entry-fix-words";
 
 /** Iraqi numbers are shown back the way people read them: 0750 123 4567. */
 function localForm(digits: string): string {
@@ -41,6 +42,7 @@ export function SettingsClient({
   connections,
   connected,
   connectError,
+  notes,
   account,
   setupPending = false,
   setupStores = [],
@@ -65,6 +67,8 @@ export function SettingsClient({
   connections: Conn[];
   connected?: string;
   connectError?: string;
+  /** What a connect did not give (gap-notes.tsx). */
+  notes?: React.ReactNode;
   /** The setup interview is on and not finished: a new connection goes on to it. */
   setupPending?: boolean;
   /** The stores whose setup answers can be opened again (empty while the interview is off). */
@@ -94,7 +98,7 @@ export function SettingsClient({
   const lang = useLang();
   const s = t.settings;
   // not_allowed is worded with the team roles, not with the connect errors.
-  const connectErrors: Record<string, string> = { ...s.connectErrors, not_allowed: t.common.notAllowed };
+  const connectErrors: Record<string, string> = { ...s.connectErrors, ...ENTRY_WORDS[lang].errors, not_allowed: t.common.notAllowed };
   const [raw, setRaw] = useState(whatsappNumber ? (outside ? `+${whatsappNumber}` : localForm(whatsappNumber)) : "");
   const [saved, setSaved] = useState<string | null>(whatsappNumber);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -122,6 +126,7 @@ export function SettingsClient({
 
       {connected && <p className="gm-ok">{s.connected}</p>}
       {connectError && <p className="gm-err">{connectErrors[connectError] ?? s.connectFailed}</p>}
+      {notes}
 
       <LanguageCard />
       {zone && <ZoneCard {...zone} />}

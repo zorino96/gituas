@@ -9,6 +9,7 @@ import { defaultVoice, type VideoKind, type VideoLang } from "@/lib/advideo/lang
 import type { VideoAutoPlan } from "@/lib/advideo/plan";
 import { useLang, useT } from "@/lib/i18n/client";
 import { LANGS } from "@/lib/i18n/lang";
+import { SCREENS_FIX_WORDS } from "@/lib/i18n/screens-fix-words";
 import { cityLabel } from "@/lib/orders/cities";
 import { PAWAN_VOICES, VOICE_NAMES } from "@/lib/voice/voices";
 import { SaveMessage, SwitchRow, useSaver } from "../automation/shared";
@@ -104,6 +105,8 @@ interface Props {
   defaultLang?: VideoLang;
   defaultKind?: VideoKind;
   jobs: VideoJobView[];
+  /** Set when there are more videos than the ones listed. */
+  older?: { total: number; href: string | null } | null;
   configure: boolean;
   workspaceId: string;
   /** The paid-failure fence (limits.ts): videos that failed today after their voice was paid, and how many stop the day. */
@@ -143,7 +146,7 @@ function LangControl({ value, onChange, label, disabled }: { value: VideoLang; o
 const AD_TOPIC_MAX = 300;
 const STORY_TOPIC_MAX = 1200;
 
-export function VideoClient({ storeId, stores, canFb, canIg, products, allowances, auto, dailyPlan, autoHold, defaultLang = "ckb", defaultKind = "ad", jobs, configure, workspaceId, today, aiPercent, aiPartUsed = false, byCredit = false, storyLeft = null, refs, refLimits, plan, notes, ytPrivate = false }: Props) {
+export function VideoClient({ storeId, stores, canFb, canIg, products, allowances, auto, dailyPlan, autoHold, defaultLang = "ckb", defaultKind = "ad", jobs, configure, workspaceId, today, aiPercent, aiPartUsed = false, byCredit = false, storyLeft = null, refs, refLimits, plan, notes, ytPrivate = false, older = null }: Props) {
   const router = useRouter();
   const t = useT();
   const v = t.video;
@@ -404,6 +407,12 @@ export function VideoClient({ storeId, stores, canFb, canIg, products, allowance
           ))}
         </div>
       )}
+      {older ? (
+        <div style={{ margin: "8px 0" }}>
+          <p className="gm-hint">{SCREENS_FIX_WORDS[lang].videosShown(t.fmt.num(jobs.length), t.fmt.num(older.total))}</p>
+          {older.href ? <Link className="gm-btn quiet small" href={older.href} scroll={false}>{SCREENS_FIX_WORDS[lang].videosMore}</Link> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -6,6 +6,9 @@
 // publish call that got no answer is never sent again (the post may be live), so nothing
 // goes out twice.
 import { db } from "@/lib/db";
+import { POSTS_WORDS } from "@/lib/i18n/posts-fix-words";
+import { tellOwners } from "@/lib/merchant/failed-posts";
+import { failureReason } from "@/lib/merchant/post-reason";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { noteFault, publishDetail } from "@/lib/ops/fault-words";
 import { apiErrorText } from "./failure";
@@ -46,14 +49,31 @@ async function graph(path: string, token: string, init?: RequestInit): Promise<R
 
 /** A parked post that will not go out (or may have): kept on its row for the clock, and in the log like every failed post, so nothing is lost in silence.
  * `from` is where this call left the row: an overlapping call may have published it since it was read, and that must stand. */
-async function fail(row: { id: string; tenantId: string; igUserId: string }, lastError: string, from: "WAITING" | "PUBLISHING", status: "FAILED" | "UNKNOWN" = "FAILED"): Promise<number> {
+async function fail(row: { id: string; tenantId: string; igUserId: string; containerId: string }, lastError: string, from: "WAITING" | "PUBLISHING", status: "FAILED" | "UNKNOWN" = "FAILED"): Promise<number> {
   const mine = await db.igPending.updateMany({ where: { id: row.id, status: from }, data: { status, lastError } });
   if (mine.count !== 1) return 0;
+  // A scheduled post that waits for this video tells its owner itself (scheduled-run.ts); any other post was told it "is published
+  // automatically", so its failure is pushed here and kept in the Publish screen's list.
+  const unheld = !(await heldByClock(row));
   await db.auditLog.create({
-    data: { tenantId: row.tenantId, actor: "SYSTEM", action: "app.publish_failed", reasoning: "Failed to publish to IG after Instagram processed the post.", metadata: { target: "IG", accountId: row.igUserId, error: lastError, late: true } },
+    data: { tenantId: row.tenantId, actor: "SYSTEM", action: "app.publish_failed", reasoning: "Failed to publish to IG after Instagram processed the post.", metadata: { target: "IG", accountId: row.igUserId, error: lastError, late: true, ...(unheld ? { unheld: true } : {}) } },
   });
   noteFault("publish", publishDetail("IG", lastError), row.tenantId);
+  if (unheld) await tellOwners(row.tenantId, "ig_late", (lang) => ({ title: POSTS_WORDS[lang].pushTitle, body: failureReason("IG", lastError, lang) }), "/app/publish");
   return 1;
+}
+
+async function heldByClock(row: { tenantId: string; containerId: string }): Promise<boolean> {
+  try {
+    const post = await db.scheduledPost.findFirst({
+      where: { tenantId: row.tenantId, status: { in: ["PENDING", "RUNNING"] }, input: { path: ["clock", "outcomes"], array_contains: [{ containerId: row.containerId }] } },
+      select: { id: true },
+    });
+    return !!post;
+  } catch {
+    // Not known: better told twice than not at all.
+    return false;
+  }
 }
 
 /** Finish what is ready; give up on what failed or waited too long. Never throws. */

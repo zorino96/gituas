@@ -47,9 +47,24 @@ export async function loadAccountsBlock(ws: Workspace, lang: Lang) {
           .catch(() => null)
       : null;
 
+  // A Meta account whose permission ran out is not in the lists above, yet it still counts toward the plan's limit: it is shown as
+  // expired, so it can be connected again or removed.
+  const dead = await Promise.resolve()
+    .then(() =>
+      db.oAuthCredential.findMany({
+        where: { tenantId: ws.id, provider: { in: ["META_FACEBOOK", "META_INSTAGRAM"] }, expiresAt: { lte: new Date() } },
+        select: { provider: true, providerAccountId: true, providerAccountName: true, avatarUrl: true },
+      }),
+    )
+    .catch(() => []);
+  const expired = (provider: "META_FACEBOOK" | "META_INSTAGRAM") =>
+    dead
+      .filter((r) => r.provider === provider && !r.providerAccountId.startsWith("act_") && !lists[provider].some((a) => a.id === r.providerAccountId))
+      .map((r) => ({ id: r.providerAccountId, name: r.providerAccountName ?? r.providerAccountId, avatarUrl: r.avatarUrl ?? null }));
+
   const connections = [
-    { provider: "META_FACEBOOK" as const, label: t.platform.FB, note: t.settings.connNote.META_FACEBOOK, ...conns.META_FACEBOOK, accounts: lists.META_FACEBOOK },
-    { provider: "META_INSTAGRAM" as const, label: t.platform.IG, note: t.settings.connNote.META_INSTAGRAM, ...conns.META_INSTAGRAM, accounts: lists.META_INSTAGRAM },
+    { provider: "META_FACEBOOK" as const, label: t.platform.FB, note: t.settings.connNote.META_FACEBOOK, ...conns.META_FACEBOOK, accounts: lists.META_FACEBOOK, expired: expired("META_FACEBOOK") },
+    { provider: "META_INSTAGRAM" as const, label: t.platform.IG, note: t.settings.connNote.META_INSTAGRAM, ...conns.META_INSTAGRAM, accounts: lists.META_INSTAGRAM, expired: expired("META_INSTAGRAM") },
     { provider: "TIKTOK" as const, label: t.platform.TT, note: t.settings.connNote.TIKTOK, ...conns.TIKTOK, accounts: lists.TIKTOK, soon: tiktokSoon },
     { provider: "YOUTUBE" as const, label: t.platform.YT, note: t.settings.connNote.YOUTUBE, ...conns.YOUTUBE, accounts: lists.YOUTUBE },
     ...(adsOn

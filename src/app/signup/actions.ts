@@ -57,7 +57,11 @@ export async function signupAction(input: { name: string; email: string; passwor
   if (taken) return { ok: false, field: "email", error: t.auth.signup.taken };
 
   const passwordHash = await hashPassword(input.password);
-  if (emailEnabled) return sendCode(email, { name, passwordHash }, t);
+  if (emailEnabled) {
+    const sent = await sendCode(email, { name, passwordHash }, t);
+    // A reload lost the code box: the code sent a moment ago still works, so the form goes on to it.
+    return !sent.ok && sent.error === t.auth.code.justSent ? { ok: true, email, verify: true } : sent;
+  }
 
   if (!(await createAccount(email, name, passwordHash, false))) return { ok: false, field: "email", error: t.auth.signup.taken };
   return { ok: true, email, verify: false };

@@ -14,6 +14,10 @@ export const MCP_RESOURCE = `${SITE_ORIGIN}/mcp`;
 export const CODE_TTL_MS = 60_000;
 export const ACCESS_TTL_S = 3600;
 export const REFRESH_TTL_MS = 30 * 24 * 3_600_000;
+/** A refresh token that arrives again this soon after it was used is the app trying again (the answer was lost, or two requests ran at once). */
+export const REFRESH_GRACE_MS = 60_000;
+/** How many token pairs one refresh token can ever give within that time. */
+const MAX_PAIRS_PER_TOKEN = 3;
 export const REGISTER_PER_DAY = 20;
 /** All callers together: caps registrations and Usage rows even if addresses are rotated. */
 export const REGISTER_GLOBAL_PER_DAY = 500;
@@ -110,14 +114,16 @@ export async function issueCode(input: {
 
 export interface TokenSet { access_token: string; token_type: "Bearer"; expires_in: number; refresh_token: string; scope: string }
 
-async function mintGrant(g: { clientId: string; userId: string; tenantId: string; scopes: string }): Promise<TokenSet> {
+async function mintGrant(g: { clientId: string; userId: string; tenantId: string; scopes: string }, born?: Date, client: Pick<typeof db, "mcpGrant"> = db): Promise<TokenSet> {
   const access = randomToken("gat_");
   const refresh = randomToken("grt_");
   const now = Date.now();
-  await db.mcpGrant.create({
+  await client.mcpGrant.create({
     data: {
       ...g, accessHash: sha256hex(access), refreshHash: sha256hex(refresh),
       accessExpiresAt: new Date(now + ACCESS_TTL_S * 1000), refreshExpiresAt: new Date(now + REFRESH_TTL_MS),
+      // A successor is born at the very moment its predecessor was revoked: that is what links a rotation chain (no column).
+      ...(born ? { createdAt: born } : {}),
     },
   });
   return { access_token: access, token_type: "Bearer", expires_in: ACCESS_TTL_S, refresh_token: refresh, scope: g.scopes };
@@ -147,27 +153,78 @@ export async function exchangeCode(input: { clientId: string; code: string; redi
 }
 
 /**
- * refresh_token grant with rotation. The used grant row is kept and marked revoked; a second use of the same refresh token
- * finds that revoked row and revokes every grant the person gave that app since (reuse detection).
+ * refresh_token grant with rotation. The used grant row is kept and marked revoked. The same token again within REFRESH_GRACE_MS,
+ * while its successor is still unused, is a retry and gets a new pair; any later use is reuse and revokes that token's chain.
  */
 export async function refresh(input: { clientId: string; refreshToken: string }): Promise<TokenSet> {
   const bad = new OAuthError("invalid_grant", "The refresh token is invalid or expired.");
   if (!input.clientId || !input.refreshToken) throw new OAuthError("invalid_request", "Missing parameter.");
-  const row = await db.mcpGrant.findUnique({ where: { refreshHash: sha256hex(input.refreshToken) } });
+  const where = { refreshHash: sha256hex(input.refreshToken) };
+  const row = await db.mcpGrant.findUnique({ where });
   if (!row || row.clientId !== input.clientId) throw bad;
-  if (row.revokedAt) {
-    await db.mcpGrant.updateMany({
-      where: { clientId: row.clientId, userId: row.userId, tenantId: row.tenantId, createdAt: { gte: row.createdAt }, revokedAt: null },
+  if (row.revokedAt) return usedAgain(row, bad);
+  if (row.refreshExpiresAt.getTime() <= Date.now()) throw bad;
+  await requireMember(row, bad);
+  // One transaction: the old token dies only together with the birth of its successor, so a failed write leaves it usable, and a
+  // request that lost the race to another one finds that successor.
+  const at = new Date();
+  const tokens = await db.$transaction(async (tx) => {
+    const claimed = await tx.mcpGrant.updateMany({ where: { id: row.id, revokedAt: null }, data: { revokedAt: at } });
+    if (claimed.count !== 1) return null;
+    // A repeat can leave two live successors of one token. The one used first is the app's: the others die here, so a copied
+    // token does not live on beside it. (A millisecond later than `at`, so that none of them counts as rotated.)
+    await tx.mcpGrant.updateMany({
+      where: { clientId: row.clientId, userId: row.userId, tenantId: row.tenantId, createdAt: row.createdAt, id: { not: row.id }, revokedAt: null },
+      data: { revokedAt: new Date(at.getTime() + 1) },
+    });
+    return mintGrant(grantOf(row), at, tx);
+  });
+  if (tokens) return tokens;
+  const used = await db.mcpGrant.findUnique({ where });
+  if (!used?.revokedAt) throw bad;
+  return usedAgain(used, bad);
+}
+
+interface UsedGrant { id: string; clientId: string; userId: string; tenantId: string; scopes: string; createdAt: Date; revokedAt: Date | null }
+
+const grantOf = (r: UsedGrant) => ({ clientId: r.clientId, userId: r.userId, tenantId: r.tenantId, scopes: r.scopes });
+
+async function requireMember(r: UsedGrant, bad: OAuthError): Promise<void> {
+  const m = await db.membership.findFirst({ where: { userId: r.userId, tenantId: r.tenantId }, select: { role: true } });
+  if (!m || !canUseAssistant(m.role)) throw bad;
+}
+
+/** A refresh token that was already used (or revoked) is here again. */
+async function usedAgain(row: UsedGrant, bad: OAuthError): Promise<TokenSet> {
+  const at = row.revokedAt!;
+  const family = { clientId: row.clientId, userId: row.userId, tenantId: row.tenantId };
+  const since = await db.mcpGrant.findMany({ where: { ...family, createdAt: { gte: row.createdAt } }, select: { id: true, createdAt: true, revokedAt: true } });
+  const bornAt = (t: Date) => since.filter((g) => g.id !== row.id && g.createdAt.getTime() === t.getTime());
+  const next = bornAt(at);
+  // Successors that are all still live: nobody has moved on from them, and nobody has disconnected the app.
+  if (next.length > 0 && next.length < MAX_PAIRS_PER_TOKEN && next.every((g) => !g.revokedAt) && Date.now() - at.getTime() <= REFRESH_GRACE_MS) {
+    await requireMember(row, bad);
+    console.warn("[mcp:oauth] a repeat within the grace time: a new pair was given");
+    return mintGrant(grantOf(row), at);
+  }
+  // Reuse: everything that grew from this token is revoked, and nothing else (a sign-in made since then stays).
+  const chain: string[] = [];
+  const seen = new Set<string>();
+  for (let level = next; level.length > 0; ) {
+    const fresh = level.filter((g) => !seen.has(g.id));
+    fresh.forEach((g) => (seen.add(g.id), chain.push(g.id)));
+    level = fresh.flatMap((g) => (g.revokedAt ? bornAt(g.revokedAt) : []));
+  }
+  // A row rotated before successors were linked: one born right beside its revocation shows it was rotated, so its whole family goes.
+  const unlinked = next.length === 0 && since.some((g) => g.id !== row.id && Math.abs(g.createdAt.getTime() - at.getTime()) < 10_000);
+  if (chain.length > 0 || unlinked) {
+    const hit = await db.mcpGrant.updateMany({
+      where: { ...family, ...(unlinked ? { createdAt: { gte: row.createdAt } } : { id: { in: chain } }), revokedAt: null },
       data: { revokedAt: new Date() },
     });
-    throw bad;
+    if (hit.count > 0) console.warn(`[mcp:oauth] a late repeat: ${hit.count} grant(s) revoked`);
   }
-  if (row.refreshExpiresAt.getTime() <= Date.now()) throw bad;
-  const claimed = await db.mcpGrant.updateMany({ where: { id: row.id, revokedAt: null }, data: { revokedAt: new Date() } });
-  if (claimed.count !== 1) throw bad;
-  const m = await db.membership.findFirst({ where: { userId: row.userId, tenantId: row.tenantId }, select: { role: true } });
-  if (!m || !canUseAssistant(m.role)) throw bad;
-  return mintGrant({ clientId: row.clientId, userId: row.userId, tenantId: row.tenantId, scopes: row.scopes });
+  throw bad;
 }
 
 /** RFC 7009: revokes the grant behind an access or refresh token. Unknown tokens are not an error (no oracle). */

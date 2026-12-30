@@ -24,6 +24,8 @@ import { botOffOf } from "@/lib/shop/bot-start";
 import { connectFirstMode } from "@/lib/chat/connect-first";
 import { TodayBadCod } from "./today-bad-cod";
 import { TodayCoach } from "./today-coach";
+import { TodayPush } from "./today-push";
+import { TodaySilent } from "./today-silent";
 import { TrialNote } from "./trial-note";
 import { TodayTelegram } from "./telegram/today-tile";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
@@ -131,6 +133,15 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <TodayBadCod tenantId={ws.id} lang={lang} />
         </Suspense>
       )}
+
+      {/* Why the bot is silent and what to press: a refused connection, and last week's unanswered messages. */}
+      {ws.kind === "MERCHANT" && can(ws.role, "configure") && (
+        <Suspense fallback={null}>
+          <TodaySilent tenantId={ws.id} lang={lang} />
+        </Suspense>
+      )}
+
+      {ws.kind === "MERCHANT" && waitingConvs.length > 0 && <TodayPush />}
 
       {!anyConnected && !connectFirst && (
         <div className="gm-card" style={{ marginBottom: 14 }}>

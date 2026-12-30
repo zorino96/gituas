@@ -8,7 +8,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { TikTokSoonChip } from "@/components/soon-chip";
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { ENTRY_WORDS } from "@/lib/i18n/entry-fix-words";
 import { disconnectAccountAction } from "../actions";
 import { disconnectWhatsAppAction } from "../whatsapp/actions";
 import { TelegramSettingsRow, type TelegramSettings } from "../telegram/settings-row";
@@ -42,6 +43,8 @@ export interface Conn {
   name?: string;
   /** Every account connected for this platform (a workspace may have several). */
   accounts: { id: string; name: string; avatarUrl: string | null }[];
+  /** Connected once, permission run out: not usable, but still counted by the plan until it is connected again or removed. */
+  expired?: { id: string; name: string; avatarUrl: string | null }[];
   /** TikTok only: connecting is still coming soon for this workspace, so the connect and reconnect buttons are replaced by a note. */
   soon?: boolean;
 }
@@ -71,6 +74,7 @@ export function AccountsCard({
 }) {
   const t = useT();
   const s = t.settings;
+  const words = ENTRY_WORDS[useLang()];
   const router = useRouter();
   const [pending, start] = useTransition();
   // The person confirms they own the accounts they connect, or are authorized to manage them (an
@@ -121,12 +125,13 @@ export function AccountsCard({
           </a>
         )}
       </div>
-      {c.accounts.map((a) => (
+      {[...c.accounts, ...(c.expired ?? []).map((a) => ({ ...a, expired: true }))].map((a) => (
         // On a phone the name and the two buttons do not fit one line: the buttons go under the name.
         <div key={a.id} className="gm-target" style={{ paddingInlineStart: 18, flexWrap: "wrap" }}>
           <div className="gm-row" style={{ gap: 8, minWidth: 0, overflowWrap: "anywhere" }}>
             <AccountFace name={a.name} url={a.avatarUrl} />
             <small dir="auto">{a.name}</small>
+            {"expired" in a && <span className="gm-badge ghost">{words.expired}</span>}
           </div>
           <div className="gm-row" style={{ gap: 6, marginInlineStart: "auto" }}>
             {!c.soon && (

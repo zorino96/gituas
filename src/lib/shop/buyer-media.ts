@@ -12,6 +12,7 @@ import { commandRequest } from "@/lib/telegram/dm";
 import { TG_DOCUMENT, TG_OTHER, TG_PHOTO, TG_VIDEO, TG_VIDEO_BIG } from "@/lib/telegram/parse";
 import { typedText } from "@/lib/whatsapp/webhook";
 import { accountFor, fetchSharedPost, type ShopPlatform } from "./meta-client";
+import { pausedFor } from "./broken";
 import { activePause } from "./pause";
 import { sentToday, startOfShopDay } from "./pipeline";
 import { dailyCap, PLAN_SELECT } from "./plans";
@@ -175,7 +176,7 @@ async function readPicture(messageId: string, storeId: string, media: DmMedia, k
   const store = await db.store.findUnique({ where: { id: storeId }, select: { id: true, tenantId: true, aiReplies: true, automationEnabled: true, rulesOnly: true, pausedReason: true, dailyCap: true, ...PLAN_SELECT } });
   const row = await messageRow(messageId, storeId);
   // Only where a smart reply could answer: anyone can send a picture, and reading one costs money.
-  if (!store || !row || !store.aiReplies || !store.automationEnabled || store.rulesOnly || store.pausedReason) return {};
+  if (!store || !row || !store.aiReplies || !store.automationEnabled || store.rulesOnly || pausedFor(store.pausedReason, row.platform)) return {};
   if (row.authorId && (await db.threadPause.count({ where: { tenantId: store.tenantId, platform: row.platform as ShopPlatform, threadKey: row.authorId, ...activePause() } }))) return {};
   const gate = await smartGate(store).catch(() => ({ kind: "old" as const }));
   if (gate.kind === "blocked" || (gate.kind === "old" && (await countUsedUp(store)))) return {};

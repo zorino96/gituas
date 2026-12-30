@@ -19,7 +19,7 @@ import { ConnectCard } from "./connect-card";
 import { Guide } from "./guide";
 import { HealthStrip } from "./health-strip";
 import { Inbox } from "./inbox";
-import { loadTelegramThreads, type TgThread } from "./inbox-actions";
+import { loadTelegramThreads, telegramChatTotal, type TgThread } from "./inbox-actions";
 import { NoticeCard } from "./notice-card";
 import { ProfileCard } from "./profile-card";
 import { ShareCard } from "./share-card";
@@ -66,11 +66,12 @@ export default async function TelegramPage() {
     );
   }
 
-  const [health, threads, notice, alerts] = await Promise.all([
+  const [health, threads, notice, alerts, total] = await Promise.all([
     safely<BotHealth>(() => checkBot(store.id)),
     safely<TgThread[]>(() => loadTelegramThreads(store.id)),
     canConfigure ? safely(() => telegramOrderNoticeState(ws.id)) : Promise.resolve(null),
     alertsOn ? safely(() => ownerAlertState(store.id)) : Promise.resolve(null),
+    safely(() => telegramChatTotal(store.id)),
   ]);
   const failed = <p className="gm-note warn">{p.sectionFailed}</p>;
 
@@ -84,7 +85,7 @@ export default async function TelegramPage() {
       {canPublish && <ChannelsCard />}
       {canConfigure && (notice?.ok ? <NoticeCard initialOn={notice.on} canConfigure /> : failed)}
       {canConfigure && businessEnabled() && <BusinessCard />}
-      {threads ? <Inbox storeId={store.id} threads={threads} /> : failed}
+      {threads ? <Inbox storeId={store.id} threads={threads} total={total ?? 0} /> : failed}
       {canConfigure ? <ConnectCard connected={connected} ownerAlerts={alertsOn} /> : <Guide part="all" username={connected.username} open={false} />}
     </>
   );

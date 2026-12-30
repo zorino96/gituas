@@ -9,19 +9,26 @@ import { OrdersClient, type OrderView } from "./orders-client";
 
 export const dynamic = "force-dynamic";
 
-/** The newest orders shown in the list; the by-city card always counts all of them. */
+/** The finished orders shown at first; "older orders" adds as many again. New and confirmed ones are always all there; the by-city card counts all. */
 const LIST_LIMIT = 200;
+const MAX_LIMIT = 20_000;
+/** The orders still to be worked on: never left out (the courier sheets are built from them). */
+const OPEN = ["NEW", "CONFIRMED"] as const;
 /** Products offered in the new-order picker: far more than any shop lists, but never unbounded. */
 const PRODUCT_LIMIT = 500;
 
-export default async function OrdersPage() {
+export default async function OrdersPage({ searchParams }: { searchParams?: Promise<{ shown?: string | string[] }> } = {}) {
   const ws = await requireWorkspace();
   const lang = await getLang();
   if (!can(ws.role, "engage")) return <p className="gm-note warn">{dict(lang).common.notAllowed}</p>;
 
   const now = Date.now();
-  const [orders, stats, products, badCod] = await Promise.all([
-    db.order.findMany({ where: { tenantId: ws.id }, orderBy: { createdAt: "desc" }, take: LIST_LIMIT }),
+  const limit = Math.min(MAX_LIMIT, Math.max(LIST_LIMIT, Math.trunc(Number((await searchParams)?.shown) || 0)));
+  const finished = { tenantId: ws.id, status: { notIn: [...OPEN] } };
+  const [open, closed, closedTotal, stats, products, badCod] = await Promise.all([
+    db.order.findMany({ where: { tenantId: ws.id, status: { in: [...OPEN] } }, orderBy: { createdAt: "desc" } }),
+    db.order.findMany({ where: finished, orderBy: { createdAt: "desc" }, take: limit }),
+    db.order.count({ where: finished }),
     // Counted in the database (the last year by city, the last two weeks for the report): nothing is read row by row.
     loadOrderStats(ws.id, lang, now),
     db.product.findMany({ where: { active: true, store: { tenantId: ws.id } }, include: { variants: { orderBy: { position: "asc" } } }, orderBy: { name: "asc" }, take: PRODUCT_LIMIT }),
@@ -29,6 +36,7 @@ export default async function OrdersPage() {
     loadBadCod(ws.id),
   ]);
 
+  const orders = [...open, ...closed].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   const views: OrderView[] = orders.map((o) => ({
     id: o.id,
     customerName: o.customerName,
@@ -53,6 +61,7 @@ export default async function OrdersPage() {
   return (
     <OrdersClient
       orders={views}
+      older={closedTotal > closed.length ? { shown: closed.length, total: closedTotal, href: limit < MAX_LIMIT ? `/app/orders?shown=${limit + LIST_LIMIT}` : null } : null}
       cityCards={stats.cityCards}
       week={stats.week}
       outside={ws.region === "outside"}

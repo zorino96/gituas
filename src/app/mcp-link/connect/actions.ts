@@ -22,24 +22,28 @@ const WHATSAPP_PAGE = "/app/whatsapp?from=mcp";
 /** The connect start route takes the OAuthProvider name in lower case (META_FACEBOOK -> meta_facebook). */
 const START_NAME: Record<string, string> = { facebook: "meta_facebook", instagram: "meta_instagram", tiktok: "tiktok", youtube: "youtube" };
 
-/** Uses the link up (it works once), then hands over to the normal connect start for that workspace. Returns only on failure. */
+/**
+ * Hands over to the normal connect start for the link's workspace. The platform comes back to the link's own page, so a try that
+ * failed can be made again with the same link; the page uses the link up once the account is connected. WhatsApp has a page of its
+ * own, so its link is used up here. Returns only on failure.
+ */
 export async function continueConnectAction(token: string, hubPlatform?: string): Promise<{ ok: false; soon?: true }> {
   const userId = (await auth())?.user?.id;
   if (!userId) return { ok: false };
   if (hubPlatform === "telegram") return telegramHub(token, userId);
   if (hubPlatform !== undefined) return hubConnect(token, hubPlatform, userId);
-  // A TikTok link is looked at first, so a still-coming-soon TikTok does not use it up.
-  const peeked = await peekLink(token, "connect", { userId });
-  if (peeked.ok && peeked.link.payload.platform === "tiktok" && (await tiktokConnectSoon(peeked.link.tenantId).catch(() => true))) return { ok: false, soon: true };
-  const used = await consumeLink(token, "connect", { userId });
-  if (!used.ok) return { ok: false };
-  const { tenantId, payload } = used.link;
+  const seen = await peekLink(token, "connect", { userId });
+  if (!seen.ok) return { ok: false };
+  const { tenantId, payload } = seen.link;
   const provider = typeof payload.platform === "string" ? payload.platform : "";
+  // A still-coming-soon TikTok starts nothing.
+  if (provider === "tiktok" && (await tiktokConnectSoon(tenantId).catch(() => true))) return { ok: false, soon: true };
   const m = await db.membership.findFirst({ where: { userId, tenantId }, select: { role: true, tenant: { select: { kind: true } } } });
   if (!PROVIDERS.has(provider) || !m || m.tenant.kind !== "MERCHANT" || !can(m.role, "configure")) return { ok: false };
+  if (provider === "whatsapp" && !(await consumeLink(token, "connect", { userId })).ok) return { ok: false };
   await rememberWorkspace(tenantId);
   if (provider === "whatsapp") redirect(WHATSAPP_PAGE);
-  redirect(`/api/oauth/${START_NAME[provider]}/start?next=${encodeURIComponent("/app/mcp-done")}`);
+  redirect(`/api/oauth/${START_NAME[provider]}/start?next=${encodeURIComponent(`/mcp-link/connect?t=${token}`)}`);
 }
 
 /**

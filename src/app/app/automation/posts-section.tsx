@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 
-import { useT } from "@/lib/i18n/client";
+import { BOT_FIX } from "@/lib/i18n/bot-fix-words";
+import { useLang, useT } from "@/lib/i18n/client";
 import type { BuyerProfile } from "@/lib/orders/stats";
 import { friendlyError } from "../format";
 import { useAudienceText } from "../boost/boost-cards";
@@ -21,7 +22,9 @@ function PostRow({
   products,
   templates,
   boostText,
+  outside,
 }: {
+  outside?: boolean;
   storeId: string;
   post: PostView;
   auto: PostAutoView | undefined;
@@ -32,6 +35,7 @@ function PostRow({
 }) {
   const t = useT();
   const a = t.automation;
+  const lang = useLang();
   const { pending, message, run } = useSaver();
   const [row, setRow] = useState<Row>({ enabled: auto?.enabled ?? true, productId: auto?.productId ?? null, templateId: auto?.templateId ?? null });
 
@@ -64,7 +68,9 @@ function PostRow({
           <span className={`gm-plat ${post.platform}`}>{t.platform[post.platform]}</span>
           {caption && <p>{caption}</p>}
           <small className="gm-time">
-            {live ? (
+            {live && outside ? (
+              BOT_FIX[lang].outsidePlan
+            ) : live ? (
               <>
                 {a.activeUntil} {until && <span className="gm-ltr" style={{ display: "inline-block" }}>{until.slice(0, 10)}</span>}
               </>
@@ -125,7 +131,9 @@ export function PostsSection({
   products,
   templates,
   audience,
+  outsidePlan = [],
 }: {
+  outsidePlan?: string[];
   storeId: string;
   posts: PostView[];
   postErrors: { platform: "FB" | "IG"; message: string }[];
@@ -161,6 +169,7 @@ export function PostsSection({
               products={products}
               templates={templates}
               boostText={boostText}
+              outside={outsidePlan.includes(`${p.platform}:${p.id}`)}
             />
           ))}
         </div>

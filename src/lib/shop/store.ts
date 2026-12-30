@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { claimLaunchPromo } from "@/lib/billing/promo";
 import { claimTrial, type TrialClaimant } from "@/lib/billing/free-trial";
+import { noteAccountMoved, noteNotSubscribed } from "@/lib/oauth/gaps";
 import { accountFor, subscribeWebhooks, type MetaPlatform } from "./meta-client";
 
 type StoreSlots = { id: string; fbPageId: string | null; igUserId: string | null };
@@ -49,6 +50,7 @@ export async function connectStore(
   if (store && store.tenantId !== tenantId) {
     // the newest connection wins: whoever connected this account last (they can log into it) now owns it for automation
     await db.store.update({ where: { id: store.id }, data: slotToClear(platform) });
+    await noteAccountMoved(store.tenantId, tenantId, platform, accountId, accountName);
     store = null;
   }
   if (!store) {
@@ -67,8 +69,12 @@ export async function connectStore(
   await db.store.update({ where: { id: store.id }, data: { pausedReason: null, ...extra } });
 
   const acc = await accountFor(store, platform);
-  if (acc && (await subscribeWebhooks(acc)).ok) {
-    await db.store.update({ where: { id: store.id }, data: { webhooksAt: new Date() } });
+  if (acc) {
+    let subscribed = (await subscribeWebhooks(acc)).ok;
+    // A timeout or a passing refusal: once more, and then the person is told (without this nothing ever arrives).
+    if (!subscribed) subscribed = (await subscribeWebhooks(acc)).ok;
+    if (subscribed) await db.store.update({ where: { id: store.id }, data: { webhooksAt: new Date() } });
+    else await noteNotSubscribed(tenantId, platform, accountId, accountName);
   }
   return store.id;
 }

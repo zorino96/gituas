@@ -250,8 +250,13 @@ describe("test and live environments", () => {
 });
 
 describe("expireOverdue", () => {
-  it("drops lapsed AI and MCP plans to Free, keeps the credit balance and the legacy plans", async () => {
-    Object.assign(ten(), { plan: "AUTO", planPaidUntil: new Date(Date.now() + 5 * DAY), gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() - DAY), mcpPlan: "UNLIMITED", mcpPaidUntil: new Date(Date.now() - DAY), aiCreditUsd: 7 });
+  it("keeps the name of a plan that ended days ago, so the person can be told it ended", async () => {
+    Object.assign(ten(), { gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() - DAY), mcpPlan: "UNLIMITED", mcpPaidUntil: new Date(Date.now() - DAY) });
+    expect(await expireOverdue()).toMatchObject({ aiPlans: 0, mcpPlans: 0 });
+    expect(ten()).toMatchObject({ gituasPlan: "PRO", mcpPlan: "UNLIMITED" });
+  });
+  it("drops long lapsed AI and MCP plans to Free, keeps the credit balance and the legacy plans", async () => {
+    Object.assign(ten(), { plan: "AUTO", planPaidUntil: new Date(Date.now() + 5 * DAY), gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() - 31 * DAY), mcpPlan: "UNLIMITED", mcpPaidUntil: new Date(Date.now() - 31 * DAY), aiCreditUsd: 7 });
     const r = await expireOverdue();
     expect(r).toMatchObject({ aiPlans: 1, mcpPlans: 1 });
     expect(ten()).toMatchObject({ gituasPlan: null, mcpPlan: null, aiCreditUsd: 7, plan: "AUTO" });
@@ -496,5 +501,16 @@ describe("checkout flood", () => {
     const r = await expireOverdue();
     expect(r.invoices).toBe(45);
     expect([...inv().values()].every((i) => i.status === "EXPIRED")).toBe(true);
+  });
+});
+
+describe("MCP Unlimited is not sold to a PRO plan that already has it", () => {
+  it("refuses the checkout before any link is made", async () => {
+    const { db } = await import("@/lib/db");
+    vi.mocked(db.tenant.findUnique).mockResolvedValueOnce({ gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() + 20 * DAY) } as never);
+    vi.mocked(createLink).mockClear();
+    const r = await startCheckout({ tenantId: "t1", product: "MCP", plan: "UNLIMITED", storeId: null, origin: "https://gituas.com", returnPath: "/app/billing", lang: "en" });
+    expect(r).toMatchObject({ ok: false, error: expect.stringContaining("already includes MCP Unlimited") });
+    expect(createLink).not.toHaveBeenCalled();
   });
 });

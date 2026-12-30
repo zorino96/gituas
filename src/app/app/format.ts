@@ -5,6 +5,9 @@
 
 import { ckb, type Dict } from "@/lib/i18n/ckb";
 import { num } from "@/lib/i18n/num";
+import { ar } from "@/lib/i18n/ar";
+import { en } from "@/lib/i18n/en";
+import { POSTS_WORDS } from "@/lib/i18n/posts-fix-words";
 import { DEFAULT_ZONE } from "@/lib/time-zone";
 import { tiktokTranslate } from "@/lib/publishers/tiktok-errors";
 
@@ -57,8 +60,11 @@ export function friendlyError(raw: string | undefined, t: Dict = ckb): string {
   const tt = tiktokTranslate(raw, t.errors.tiktok as never);
   if (tt) return tt;
   if (/not connected|expired|reconnect|190/i.test(raw)) return t.errors.expired;
+  // The day's posts are used up: not a short rate limit, and nothing to do with the reply window.
+  if (/publish quota reached/i.test(raw)) return POSTS_WORDS[t === en ? "en" : t === ar ? "ar" : "ckb"].limit(t.platform.IG);
   if (/rate|limit|613|\(#4\)/i.test(raw)) return t.errors.rateLimit;
-  if (/outside|24.?h|window|2018278|10\b/i.test(raw)) return t.errors.window24h;
+  // Only the reply window's own codes and words: "10" or "24h" inside any other sentence is not it.
+  if (/2018278|2534022|131047|\(#10\)|"code":10\b|outside (?:of )?(?:the )?allowed window|24.?hour (?:reply |messaging )?window|more than 24 hours/i.test(raw)) return t.errors.window24h;
   if (/does not exist|cannot be loaded|\(#100\)|Unsupported/i.test(raw)) return t.errors.gone;
   return raw.length > 180 ? raw.slice(0, 180) + "…" : raw;
 }

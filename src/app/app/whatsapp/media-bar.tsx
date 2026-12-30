@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Paperclip, X } from "lucide-react";
 
 import { useLang, useT } from "@/lib/i18n/client";
+import { uploadReason } from "@/lib/i18n/screens-fix-words";
 import { waMediaCopy } from "@/lib/i18n/wa-media";
 import { upload } from "@/lib/upload-client";
 import { waMaxMb } from "@/lib/whatsapp/media-rules";
@@ -33,7 +34,8 @@ export function WaMediaBar({
   disabled?: boolean;
 }) {
   const t = useT();
-  const copy = waMediaCopy(useLang());
+  const lang = useLang();
+  const copy = waMediaCopy(lang);
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,8 +59,8 @@ export function WaMediaBar({
         contentType: ready.type,
       });
       onChange({ url: blob.url, kind: isVideo ? "video" : "image", name: file.name, src: isImage ? URL.createObjectURL(ready) : "" });
-    } catch {
-      setError(copy.uploadFailed);
+    } catch (e) {
+      setError(uploadReason(e, lang) ?? copy.uploadFailed);
     } finally {
       setBusy(false);
       if (input.current) input.current.value = "";

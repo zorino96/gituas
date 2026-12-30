@@ -4,6 +4,7 @@ import { isFbVideoFormat } from "@/lib/publishers/reel-rules";
 import { auth } from "@/auth";
 import { currentActor } from "@/lib/mcp/actor";
 import { db } from "@/lib/db";
+import { failedParts, lateFailures, partlyPosted, type FailedPart } from "@/lib/merchant/failed-posts";
 import type { Prisma } from "@/generated/prisma/client";
 
 import { captionProblems, isJpegPath, isKnownTarget, isOwnBlobUrl, type Target, youtubeOptionProblems, youtubeProblem } from "@/lib/merchant/caption";
@@ -27,8 +28,11 @@ export interface ScheduledRow {
   /** The caption's first 60 characters. */
   caption: string;
   targets: Target[];
-  status: "PENDING" | "RUNNING" | "FAILED";
+  /** PARTLY = out somewhere and failed somewhere; LATE = an Instagram video given up on after the person was told it would go out. */
+  status: "PENDING" | "RUNNING" | "FAILED" | "PARTLY" | "LATE";
   lastError: string | null;
+  /** The platforms it did not reach, each with the publisher's own error (worded by post-reason.ts). */
+  failures?: FailedPart[];
   /** "STORY" for a 24-hour Story; a normal post leaves it out. */
   surface?: "STORY";
   /** How many pictures/videos a carousel has (2 to 10); a single post leaves it out. */
@@ -261,21 +265,30 @@ export async function dismissScheduledAction(id: string): Promise<{ ok: true } |
   if (!ws) return { ok: false, error: t.actions.common.signIn };
   if (!can(ws.role, "publish")) return { ok: false, error: t.common.notAllowed };
   const r = await db.scheduledPost.updateMany({ where: { id, tenantId: ws.id, status: "FAILED" }, data: { status: "CANCELLED" } });
-  if (r.count !== 1) return { ok: false, error: t.actions.publish.cantCancel };
+  if (r.count !== 1) {
+    // A partly posted one stays DONE (part of it is out): only its note goes, so it leaves the list.
+    const partly = await db.scheduledPost.updateMany({ where: { id, tenantId: ws.id, status: "DONE", lastError: { not: null } }, data: { lastError: null } });
+    if (partly.count !== 1) return { ok: false, error: t.actions.publish.cantCancel };
+  }
   return { ok: true };
 }
 
-/** This workspace's upcoming (pending, running) scheduled posts soonest first, then the latest failed ones. */
-export async function listScheduled(): Promise<ScheduledRow[]> {
+/**
+ * This workspace's upcoming (pending, running) scheduled posts soonest first, then the latest failed ones. With `failures` (the Publish
+ * screen), also the posts that failed only partly and the Instagram videos given up on later.
+ */
+export async function listScheduled(opts?: { failures?: boolean }): Promise<ScheduledRow[]> {
   const ws = await currentWorkspace();
   if (!ws || !can(ws.role, "publish")) return [];
-  const select = { id: true, runAt: true, input: true, status: true, lastError: true } as const;
+  const select = { id: true, runAt: true, input: true, status: true, lastError: true, result: true } as const;
   const [upcoming, failed] = await Promise.all([
     db.scheduledPost.findMany({ where: { tenantId: ws.id, status: { in: ["PENDING", "RUNNING"] } }, orderBy: { runAt: "asc" }, take: 100, select }),
     db.scheduledPost.findMany({ where: { tenantId: ws.id, status: "FAILED" }, orderBy: { runAt: "desc" }, take: 20, select }),
   ]);
-  const rows = [...upcoming, ...failed];
-  return rows.map((r) => {
+  // A list that cannot be read never hides the posts that wait.
+  const [partly, late] = opts?.failures ? await Promise.all([partlyPosted(ws.id).catch(() => []), lateFailures(ws.id).catch(() => [])]) : [[], []];
+  const rows = [...upcoming, ...failed, ...partly.map((r) => ({ ...r, status: "PARTLY" as const }))];
+  const shown = rows.map((r): ScheduledRow => {
     const input = r.input as unknown as Partial<PublishInput> | null;
     return {
       id: r.id,
@@ -286,6 +299,10 @@ export async function listScheduled(): Promise<ScheduledRow[]> {
       lastError: r.lastError,
       ...(input?.surface === "STORY" ? { surface: "STORY" as const } : {}),
       ...(Array.isArray(input?.mediaList) && input.mediaList.length >= 2 ? { items: input.mediaList.length } : {}),
+      ...(r.status === "FAILED" || r.status === "PARTLY" ? withFailures(failedParts(r.result, r.lastError)) : {}),
     };
   });
+  return [...shown, ...late.map((l): ScheduledRow => ({ id: l.id, runAt: l.at.toISOString(), caption: "", targets: ["IG"], status: "LATE", lastError: l.error, failures: [{ target: "IG", error: l.error }] }))];
 }
+
+const withFailures = (failures: FailedPart[]) => (failures.length ? { failures } : {});

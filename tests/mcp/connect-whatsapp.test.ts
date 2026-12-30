@@ -117,7 +117,7 @@ describe("WhatsApp connect link", () => {
   it("leaves the OAuth platforms on their connect start", async () => {
     expect(await press(await single("facebook", "META_FACEBOOK"))).toBe("redirected");
     expect(await press(await hub(), "youtube")).toBe("redirected");
-    expect(h.redirected[0]).toBe(`/api/oauth/meta_facebook/start?next=${encodeURIComponent("/app/mcp-done")}`);
+    expect(h.redirected[0]).toMatch(/^\/api\/oauth\/meta_facebook\/start\?next=%2Fmcp-link%2Fconnect%3Ft%3D/);
     expect(h.redirected[1]).toMatch(/^\/api\/oauth\/youtube\/start\?next=/);
   });
 

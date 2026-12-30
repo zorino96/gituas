@@ -9,7 +9,10 @@ import { isOutsideShop } from "@/lib/workspace/outside";
 import { completeJson } from "@/lib/ai/provider";
 import { db } from "@/lib/db";
 import { isJpegPath, isOwnBlobUrl } from "@/lib/merchant/caption";
-import { publishForWorkspace, type PublishInput } from "@/lib/merchant/publish-core";
+import { POSTS_WORDS } from "@/lib/i18n/posts-fix-words";
+import { tellOwners } from "@/lib/merchant/failed-posts";
+import { failureReason } from "@/lib/merchant/post-reason";
+import { publishForWorkspace, type PublishInput, type PublishOutcome } from "@/lib/merchant/publish-core";
 import { noteFault } from "@/lib/ops/fault-words";
 import { loadAutopilotSignals } from "@/lib/orders/audience";
 import { effectiveMode, isDue, isShopAutoMode, pickProduct, SLOT_GUARD_MS, slotHours } from "./autopilot-plan";
@@ -34,6 +37,29 @@ export interface AutoDraft {
   caption: string;
   media: { url: string; pathname: string; type: "IMAGE" };
   at: string;
+}
+
+/** What stays in Store.autoDraft: the last prepared post, what did not go out of it, and why a later turn made none. */
+export type StoredDraft = Partial<AutoDraft> & {
+  failed?: { target: PublishOutcome["target"]; error: string }[];
+  skipped?: { why: "noProducts" | "noPhoto" | "noStock" | "recent"; at: string };
+};
+
+const saveDraft = (storeId: string, draft: StoredDraft) => db.store.update({ where: { id: storeId }, data: { autoDraft: draft as unknown as Prisma.InputJsonValue } });
+
+/** What did not go out is kept beside the draft, for the Auto posts screen, and pushed to the owner. Never throws. */
+async function noteNotPosted(store: { id: string; tenantId: string }, draft: AutoDraft, outcomes: PublishOutcome[]): Promise<void> {
+  const failed = outcomes.filter((o) => !o.ok && !o.pending).map((o) => ({ target: o.target, error: o.error ?? "" }));
+  if (!failed.length) return;
+  await Promise.resolve()
+    .then(() => saveDraft(store.id, { ...draft, failed }))
+    .catch((e) => console.error("[shop-autopilot] noting a failure:", e instanceof Error ? e.message : "unknown error"));
+  await tellOwners(
+    store.tenantId,
+    "autopilot",
+    (lang) => ({ title: POSTS_WORDS[lang].pushTitle, body: [...new Set(failed.map((f) => failureReason(f.target, f.error, lang)))].join(" ") }),
+    "/app/autopilot",
+  );
 }
 
 /** The language of an automatic post: the owner's choice; with none, English outside Iraq and Sorani in it. */
@@ -91,6 +117,7 @@ async function runStore(store: {
   autoMode: string;
   autoPerDay: number;
   autoLastAt: Date | null;
+  autoDraft?: unknown;
   fbPageId: string | null;
   igUserId: string | null;
 }, now: number): Promise<"skipped" | "drafted" | "published" | "failed"> {
@@ -117,7 +144,14 @@ async function runStore(store: {
     inStock: p.variants.length === 0 || p.variants.some((v) => v.inStock),
   }));
   const product = pickProduct(usable, profile.products, now);
-  if (!product) return "skipped";
+  if (!product) {
+    // Said on the Auto posts screen, so a day without a post is never a day without a reason.
+    const why = !usable.length ? "noProducts" : !usable.some((p) => p.photos.length) ? "noPhoto" : !usable.some((p) => p.photos.length && p.inStock) ? "noStock" : "recent";
+    await Promise.resolve()
+      .then(() => saveDraft(store.id, { ...((store.autoDraft ?? {}) as StoredDraft), skipped: { why, at: new Date(now).toISOString() } }))
+      .catch((e) => console.error("[shop-autopilot] noting a skipped turn:", e instanceof Error ? e.message : "unknown error"));
+    return "skipped";
+  }
   const full = usable.find((p) => p.id === product.id)!;
 
   const url = full.photos[0];
@@ -129,7 +163,7 @@ async function runStore(store: {
   const caption = [await writeCaption(full.name, full.description, lang, outside, aiFor(store), biz), priceLine(full.variants, lang), tags].filter(Boolean).join("\n\n");
   const draft: AutoDraft = { productId: full.id, caption, media: { url, pathname: new URL(url).pathname.slice(1), type: "IMAGE" }, at: new Date(now).toISOString() };
   await db.product.update({ where: { id: full.id }, data: { autoPostedAt: new Date(now) } });
-  await db.store.update({ where: { id: store.id }, data: { autoDraft: draft as unknown as Prisma.InputJsonValue } });
+  await saveDraft(store.id, draft);
   // Read only now, for a store that really posts: this runs every minute for every store. A failed read counts as Free (a draft).
   const mode = store.autoMode === "PUBLISH" ? effectiveMode(store.autoMode, (await planInForce(store)).name, null) : store.autoMode;
   if (mode !== "PUBLISH") return "drafted";
@@ -139,7 +173,7 @@ async function runStore(store: {
   const targets = [store.fbPageId ? "FB" : null, store.igUserId ? "IG" : null].filter((x): x is "FB" | "IG" => !!x);
   // A shop with a channel but no Facebook Page or Instagram account still posts to the channel; the run itself ends as it always did.
   if (!targets.length && tgChats.length) {
-    await postToChannels(store, full, caption, tags, draft.media, tgChats);
+    await noteNotPosted(store, draft, await postToChannels(store, full, caption, tags, draft.media, tgChats));
     return "drafted";
   }
   if (!targets.length) return "drafted";
@@ -164,7 +198,8 @@ async function runStore(store: {
   });
   // Rows per platform were told by the publish core; a post refused before it got that far was not.
   if (!ok && !Array.isArray(r)) noteFault("publish", "autopilot refused", store.tenantId);
-  if (tgChats.length) await postToChannels(store, full, caption, tags, draft.media, tgChats);
+  const channels = tgChats.length ? await postToChannels(store, full, caption, tags, draft.media, tgChats) : [];
+  await noteNotPosted(store, draft, [...(Array.isArray(r) ? r : targets.map((target) => ({ target, ok: false, error: r.error }))), ...channels]);
   return ok ? "published" : "failed";
 }
 
@@ -180,7 +215,7 @@ async function autopostChannels(store: { id: string; tenantId: string }): Promis
   }
 }
 
-/** The second, separate post to the channels: its own audit row, and its result never reaches the Facebook / Instagram outcome. Never throws. */
+/** The second, separate post to the channels: its own audit row, and its result never reaches the Facebook / Instagram outcome. Never throws; answers what the channels said. */
 async function postToChannels(
   store: { tenantId: string },
   full: { id: string; name: string },
@@ -188,7 +223,7 @@ async function postToChannels(
   cityTags: string,
   media: AutoDraft["media"],
   chatIds: string[],
-): Promise<void> {
+): Promise<PublishOutcome[]> {
   try {
     // Telegram's own hashtag form (letters, digits, underscores): the Facebook / Instagram ones can carry characters it would not link.
     const body = cityTags && caption.endsWith(cityTags) ? caption.slice(0, caption.length - cityTags.length).trimEnd() : caption;
@@ -208,8 +243,10 @@ async function postToChannels(
       },
     });
     if (!ok && !Array.isArray(r)) noteFault("publish", "autopilot telegram refused", store.tenantId);
+    return Array.isArray(r) ? r : [{ target: "TG", ok: false, error: r.error }];
   } catch (e) {
     console.error("[shop-autopilot] telegram post failed:", e instanceof Error ? e.message : "unknown error");
+    return [];
   }
 }
 
@@ -234,7 +271,7 @@ export async function runShopAutopilot(now = Date.now()): Promise<Record<string,
         ...(seen.length ? { id: { notIn: seen } } : {}),
       },
       orderBy: { autoLastAt: { sort: "asc", nulls: "first" } },
-      select: { id: true, tenantId: true, ...PLAN_SELECT, autoMode: true, autoPerDay: true, autoLastAt: true, fbPageId: true, igUserId: true },
+      select: { id: true, tenantId: true, ...PLAN_SELECT, autoMode: true, autoPerDay: true, autoLastAt: true, autoDraft: true, fbPageId: true, igUserId: true },
       take: SCAN_PAGE,
     });
     for (const s of stores) {

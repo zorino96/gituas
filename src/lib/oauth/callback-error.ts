@@ -14,3 +14,10 @@ export function providerErrorCode(provider: string, raw: string, env: Record<str
   if (provider.toLowerCase() === "tiktok" && env.TIKTOK_SANDBOX === "1") return "tiktok_soon";
   return "oauth_failed";
 }
+
+/** The platform let the person in, but what came back cannot work: nothing is saved, and the callback sends the code back. */
+export class ConnectRefusedError extends Error {
+  constructor(public readonly code: "youtube_no_channel" | "youtube_permission" | "youtube_failed") {
+    super(code);
+  }
+}

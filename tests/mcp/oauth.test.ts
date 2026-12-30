@@ -17,23 +17,29 @@ const matches: (row: Row, where: Row) => boolean = (row: Row, where: Row): boole
     if (k === "OR") return (v as Row[]).some((w) => matches(row, w));
     if (v && typeof v === "object" && !(v instanceof Date)) {
       if ("gte" in v) return row[k] >= v.gte;
+      if ("in" in v) return (v.in as unknown[]).includes(row[k]);
+      if ("not" in v) return row[k] !== v.not;
       return false;
     }
+    if (v instanceof Date) return row[k] instanceof Date && row[k].getTime() === v.getTime();
     return row[k] === v;
   });
 const table = (rows: Row[]) => ({
   create: async ({ data }: { data: Row }) => { const r = { id: `id${++seqRef.n}`, createdAt: new Date(), usedAt: null, revokedAt: null, lastUsedAt: null, ...data }; rows.push(r); return r; },
   findUnique: async ({ where }: { where: Row }) => rows.find((r) => matches(r, where)) ?? null,
   findFirst: async ({ where }: { where: Row }) => rows.find((r) => matches(r, where)) ?? null,
+  findMany: async ({ where }: { where: Row }) => rows.filter((r) => matches(r, where)),
   update: async ({ where, data }: { where: Row; data: Row }) => { const r = rows.find((x) => matches(x, where)); if (!r) throw new Error("none"); Object.assign(r, data); return r; },
   updateMany: async ({ where, data }: { where: Row; data: Row }) => { const hit = rows.filter((r) => matches(r, where)); hit.forEach((r) => Object.assign(r, data)); return { count: hit.length }; },
 });
 
   return { table, matches };
 });
-vi.mock("@/lib/db", () => ({
-  db: { mcpClient: t.table(h.clients), mcpAuthCode: t.table(h.codes), mcpGrant: t.table(h.grants), membership: t.table(h.memberships) },
-}));
+vi.mock("@/lib/db", () => {
+  const db: Record<string, unknown> = { mcpClient: t.table(h.clients), mcpAuthCode: t.table(h.codes), mcpGrant: t.table(h.grants), membership: t.table(h.memberships) };
+  db.$transaction = async (run: (tx: unknown) => Promise<unknown>) => run(db);
+  return { db };
+});
 vi.mock("@/lib/ai/slots", () => ({
   takeDaily: async (scope: string, _m: string, wanted: number, cap: number) => {
     const n = (h.regCount.get(scope) ?? 0) + wanted;
@@ -43,7 +49,7 @@ vi.mock("@/lib/ai/slots", () => ({
   },
 }));
 
-import { ACCESS_TTL_S, CODE_TTL_MS, OAuthError, authorizationServerMetadata, exchangeCode, issueCode, protectedResourceMetadata, refresh, registerClient, revokeToken } from "@/lib/mcp/oauth";
+import { ACCESS_TTL_S, CODE_TTL_MS, OAuthError, REFRESH_GRACE_MS, authorizationServerMetadata, exchangeCode, issueCode, protectedResourceMetadata, refresh, registerClient, revokeToken } from "@/lib/mcp/oauth";
 import { sha256hex } from "@/lib/mcp/tokens";
 import { POST as tokenPost } from "@/app/api/mcp/oauth/token/route";
 import { POST as registerPost } from "@/app/api/mcp/oauth/register/route";
@@ -248,12 +254,64 @@ describe("token: refresh rotation", () => {
     expect(h.grants.at(-1)).toMatchObject({ tenantId: "t1", userId: "u1", revokedAt: null });
     expect(h.grants[0].revokedAt).toBeTruthy();
   });
+  const later = () => vi.useFakeTimers({ now: Date.now() + REFRESH_GRACE_MS + 1000, toFake: ["Date"] });
+
   it("reuse of an old refresh token revokes the whole grant chain", async () => {
     const { c, t } = await signedIn();
     const t2 = await refresh({ clientId: c, refreshToken: t.refresh_token });
+    later();
+    const t3 = await refresh({ clientId: c, refreshToken: t2.refresh_token });
     expect(await code(refresh({ clientId: c, refreshToken: t.refresh_token }))).toBe("invalid_grant");
     expect(h.grants.every((g) => g.revokedAt)).toBe(true);
-    expect(await code(refresh({ clientId: c, refreshToken: t2.refresh_token }))).toBe("invalid_grant");
+    expect(await code(refresh({ clientId: c, refreshToken: t3.refresh_token }))).toBe("invalid_grant");
+  });
+  it("the same token again at once (a lost answer) gets a new pair, and the connection stays", async () => {
+    const { c, t } = await signedIn();
+    await refresh({ clientId: c, refreshToken: t.refresh_token });
+    const again = await refresh({ clientId: c, refreshToken: t.refresh_token });
+    expect(h.grants.filter((g) => !g.revokedAt)).toHaveLength(2);
+    expect(await code(refresh({ clientId: c, refreshToken: again.refresh_token }))).toBe("ok");
+  });
+  it("once one of two successors is used the other dies, so a copied token does not live on beside it", async () => {
+    const { c, t } = await signedIn();
+    const copied = await refresh({ clientId: c, refreshToken: t.refresh_token });
+    const app = await refresh({ clientId: c, refreshToken: t.refresh_token });
+    const next = await refresh({ clientId: c, refreshToken: copied.refresh_token });
+    expect(h.grants.filter((g) => !g.revokedAt)).toHaveLength(1);
+    // The other holder comes back with the dead one: two hold this connection, and it ends for both.
+    expect(await code(refresh({ clientId: c, refreshToken: app.refresh_token }))).toBe("invalid_grant");
+    expect(await code(refresh({ clientId: c, refreshToken: next.refresh_token }))).toBe("invalid_grant");
+    expect(h.grants.every((g) => g.revokedAt)).toBe(true);
+  });
+  it("two refreshes at the same moment both succeed", async () => {
+    const { c, t } = await signedIn();
+    const both = await Promise.all([refresh({ clientId: c, refreshToken: t.refresh_token }), refresh({ clientId: c, refreshToken: t.refresh_token })]);
+    expect(new Set(both.map((x) => x.refresh_token)).size).toBe(2);
+  });
+  it("the grace ends when the successor has been used, and after a few pairs", async () => {
+    const { c, t } = await signedIn();
+    const t2 = await refresh({ clientId: c, refreshToken: t.refresh_token });
+    await refresh({ clientId: c, refreshToken: t2.refresh_token });
+    expect(await code(refresh({ clientId: c, refreshToken: t.refresh_token }))).toBe("invalid_grant");
+    expect(h.grants.every((g) => g.revokedAt)).toBe(true);
+    const s2 = await signedIn();
+    for (let n = 0; n < 3; n++) expect(await code(refresh({ clientId: s2.c, refreshToken: s2.t.refresh_token }))).toBe("ok");
+    expect(await code(refresh({ clientId: s2.c, refreshToken: s2.t.refresh_token }))).toBe("invalid_grant");
+  });
+  it("gives no grace once the app was disconnected", async () => {
+    const { c, t } = await signedIn();
+    await refresh({ clientId: c, refreshToken: t.refresh_token });
+    h.grants.forEach((g) => (g.revokedAt ??= new Date()));
+    expect(await code(refresh({ clientId: c, refreshToken: t.refresh_token }))).toBe("invalid_grant");
+    expect(h.grants.filter((g) => !g.revokedAt)).toHaveLength(0);
+  });
+  it("a late replay revokes its own chain, not a sign-in made since", async () => {
+    const { c, t } = await signedIn();
+    await refresh({ clientId: c, refreshToken: t.refresh_token });
+    later();
+    const fresh = await exchangeCode({ clientId: c, code: await codeFor(c), redirectUri: REDIRECT, verifier: VERIFIER });
+    expect(await code(refresh({ clientId: c, refreshToken: t.refresh_token }))).toBe("invalid_grant");
+    expect(await code(refresh({ clientId: c, refreshToken: fresh.refresh_token }))).toBe("ok");
   });
   it("refuses other clients, expired tokens and removed members", async () => {
     const { c, t } = await signedIn();

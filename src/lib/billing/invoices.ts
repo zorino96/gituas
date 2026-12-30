@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 
 import { kuDate } from "@/app/app/format";
+import { ENTRY_WORDS } from "@/lib/i18n/entry-fix-words";
 import { aiPeriodOf, PERIOD_CARRY, PERIOD_END, PERIOD_TOTAL, periodKey, type PeriodRow } from "@/lib/ai/period";
 import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
@@ -16,6 +17,7 @@ import { checkoutPrice, formatUsdFixed, mcpPlanOf, planLabel, TOPUP_USD, usdPric
 import { closeCreditPaid, refillQuotas } from "./refill";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
+import { mcpIncludedIn } from "./mcp-included";
 import { effectOn, keepsCalendar, newPeriodEnd, runningPeriod, whatPayingDoes } from "./what-paying-does";
 
 const DAY = 86_400_000;
@@ -25,6 +27,11 @@ export const INVOICE_TTL_MS = LINK_LIFE_DAYS * DAY;
 export const INVOICE_REUSE_MS = DAY;
 /** New payment links one workspace may make in 24 hours (reused links do not count): generous for people, a wall for a loop. */
 export const NEW_INVOICES_PER_DAY = 20;
+/**
+ * A lapsed AI or MCP plan keeps its name this long, so the AI app can still say "your plan ended on ...". Nothing is given by it:
+ * every reader checks the paid-until date.
+ */
+export const LAPSED_NAME_KEPT_MS = 30 * DAY;
 /** The daily sweep re-checks stale invoices in batches of this many, for at most STALE_SWEEP_MS of the cron run. */
 const STALE_BATCH = 20;
 const STALE_SWEEP_MS = 20_000;
@@ -66,6 +73,10 @@ export async function startCheckout(i: {
   if (i.product === "AI" || i.product === "SHOP") {
     const does = await whatPayingDoes({ tenantId: i.tenantId, product: i.product, plan: i.plan, storeId: i.storeId });
     if (does?.kind === "covered" && does.currentUntil) return { ok: false, error: w.covered.replace("{date}", kuDate(does.currentUntil.toISOString(), dict(i.lang ?? "ckb"))) };
+  }
+  if (i.product === "MCP") {
+    const has = await mcpIncludedIn(i.tenantId);
+    if (has && !has.endsSoon) return { ok: false, error: ENTRY_WORDS[i.lang ?? "ckb"].mcpIncluded(planLabel(has.plan, i.lang ?? "ckb"), kuDate(has.until.toISOString(), dict(i.lang ?? "ckb"))) };
   }
   {
     const storeId = i.product === "SHOP" ? i.storeId : null;
@@ -259,10 +270,11 @@ export async function confirmInvoice(invoiceId: string): Promise<"paid" | "paid_
 export async function expireOverdue(now = new Date()): Promise<{ stores: number; invoices: number; aiPlans: number; mcpPlans: number }> {
 
   const stores = await db.store.updateMany({ where: { planPaidUntil: { lt: now }, NOT: { plan: "FREE" } }, data: { plan: "FREE" } });
-  // A lapsed AI or MCP plan drops to Free (null). Store plans and the top-up balance are not touched.
+  // A lapsed AI or MCP plan is Free at once (by its date); its name is cleared a while later (LAPSED_NAME_KEPT_MS). Store plans and the top-up balance are not touched.
   // A failure (for example the columns are not in the database yet) must not stop the rest of the day's work.
-  const aiPlans = await db.tenant.updateMany({ where: { gituasPaidUntil: { lt: now }, NOT: { gituasPlan: null } }, data: { gituasPlan: null } }).catch(() => ({ count: 0 }));
-  const mcpPlans = await db.tenant.updateMany({ where: { mcpPaidUntil: { lt: now }, NOT: { mcpPlan: null } }, data: { mcpPlan: null } }).catch(() => ({ count: 0 }));
+  const old = new Date(now.getTime() - LAPSED_NAME_KEPT_MS);
+  const aiPlans = await db.tenant.updateMany({ where: { gituasPaidUntil: { lt: old }, NOT: { gituasPlan: null } }, data: { gituasPlan: null } }).catch(() => ({ count: 0 }));
+  const mcpPlans = await db.tenant.updateMany({ where: { mcpPaidUntil: { lt: old }, NOT: { mcpPlan: null } }, data: { mcpPlan: null } }).catch(() => ({ count: 0 }));
   let invoices = 0;
   const deadline = Date.now() + STALE_SWEEP_MS;
   // In id order after the last one looked at, so an invoice Wayl could not answer for is not fetched again in the same run.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { useLang, useT } from "@/lib/i18n/client";
@@ -8,6 +9,7 @@ import type { WaTemplate } from "@/lib/whatsapp/cloud";
 import { isBsuid } from "@/lib/whatsapp/ids";
 import type { WaThreadAd } from "@/lib/whatsapp/referral";
 import { waMediaCopy } from "@/lib/i18n/wa-media";
+import { SCREENS_FIX_WORDS } from "@/lib/i18n/screens-fix-words";
 import { waTemplateCopy } from "@/lib/i18n/wa-template";
 import { renderTemplate } from "@/lib/whatsapp/template-rules";
 import { inputFromComponents, richEditable } from "@/lib/whatsapp/template-create-rules";
@@ -384,10 +386,11 @@ function ShopLocation({ pin }: { pin: ShopPinView | null }) {
   );
 }
 
-function Chat({ chat, onBack, hasPin, workspaceId }: { chat: WaChat; onBack: () => void; hasPin: boolean; workspaceId: string }) {
+export function Chat({ chat, onBack, hasPin, workspaceId }: { chat: WaChat; onBack: () => void; hasPin: boolean; workspaceId: string }) {
   const all = useT();
   const t = all.wa;
-  const media = waMediaCopy(useLang());
+  const lang = useLang();
+  const media = waMediaCopy(lang);
   const [attached, setAttached] = useState<WaAttachment | null>(null);
   const [text, setText] = useState("");
   const [buttons, setButtons] = useState<string[]>(["", "", ""]);
@@ -441,6 +444,7 @@ function Chat({ chat, onBack, hasPin, workspaceId }: { chat: WaChat; onBack: () 
             ))}
           </details>
           <WaMediaBar workspaceId={workspaceId} value={attached} onChange={setAttached} disabled={pending} />
+          {attached && titles.length ? <p className="gm-note warn" role="note">{SCREENS_FIX_WORDS[lang].buttonsNotWithFile}</p> : null}
           {attached ? (
             <button
               type="button"
@@ -732,6 +736,8 @@ export function WhatsAppClient({
   orderNotices,
   recentNotices = [],
   phoneImport = null,
+  total = 0,
+  olderHref = null,
 }: {
   connected: { phone: string; name: string } | null;
   canConfigure: boolean;
@@ -747,9 +753,13 @@ export function WhatsAppClient({
   recentNotices?: NoticeRow[];
   /** G-30: what the WhatsApp Business app shared (null when the card cannot be read). */
   phoneImport?: PhoneImportView | null;
+  /** Every buyer who ever wrote, and where the older chats are. */
+  total?: number;
+  olderHref?: string | null;
 }) {
   const all = useT();
   const t = all.wa;
+  const fw = SCREENS_FIX_WORDS[useLang()];
   const [openId, setOpenId] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const open = chats.find((c) => c.id === openId) ?? null;
@@ -806,7 +816,7 @@ export function WhatsAppClient({
         <>
           <p className="gm-sec">{t.chatsSec}</p>
           {chats.length === 0 ? (
-            <div className="gm-empty">{t.noChats}</div>
+            <div className="gm-empty">{total > 0 ? fw.noRecentChats : t.noChats}</div>
           ) : (
             <div className="gm-stack">
               {chats.map((c) => {
@@ -827,6 +837,12 @@ export function WhatsAppClient({
               })}
             </div>
           )}
+          {total > chats.length ? (
+            <div style={{ margin: "8px 0" }}>
+              <p className="gm-hint">{fw.chatsShown(all.fmt.num(chats.length), all.fmt.num(total))}</p>
+              {olderHref ? <Link className="gm-btn quiet small" href={olderHref} scroll={false}>{fw.chatsMore}</Link> : null}
+            </div>
+          ) : null}
           <Templates templates={templates} canConfigure={canConfigure} news={templateNews} workspaceId={workspaceId} />
           {orderNotices ? <OrderNotices settings={orderNotices} templates={templates} recent={recentNotices} canConfigure={canConfigure} /> : null}
         </>
