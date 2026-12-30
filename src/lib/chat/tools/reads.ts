@@ -34,8 +34,9 @@ import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
 import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx, type ViewBlock } from "../types";
 import { AUDIENCE_MIN_FOLLOWERS, fetchIgDemographics, type IgBreakdown } from "@/lib/publishers/instagram-audience";
 import { parsePostRef } from "@/lib/publishers/post-comments";
-import type { MConversation } from "@/lib/merchant/types";
-import { readComments, readConversations, readInsights, readPostComments, type Unreadable } from "./reads-live";
+import { byNewest, heldBack, nextPages } from "@/lib/merchant/chat-pages";
+import type { MConversation, Platform } from "@/lib/merchant/types";
+import { readComments, readConversations, readInsights, readOlderConversations, readOneConversation, readPostComments, type Unreadable } from "./reads-live";
 import { isWaRef, readWhatsApp, readWhatsAppChat, type WaUnreadable } from "./reads-wa-live";
 import { waConversationView, waItems, waMessagesForModel } from "./reads-wa-shape";
 import {
@@ -379,6 +380,9 @@ async function postComments(ctx: ToolCtx, args: { platform?: "FB" | "IG"; unansw
   };
 }
 
+/** Room for the chats in a paged result: under what /mcp cuts at (MCP_RESULT_CHARS), with the other fields beside them. */
+const PAGE_CHARS = 18_000;
+
 const list_conversations = defineRead({
   name: "list_conversations",
   description:
@@ -391,13 +395,20 @@ const list_conversations = defineRead({
   label: labelOf("list_conversations"),
   async run(ctx, args) {
     // Messenger and Instagram unless WhatsApp alone was asked for; WhatsApp for a shop that asked for it or for everything.
-    const wantMeta = args.platform !== "WA";
-    const wantWa = args.platform === undefined || args.platform === "WA";
-    const byPlatform = args.platform === "FB" || args.platform === "IG" ? args.platform : undefined;
+    // A place far down one platform's list (/mcp, next_page): that platform's chats from there on.
+    const at = ctx.chatPages?.at;
+    const wantMeta = !!at || args.platform !== "WA";
+    const wantWa = !at && (args.platform === undefined || args.platform === "WA");
+    const byPlatform = at?.platform ?? (args.platform === "FB" || args.platform === "IG" ? args.platform : undefined);
     // The newest page may hold too few chats of the kind asked for: older pages are read until there are `limit`.
-    const enough = (found: MConversation[]) =>
-      conversationItems(found, {}, new Set()).filter((c) => (!byPlatform || c.platform === byPlatform) && (!args.unanswered || c.unanswered)).length >= args.limit;
-    const [read, wa] = await Promise.all([wantMeta ? readConversations(ctx.tenantId, ctx.deadline, { until: enough, only: byPlatform }) : null, wantWa ? readWhatsApp(ctx.tenantId, ctx.deadline) : null]);
+    const matches = (found: MConversation[]) => conversationItems(found, {}, new Set()).filter((c) => (!byPlatform || c.platform === byPlatform) && (!args.unanswered || c.unanswered)).length;
+    const enough = (found: MConversation[]) => matches(found) >= args.limit;
+    // How many more chats a read further back takes at a time: exactly what is missing, or a batch when only the waiting ones count.
+    const missing = (found: MConversation[]) => (enough(found) ? 0 : args.unanswered ? args.limit * 2 : args.limit - matches(found));
+    const [read, wa] = await Promise.all([
+      !wantMeta ? null : at ? readOlderConversations(ctx.tenantId, at.platform, at.from, missing, ctx.deadline) : readConversations(ctx.tenantId, ctx.deadline, { until: enough, only: byPlatform }),
+      wantWa ? readWhatsApp(ctx.tenantId, ctx.deadline) : null,
+    ]);
     const waOk = wa?.state === "ok" ? wa : null;
     // Nothing to show from any side: say why, as each side does on its own.
     if (args.platform === "WA" && !waOk) return unreadableWa(wa?.state === "failed" ? wa.reason : "not_connected", ctx.lang);
@@ -410,13 +421,31 @@ const list_conversations = defineRead({
     const en = dict("en");
     const meta = read?.ok ? read : null;
     const now = Date.now();
-    const metaItems = meta ? conversationItems(meta.conversations, meta.flags, meta.orderBuyers).filter((c) => !byPlatform || c.platform === byPlatform) : [];
+    // Where pages are named, chats go out in the order the pages are cut in.
+    const found = meta ? (ctx.chatPages ? [...meta.conversations].sort(byNewest) : meta.conversations) : [];
+    const metaItems = meta ? conversationItems(found, meta.flags, meta.orderBuyers).filter((c) => !byPlatform || c.platform === byPlatform) : [];
     const waList = waOk ? waItems(waOk.chats, waOk.orderBuyers, now, t) : [];
     // Several sources: the newest chat first, whichever app it came from.
     const time = (c: { at?: string }) => Date.parse(c.at ?? "") || 0;
     const items = waList.length ? [...metaItems, ...waList].sort((a, b) => time(b) - time(a)) : metaItems;
-    const matching = args.unanswered ? items.filter((c) => c.unanswered) : items;
-    const shown = cap(matching.slice(0, args.limit));
+    const held = new Set(meta && ctx.chatPages && !at ? [...heldBack(found, meta.older)].map((c) => `${c.platform}:${c.id}`) : []);
+    const matching = (args.unanswered ? items.filter((c) => c.unanswered) : items).filter((c) => !held.has(`${c.platform}:${c.id}`));
+    let shown = cap(matching.slice(0, args.limit));
+    // Where pages are named, nothing may be cut off after the page value is made (a result that is too long loses half of its list).
+    while (ctx.chatPages && shown.length > 1 && JSON.stringify(shown.map((c) => conversationForModel(c, ctx.kind))).length > PAGE_CHARS) shown = shown.slice(0, -1);
+    const handed = new Set(shown.map((c) => `${c.platform}:${c.id}`));
+    const next =
+      meta && ctx.chatPages
+        ? nextPages({
+            platforms: byPlatform ? [byPlatform] : (["IG", "FB"] satisfies Platform[]),
+            chats: found,
+            unshown: (c) => !handed.has(`${c.platform}:${c.id}`) && (!args.unanswered || c.messages.at(-1)?.fromUs === false),
+            older: meta.older,
+            end: meta.pageEnd,
+            unreadFrom: meta.unreadFrom,
+          })
+        : {};
+    const pages = Object.values(next);
     const view = [
       ...(meta ? accountNotes(meta.accounts, "messages", byPlatform, ctx.lang, t, ctx.kind) : []),
       ...conversationsView(shown, matching.length, args.unanswered, ctx.lang, t, ctx.kind),
@@ -435,6 +464,7 @@ const list_conversations = defineRead({
       problems.push({ platform: p, problem: en.errors.rateLimit });
       view.push({ kind: "note", tone: "warn", text: `${t.platform[p]}: ${t.errors.rateLimit}` });
     }
+    if (meta?.late) problems.push({ platform: at!.platform, problem: "Not everything was read in time. Go on with next_page." });
     if (wa?.state === "failed") {
       problems.push({ platform: "WA", problem: (unreadableWa(wa.reason, "en").data as { note: string }).note });
       view.push({ kind: "note", tone: "warn", text: wa.reason === "failed" ? w.waFailed : w.waTooSlow });
@@ -449,7 +479,9 @@ const list_conversations = defineRead({
         conversations: shown.map((c) => conversationForModel(c, ctx.kind)),
         olderChatsNotReadable: meta?.unreadable || undefined,
         chatsLooked: meta ? items.length : undefined,
-        olderChatsExist: meta ? meta.older.some((p) => !byPlatform || p === byPlatform) : undefined,
+        olderChatsExist: meta ? (ctx.chatPages ? pages.length > 0 : meta.older.some((p) => !byPlatform || p === byPlatform)) : undefined,
+        // One value, or one per platform when both go further back.
+        next_page: pages.length > 1 ? next : pages[0],
         problems: problems.length ? problems : undefined,
       }),
       view,
@@ -481,13 +513,22 @@ const get_conversation = defineRead({
       const item = { ...waItems([one.chat], new Set(one.orderOpen ? [one.chat.buyerId] : []), now, t)[0], id: args.id };
       return { data: { ...conversationForModel(item, ctx.kind), messages: waMessagesForModel(one.chat, 12, ctx.mediaLinks !== false) }, view: waConversationView(one.chat, now, t, ctx.lang) };
     }
-    const isAsked = (x: MConversation) => x.id === args.id && (!args.platform || x.platform === args.platform);
-    // An id from a later page (list_conversations reads further back when it has to) is looked for there too.
-    const read = await readConversations(ctx.tenantId, ctx.deadline, { until: (all) => all.some(isAsked), only: args.platform === "FB" || args.platform === "IG" ? args.platform : undefined });
-    if (!read.ok) return unreadable(read.reason, ctx.lang);
-    // The conversations come from this workspace's own connected accounts: an id from anywhere else is simply not among them.
-    const found = read.conversations.find(isAsked);
-    if (!found) throw new ToolRefusal("This workspace has no conversation with that id among its latest ones. Use an id from list_conversations.");
+    // Opened straight by its id: however far down the list it is, and only with this workspace's own accounts and tokens.
+    const read = await readOneConversation(ctx.tenantId, args.id, args.platform === "FB" || args.platform === "IG" ? args.platform : undefined, ctx.deadline);
+    if (!read.ok) {
+      if (read.reason === "gone") {
+        throw new ToolRefusal(`This workspace has no conversation with that id. Use an id exactly as list_conversations gives it${ctx.threadId === "mcp" ? "; older chats are reached with next_page" : ""}.`);
+      }
+      if (read.reason === "expired") throw new ToolRefusal("The connection to Meta is no longer valid: reconnect the account, then try again.");
+      if (read.reason === "slow") {
+        return {
+          data: { available: false, reason: "rate_limit", note: "Meta asked to slow down. Ask the person to try again in a few minutes." },
+          view: [{ kind: "note", text: dict(ctx.lang).errors.rateLimit, tone: "warn" }],
+        };
+      }
+      return unreadable(read.reason, ctx.lang);
+    }
+    const found = read.conversation;
     // Meta returns a voice note as an empty message: put its words (transcribed now if needed, unless this caller hears nothing) in its place.
     const empty = found.messages.filter((m) => !m.fromUs && !m.text.trim()).map((m) => m.id);
     const voice = await readVoiceNotes(ctx.tenantId, empty, ctx.deadline, ctx.hearVoice !== false);

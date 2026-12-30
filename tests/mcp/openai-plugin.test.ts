@@ -33,18 +33,23 @@ vi.mock("@/lib/db", () => {
   return { db };
 });
 const account = (on: boolean) => (on ? { connected: true, name: "My Page", accountId: "p1" } : { connected: false });
-vi.mock("@/app/app/data", () => ({
-  loadAccountLists: async () => ({ META_FACEBOOK: h.connected ? [{ id: "p1", name: "My Page" }] : [], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] }),
-  loadConnections: async () => ({ META_FACEBOOK: account(h.connected), META_INSTAGRAM: account(false), TIKTOK: account(false), YOUTUBE: account(false) }),
-  loadConversations: async () => ({
+vi.mock("@/app/app/data", async () => {
+  const { chatById } = await import("../inbox-more/by-id");
+  const listed = async () => ({
     conversations: [{ id: "c1", platform: "FB", participantId: "x", participantName: "Sara", withinWindow: true, updatedAt: new Date().toISOString(), messages: [{ id: "m_voice", fromUs: false, text: "", createdAt: new Date().toISOString() }] }],
     errors: [],
     unreadable: 0,
-  }),
+  });
+  return {
+  loadAccountLists: async () => ({ META_FACEBOOK: h.connected ? [{ id: "p1", name: "My Page" }] : [], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] }),
+  loadConnections: async () => ({ META_FACEBOOK: account(h.connected), META_INSTAGRAM: account(false), TIKTOK: account(false), YOUTUBE: account(false) }),
+  loadConversations: listed,
+  findChat: chatById(listed),
   loadPosts: async () => [],
   loadInsights: async () => ({ igMetrics: [] }),
   loadYouTube: async () => null,
-}));
+  };
+});
 vi.mock("@/lib/i18n", async () => {
   const [{ ckb }, { ar }, { en }] = await Promise.all([import("@/lib/i18n/ckb"), import("@/lib/i18n/ar"), import("@/lib/i18n/en")]);
   return { dict: (l: string) => (l === "ar" ? ar : l === "en" ? en : ckb), getLang: async () => "en" };

@@ -9,6 +9,7 @@ import { READ_TOOLS } from "@/lib/chat/tools/reads";
 import { ToolRefusal, type ReadTool, type ToolCtx } from "@/lib/chat/types";
 import { wrapForModel } from "@/lib/chat/wrap";
 import { db } from "@/lib/db";
+import { parsePage } from "@/lib/merchant/chat-pages";
 import { accountUsage } from "@/lib/oauth/account-limit";
 import { planLine, planSentence, readPlan } from "@/lib/mcp/limits";
 import { PLANS_PAGE } from "@/lib/mcp/plan-voice";
@@ -66,9 +67,9 @@ export function out(data: unknown, sentence: string, untrusted: boolean): McpToo
 export const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
 
 /** Runs a chat read tool for the caller. A refusal is told plainly; anything else gives a generic sentence (no internals). */
-export async function runChat(tool: ReadTool, args: unknown, c: McpToolCtx, sentence: ((data: unknown) => string) | null, extend?: (data: unknown) => Promise<unknown>): Promise<McpToolResult> {
+export async function runChat(tool: ReadTool, args: unknown, c: McpToolCtx, sentence: ((data: unknown) => string) | null, extend?: (data: unknown) => Promise<unknown>, extra?: Partial<ToolCtx>): Promise<McpToolResult> {
   if (!roleMayUse(c.auth.role, tool)) return refuse("This workspace role may not use this tool.");
-  const ctx = chatCtx(c);
+  const ctx = { ...chatCtx(c), ...extra };
   try {
     const parsed = tool.schema.safeParse(args);
     if (!parsed.success) return refuse("Those arguments do not fit this tool. Check the argument names and values and try again.");
@@ -179,6 +180,14 @@ const list_comments: McpToolDef = {
   run: (args, c) => runChat(comments, args, c, (d) => `${plural(countOf(d, "comments"), "comment")}.`),
 };
 
+/** How to read on, said in the result: it reaches every connection at once, also one that keeps an older tool list. */
+function olderSentence(data: unknown): string {
+  const next = (data as { next_page?: string | Record<string, string> } | null)?.next_page;
+  if (!next) return "";
+  const how = typeof next === "string" ? `id set to "${next}"` : "id set to next_page.IG, and once more with id set to next_page.FB";
+  return ` To read the older chats call list_conversations again with ${how} (same platform and the same unanswered value).`;
+}
+
 const conversations = chatTool("list_conversations");
 const conversation = chatTool("get_conversation");
 const idArg = z.string().trim().min(1).max(200).optional();
@@ -191,8 +200,11 @@ const list_conversations: McpToolDef = {
   annotations: READ_LIVE,
   async run(args, c) {
     const { id, ...rest } = args as { id?: string } & Record<string, unknown>;
-    if (id) return runChat(conversation, { id, platform: rest.platform }, c, () => "Conversation opened.");
-    return runChat(conversations, rest, c, (d) => `${plural(countOf(d, "conversations"), "conversation")}.`);
+    // `id` is a chat, or a next_page value of an earlier result. The tool's schema and description stay as they are: the result says it.
+    const at = id?.startsWith("older:") ? parsePage(id) : undefined;
+    if (at === null) return refuse("Pass next_page exactly as list_conversations gave it, or leave id out to start from the newest chats.");
+    if (id && !at) return runChat(conversation, { id, platform: rest.platform }, c, () => "Conversation opened.");
+    return runChat(conversations, at ? { ...rest, platform: at.platform } : rest, c, (d) => `${plural(countOf(d, "conversations"), "conversation")}.${olderSentence(d)}`, undefined, { chatPages: { at } });
   },
 };
 

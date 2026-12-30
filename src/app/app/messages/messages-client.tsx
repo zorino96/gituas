@@ -21,7 +21,7 @@ import type { ReplyKind } from "@/lib/shop/quick-replies";
 import { ago, friendlyError } from "../format";
 
 type Cursors = Partial<Record<Platform, string>>;
-/** "Bring all" stops by itself here. */
+/** "Bring all" stops by itself after this many more chats; pressed again, it goes on. */
 const BRING_ALL_MAX = 300;
 /** Messages the first read gives a chat: with fewer there is nothing older. */
 const FIRST_MESSAGES = 8;
@@ -127,6 +127,7 @@ export function MessagesClient({
     stopped.current = false;
     let cursors = next;
     let list = convs;
+    const stopAt = list.length + BRING_ALL_MAX;
     try {
       // The round limit ends a platform that keeps giving empty pages.
       for (let round = 0; round < 60; round++) {
@@ -154,7 +155,7 @@ export function MessagesClient({
         setSlow(r.rateLimited.filter((p) => !r.errors.some((e) => e.platform === p)));
         setMoreErrors(r.errors.map((e) => `${t.platform[e.platform]}: ${e.message}`));
         if (!all || stopped.current || r.rateLimited.length || r.errors.length || !Object.keys(cursors).length) break;
-        if (list.length >= BRING_ALL_MAX) {
+        if (list.length >= stopAt) {
           setCeiling(true);
           break;
         }
@@ -397,11 +398,9 @@ export function MessagesClient({
               <button type="button" className="gm-btn quiet small" onClick={() => loadMore(false)} disabled={!!busy}>
                 {busy === "more" ? words.loading : words.showMore}
               </button>
-              {convs.length < BRING_ALL_MAX && (
-                <button type="button" className="gm-btn quiet small" onClick={() => loadMore(true)} disabled={!!busy}>
-                  {words.bringAll}
-                </button>
-              )}
+              <button type="button" className="gm-btn quiet small" onClick={() => loadMore(true)} disabled={!!busy}>
+                {words.bringAll}
+              </button>
             </div>
           </>
         )}

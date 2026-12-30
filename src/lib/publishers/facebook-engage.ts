@@ -17,7 +17,8 @@ import { FB_V, loadFbCred, type FbCred } from "./facebook";
 import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
 import { buildPrivateReply, type PrivateReplyInput } from "./private-reply";
 import { dmMediaBody, isWindowError, type DmMediaKind } from "./dm-media";
-import { inTurn, isRateLimit, MESSAGE_CALL_MS, nextCursor } from "@/lib/merchant/types";
+import { chatMiss, inTurn, isRateLimit, MESSAGE_CALL_MS, nextCursor, type ChatMiss } from "@/lib/merchant/types";
+import type { ChatRef } from "./instagram-engage";
 
 export interface FbResult<T = unknown> {
   ok: boolean;
@@ -236,6 +237,80 @@ export type FbConversationPage = FbResult<FbConversation[]> & {
 type FbMessageRow = { id: string; message?: string; from?: { id?: string; name?: string }; created_time?: string };
 const fbMessage = (x: FbMessageRow, pageId: string): FbConversation["messages"][number] => ({ id: x.id, text: x.message, fromPage: x.from?.id === pageId, createdTime: x.created_time });
 
+/** A thread's messages (newest first), one page, or why there are none. */
+async function fbRows(cred: FbCred, id: string, limit: number, ms: number, after?: string): Promise<{ rows: FbMessageRow[]; next?: string } | { miss: ChatMiss }> {
+  try {
+    const r = await fetch(
+      `${FB_V}/${encodeURIComponent(id)}/messages?fields=id,message,from{id,name},created_time&limit=${limit}${after ? `&after=${encodeURIComponent(after)}` : ""}&access_token=${encodeURIComponent(cred.token)}`,
+      { signal: AbortSignal.timeout(ms) },
+    );
+    const body = await r.json();
+    if (!r.ok) return { miss: chatMiss(r.status, body) };
+    return { rows: (body?.data ?? []) as FbMessageRow[], next: nextCursor(body) };
+  } catch {
+    return { miss: "failed" };
+  }
+}
+
+/** One thread in the shape of the list. When the newest messages are all the Page's, older pages (at most 3) are read to find the person's. */
+async function fbThread(cred: FbCred, chat: { id: string; updatedTime?: string }, limit: number, ms: number): Promise<{ chat: FbConversation } | { miss: ChatMiss }> {
+  const first = await fbRows(cred, chat.id, limit, ms);
+  if ("miss" in first) return first;
+  const rows = [...first.rows];
+  const theirs = () => rows.find((x) => x.from?.id && x.from.id !== cred.pageId);
+  for (let i = 0, next = first.next; i < 3 && next && !theirs(); i++) {
+    const more = await fbRows(cred, chat.id, 20, ms, next);
+    // A rate limit here leaves the whole thread for later: without the person's message its window would read as closed.
+    if ("miss" in more) {
+      if (more.miss === "slow") return more;
+      break;
+    }
+    rows.push(...more.rows);
+    next = more.next;
+  }
+  const messages = rows.map((x) => fbMessage(x, cred.pageId)).reverse();
+  const other = theirs()?.from;
+  const lastInbound = [...messages].reverse().find((m) => !m.fromPage);
+  const withinWindow = lastInbound?.createdTime ? Date.now() - new Date(lastInbound.createdTime).getTime() < REPLY_WINDOW_MS : false;
+  return { chat: { id: chat.id, updatedTime: chat.updatedTime ?? rows[0]?.created_time, participantId: other?.id, participantName: other?.name, messages, withinWindow } };
+}
+
+/** The list alone, newest first, 50 a page and no message call (see fetchConversationIndex for Instagram). */
+export async function fetchPageConversationIndex(tenantId: string, after?: string): Promise<FbResult<ChatRef[]> & { next?: string; rateLimited?: boolean }> {
+  return withCred<ChatRef[]>(tenantId, async (cred) => {
+    const r = await fetch(
+      `${FB_V}/${cred.pageId}/conversations?platform=messenger&limit=50${after ? `&after=${encodeURIComponent(after)}` : ""}&access_token=${encodeURIComponent(cred.token)}`,
+      { signal: AbortSignal.timeout(MESSAGE_CALL_MS) },
+    );
+    const list = await r.json();
+    if (!r.ok) {
+      const refused = { ...fail("FB conversations", r.status, list), rateLimited: isRateLimit(r.status, list) };
+      return refused;
+    }
+    const page = { ok: true, data: ((list?.data ?? []) as { id: string; updated_time?: string }[]).map((c) => ({ id: c.id, updatedTime: c.updated_time })), next: nextCursor(list) };
+    return page;
+  });
+}
+
+/** Messenger chats opened by their ids, in the order given (see fetchChats for Instagram). */
+export async function fetchPageChats(tenantId: string, chats: readonly ChatRef[], limit: number, deadline = Date.now() + MESSAGE_CALL_MS): Promise<FbResult<({ chat: FbConversation } | { miss: ChatMiss | "late" })[]>> {
+  return withCred(tenantId, async (cred) => {
+    let slow = false;
+    const data = await Promise.all(
+      chats.map((c) => inTurn(cred.pageId, async (): Promise<{ chat: FbConversation } | { miss: ChatMiss | "late" }> => {
+        if (slow) return { miss: "slow" };
+        const left = deadline - Date.now();
+        if (left < 1_000) return { miss: "late" };
+        const r = await fbThread(cred, c, limit, Math.min(MESSAGE_CALL_MS, left));
+        if ("chat" in r) return r;
+        if (r.miss === "slow") slow = true;
+        return r.miss === "failed" && Date.now() >= deadline - 100 ? { miss: "late" } : r;
+      })),
+    );
+    return { ok: true, data };
+  });
+}
+
 /** List recent Messenger threads with their last few messages (two-step, like IG). */
 export async function fetchPageConversations(tenantId: string, limit = 20, after?: string): Promise<FbConversationPage> {
   return withCred<FbConversation[]>(tenantId, async (cred) => {
@@ -253,33 +328,11 @@ export async function fetchPageConversations(tenantId: string, limit = 20, after
     // The threads are read side by side, not one after the other (ten serial Graph calls took longer than the chat's card may), a few at a time.
     const convos: FbConversation[] = await Promise.all(
       ((list?.data ?? []) as { id: string; updated_time?: string }[]).map((c) => inTurn(cred.pageId, async (): Promise<FbConversation> => {
-        let messages: FbConversation["messages"] = [];
-        let participantId: string | undefined;
-        let participantName: string | undefined;
-        try {
-          // After a rate limit no further thread is asked for.
-          if (!rateLimited) {
-            const mRes = await fetch(
-              `${FB_V}/${c.id}/messages?fields=id,message,from{id,name},created_time&limit=8&access_token=${t}`,
-              { signal: AbortSignal.timeout(MESSAGE_CALL_MS) },
-            );
-            const m = await mRes.json();
-            if (mRes.ok) {
-              const rows = (m?.data ?? []) as FbMessageRow[];
-              messages = rows.map((x) => fbMessage(x, cred.pageId)).reverse();
-              const other = rows.find((x) => x.from?.id && x.from.id !== cred.pageId)?.from;
-              participantId = other?.id;
-              participantName = other?.name;
-            } else if (isRateLimit(mRes.status, m)) rateLimited = true;
-          }
-        } catch {
-          /* leave thread without messages/participant */
-        }
-        const lastInbound = [...messages].reverse().find((mm) => !mm.fromPage);
-        const withinWindow = lastInbound?.createdTime
-          ? Date.now() - new Date(lastInbound.createdTime).getTime() < REPLY_WINDOW_MS
-          : false;
-        return { id: c.id, updatedTime: c.updated_time, participantId, participantName, messages, withinWindow };
+        // After a rate limit no further thread is asked for.
+        const r = rateLimited ? undefined : await fbThread(cred, { id: c.id, updatedTime: c.updated_time }, 8, MESSAGE_CALL_MS);
+        if (r && "chat" in r) return r.chat;
+        if (r?.miss === "slow") rateLimited = true;
+        return { id: c.id, updatedTime: c.updated_time, messages: [], withinWindow: false };
       })),
     );
     convos.sort((a, b) => new Date(b.updatedTime ?? 0).getTime() - new Date(a.updatedTime ?? 0).getTime());

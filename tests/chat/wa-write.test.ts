@@ -26,7 +26,8 @@ const actions = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/db", () => ({ db }));
-vi.mock("@/app/app/data", () => ({
+vi.mock("@/app/app/data", async () => ({
+  findChat: (await import("../inbox-more/by-id")).chatById(() => actions.loadConversations()),
   loadAccountLists: vi.fn(async () => ({ META_FACEBOOK: [], META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] })),
   loadConnections: vi.fn(async () => ({ META_FACEBOOK: { connected: false }, META_INSTAGRAM: { connected: false }, TIKTOK: { connected: false }, YOUTUBE: { connected: false } })),
   loadPosts: vi.fn(async () => ({ posts: [], errors: [] })),

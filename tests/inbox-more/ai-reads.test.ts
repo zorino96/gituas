@@ -81,17 +81,18 @@ describe("list_conversations reads further back", () => {
   });
 });
 
-describe("a chat from a later page", () => {
+describe("a chat from a later page is opened by its id, with no listing first", () => {
   it("can be written to, as list_conversations gave it", async () => {
     serve();
     const found = await findConversation(ctx(), "IG", "t_26");
     expect(found.recipient).toBe("b26");
-    expect(lists()).toHaveLength(2);
+    expect(lists()).toHaveLength(0);
+    expect(graph.calls).toHaveLength(1);
   });
 
-  it("is refused after the last page when there is no such chat", async () => {
+  it("is refused when there is no such chat", async () => {
     serve();
     await expect(findConversation(ctx(), "IG", "t_999")).rejects.toThrow("was not found");
-    expect(lists()).toHaveLength(3);
+    expect(graph.calls).toHaveLength(1);
   });
 });
