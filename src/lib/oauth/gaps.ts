@@ -1,14 +1,18 @@
 // What a finished connect did not give: a permission left off, notifications Meta would not switch on, an account that moved
 // between workspaces. Nothing new is stored in columns: the permissions are the ones saved with the account, the rest are
-// audit rows, and a later connect of the same account (its "integrations.connected" row) clears them.
+// audit rows, and a later connect of the same account (its "integrations.connected" row) clears them. Notifications that
+// Meta switched on at a later try (shop/resubscribe.ts) clear theirs too.
 
 import { db } from "@/lib/db";
 import { ENTRY_WORDS, type MissingFeature } from "@/lib/i18n/entry-fix-words";
 import { isLang } from "@/lib/i18n/lang";
 import { sendPush } from "@/lib/push/send";
 
-const CONNECTED = "integrations.connected";
-const NOT_SUBSCRIBED = "integrations.webhook_failed";
+export const CONNECTED = "integrations.connected";
+export const NOT_SUBSCRIBED = "integrations.webhook_failed";
+export const SUBSCRIBED = "integrations.webhook_ok";
+/** WhatsApp's own connect row; it names the account `phoneNumberId`. */
+const WA_CONNECTED = "app.whatsapp_connect";
 const MOVED_AWAY = "integrations.account_moved_away";
 const MOVED_HERE = "integrations.account_moved_here";
 
@@ -49,7 +53,7 @@ export async function connectGaps(tenantId: string, now = Date.now()): Promise<C
         select: { provider: true, providerAccountId: true, providerAccountName: true, scopes: true },
       }),
       db.auditLog.findMany({
-        where: { tenantId, action: { in: [CONNECTED, NOT_SUBSCRIBED, MOVED_AWAY, MOVED_HERE] } },
+        where: { tenantId, action: { in: [CONNECTED, NOT_SUBSCRIBED, SUBSCRIBED, MOVED_AWAY, MOVED_HERE, WA_CONNECTED] } },
         orderBy: { createdAt: "desc" },
         take: 200,
         select: { action: true, metadata: true, createdAt: true },
@@ -57,11 +61,12 @@ export async function connectGaps(tenantId: string, now = Date.now()): Promise<C
     ]);
     const last = new Map<string, { at: number; others: number }>();
     for (const e of events) {
-      const m = e.metadata as { accountId?: unknown; others?: unknown } | null;
-      if (typeof m?.accountId !== "string") continue;
-      const key = `${e.action}|${m.accountId}`;
+      const m = e.metadata as { accountId?: unknown; phoneNumberId?: unknown; others?: unknown } | null;
+      const id = e.action === WA_CONNECTED ? m?.phoneNumberId : m?.accountId;
+      if (typeof id !== "string") continue;
+      const key = `${e.action}|${id}`;
       // Newest first: the first one seen stands.
-      if (!last.has(key)) last.set(key, { at: e.createdAt.getTime(), others: typeof m.others === "number" ? m.others : 0 });
+      if (!last.has(key)) last.set(key, { at: e.createdAt.getTime(), others: typeof m?.others === "number" ? m.others : 0 });
     }
     const out: ConnectGap[] = [];
     for (const c of creds) {
@@ -72,13 +77,14 @@ export async function connectGaps(tenantId: string, now = Date.now()): Promise<C
         const e = of(action);
         return !!e && e.at >= connectedAt;
       };
-      const movedAway = since(MOVED_AWAY);
+      // A WhatsApp number taken back by connecting it here again is here.
+      const movedAway = since(MOVED_AWAY) && !((of(WA_CONNECTED)?.at ?? 0) >= of(MOVED_AWAY)!.at);
       const gap: ConnectGap = {
         provider: c.provider,
         accountId: c.providerAccountId,
         name: c.providerAccountName ?? c.providerAccountId,
         missing: movedAway ? [] : missingFeatures(c.provider, c.scopes ?? []),
-        notSubscribed: !movedAway && since(NOT_SUBSCRIBED),
+        notSubscribed: !movedAway && since(NOT_SUBSCRIBED) && !((of(SUBSCRIBED)?.at ?? 0) >= of(NOT_SUBSCRIBED)!.at),
         movedAway,
         movedHere: !movedAway && since(MOVED_HERE) && now - of(MOVED_HERE)!.at < MOVED_HERE_MS,
         otherAdAccounts: c.provider === "TIKTOK_ADS" ? (of(CONNECTED)?.others ?? 0) : 0,

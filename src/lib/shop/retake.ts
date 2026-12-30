@@ -1,5 +1,6 @@
 // Every minute (the shop-outbox cron, through missed.ts), two kinds of buyer message are taken up again:
-//  - what came in while a Meta connection was refused ("store_paused"), once the shop is connected again, up to 24 hours back;
+//  - what came in while a Meta connection was refused ("store_paused"), once that side is connected again, up to 24 hours back
+//    (a voice note of that time is heard then: it could not be read while its side was refused);
 //  - what the AI could not be reached for ("ai_wait_N"), a few times, further apart each time (pipeline.ts, waitForAi).
 // The row is claimed first, and jobs are unique per (message, kind): nobody gets the same answer twice. A late answer is also
 // never put over one the shop wrote in Facebook's or Instagram's own app.
@@ -11,6 +12,7 @@ import { brokenSides, isTokenMark, markOf } from "./broken";
 import { accountFor, type ShopPlatform, type StoreAccount } from "./meta-client";
 import { classifyMetaError } from "./meta-errors";
 import { processMessage } from "./pipeline";
+import { transcribeVoiceNote, voiceSourceOf } from "./voice-note";
 
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
@@ -37,7 +39,7 @@ export async function healMarks(): Promise<void> {
 
 const SELECT = {
   id: true, platform: true, channelType: true, authorId: true, externalThreadId: true, externalMessageId: true, parentCommentId: true,
-  outcomeReason: true, createdAt: true, updatedAt: true,
+  outcomeReason: true, createdAt: true, updatedAt: true, content: true, audioUrl: true,
   store: { select: { id: true, tenantId: true, fbPageId: true, igUserId: true, waPhoneNumberId: true, tgBotId: true } },
 } as const;
 
@@ -50,6 +52,8 @@ interface Row {
   externalMessageId: string | null;
   parentCommentId: string | null;
   outcomeReason: string | null;
+  content: string | null;
+  audioUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
   store: { id: string; tenantId: string; fbPageId: string | null; igUserId: string | null; waPhoneNumberId: string | null; tgBotId: string | null } | null;
@@ -120,6 +124,11 @@ async function settled(row: Row): Promise<boolean> {
 /** True when the message was processed. `keep`: its reason stays through the claim (the AI's count of tries). */
 async function takeUp(row: Row, keep: boolean): Promise<boolean> {
   if (await settled(row)) return false;
+  // Before the claim: the row must not wait "unhandled" (outcome null) for as long as the listening takes.
+  if (!keep && row.content === "[audio]") {
+    const src = voiceSourceOf(row.audioUrl);
+    if (src) await transcribeVoiceNote(row.id, row.store!.id, src);
+  }
   const taken = await db.conversationMessage.updateMany({
     where: { id: row.id, outcome: "SKIPPED", outcomeReason: row.outcomeReason },
     data: { outcome: null, ...(keep ? {} : { outcomeReason: null }) },
@@ -132,8 +141,18 @@ async function takeUp(row: Row, keep: boolean): Promise<boolean> {
 /** What came in while a connection was refused, oldest first. */
 export async function retakePaused(now: Date = new Date(), limit = PER_RUN): Promise<number> {
   await healMarks();
+  // Of a marked store, the sides that answer again are taken up (./broken.ts): the other one still waits.
+  const on = (pausedReason: object | string | null) => ({ is: { automationEnabled: true, pausedReason } });
   const rows: Row[] = await db.conversationMessage.findMany({
-    where: { direction: "INBOUND", outcome: "SKIPPED", outcomeReason: "store_paused", createdAt: { gt: new Date(now.getTime() - WINDOW_MS) }, store: { is: { automationEnabled: true, pausedReason: null } } },
+    where: {
+      direction: "INBOUND", outcome: "SKIPPED", outcomeReason: "store_paused", createdAt: { gt: new Date(now.getTime() - WINDOW_MS) },
+      OR: [
+        { store: on(null) },
+        { platform: "META_FACEBOOK", store: on("token:META_INSTAGRAM") },
+        { platform: "META_INSTAGRAM", store: on("token:META_FACEBOOK") },
+        { platform: { in: ["WHATSAPP", "TELEGRAM"] }, store: on({ startsWith: "token" }) },
+      ],
+    },
     orderBy: { createdAt: "desc" },
     take: 200,
     select: SELECT,

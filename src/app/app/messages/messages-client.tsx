@@ -8,6 +8,7 @@ import { ArrowRight, RefreshCw } from "lucide-react";
 import type { MConversation, Platform } from "@/lib/merchant/types";
 import { useLang, useT } from "@/lib/i18n/client";
 import { INBOX_MORE_WORDS } from "@/lib/i18n/inbox-more-words";
+import { BOT_FIX } from "@/lib/i18n/bot-fix-words";
 import { sendMessageAction } from "../actions";
 import { sendMessageMediaAction } from "./media-action";
 import { MediaBar, type DmAttachment } from "./media-bar";
@@ -17,7 +18,7 @@ import { dmMediaCopy } from "@/lib/i18n/dm-media";
 import { ReplyComposer } from "../reply-composer";
 import { pickedReplies, QuickRepliesBar } from "./quick-replies-bar";
 import type { ReplyKind } from "@/lib/shop/quick-replies";
-import { ago, friendlyError, num } from "../format";
+import { ago, friendlyError } from "../format";
 
 type Cursors = Partial<Record<Platform, string>>;
 /** "Bring all" stops by itself here. */
@@ -25,11 +26,11 @@ const BRING_ALL_MAX = 300;
 /** Messages the first read gives a chat: with fewer there is nothing older. */
 const FIRST_MESSAGES = 8;
 
-/** By participant id: an open order, and why the assistant left the chat to the owner. */
-type Marks = Record<string, { order: boolean; flag?: string }>;
-function marksOf(chats: MConversation[], orderBuyers?: string[], flags?: Record<string, string>): Marks {
+/** By participant id: an open order, why the assistant left the chat to the owner, and why the bot did not answer. */
+type Marks = Record<string, { order: boolean; flag?: string; silent?: string }>;
+function marksOf(chats: MConversation[], orderBuyers?: string[], flags?: Record<string, string>, silent?: Record<string, string>): Marks {
   const out: Marks = {};
-  for (const { participantId: id } of chats) if (id) out[id] = { order: !!orderBuyers?.includes(id), flag: flags?.[id] };
+  for (const { participantId: id } of chats) if (id) out[id] = { order: !!orderBuyers?.includes(id), flag: flags?.[id], silent: silent?.[id] };
   return out;
 }
 
@@ -42,6 +43,8 @@ export function MessagesClient({
   accounts,
   orderBuyers,
   flags,
+  silent,
+  smartOff,
   workspaceId,
   initialNext,
   initialSlow,
@@ -51,6 +54,10 @@ export function MessagesClient({
   workspaceId?: string;
   /** Participant id → why the assistant left the chat to the owner ("unclear", "needs_you"). */
   flags?: Record<string, string>;
+  /** Participant id → why the bot did not answer ("ai_limit", "no_product", "daily_cap"). */
+  silent?: Record<string, string>;
+  /** A shop whose Smart replies are off: the switch to press for "which product?". */
+  smartOff?: string;
   /** Shop only: participant ids with an open order, shown under the Orders tab. */
   orderBuyers?: string[];
   unreadable: number;
@@ -94,7 +101,8 @@ export function MessagesClient({
   const [moreErrors, setMoreErrors] = useState<string[]>([]);
   const [ceiling, setCeiling] = useState(false);
   // Every chat's marks as last read, so a chat a refresh pushes off the first page keeps them. And the later pages' hidden-chat count.
-  const [marks, setMarks] = useState(() => marksOf(initial, orderBuyers, flags));
+  const [marks, setMarks] = useState(() => marksOf(initial, orderBuyers, flags, silent));
+  const [smart, setSmart] = useState(smartOff);
   // A refresh reads the first page again (taken in while rendering, React's way for a changed prop): what was loaded further back stays.
   const [taken, setTaken] = useState(initial);
   if (taken !== initial) {
@@ -102,7 +110,8 @@ export function MessagesClient({
     setSlow(null);
     setMoreErrors([]);
     setConvs((shown) => mergeConversations(shown, initial));
-    setMarks((v) => ({ ...v, ...marksOf(initial, orderBuyers, flags) }));
+    setMarks((v) => ({ ...v, ...marksOf(initial, orderBuyers, flags, silent) }));
+    if (smartOff) setSmart(smartOff);
   }
   const [laterUnreadable, setLaterUnreadable] = useState(0);
   const [older, setOlder] = useState<Record<string, { after?: string; done?: boolean; busy?: boolean; error?: string }>>({});
@@ -128,7 +137,8 @@ export function MessagesClient({
         }
         list = mergeConversations(list, r.conversations);
         setConvs((shown) => mergeConversations(shown, r.conversations));
-        setMarks((v) => ({ ...v, ...marksOf(r.conversations, r.orderBuyers, r.flags) }));
+        setMarks((v) => ({ ...v, ...marksOf(r.conversations, r.orderBuyers, r.flags, r.silent) }));
+        if (r.smartOff) setSmart(r.smartOff);
         setLaterUnreadable((v) => v + r.unreadable);
         const read: Partial<Record<Platform, string | null>> = {};
         const rest: Cursors = {};
@@ -179,6 +189,28 @@ export function MessagesClient({
   const unclear = convs.filter(isUnclear).length;
   const shown = tab === "orders" ? convs.filter(isOrder) : tab === "needs" ? convs.filter(isWaiting) : tab === "unclear" ? convs.filter(isUnclear) : convs;
 
+  // A chat the bot left unanswered: why, and what to press. Gone as soon as the last message is the shop's.
+  const bot = BOT_FIX[lang];
+  const why = (c: MConversation) => {
+    const last = c.messages[c.messages.length - 1];
+    const reason = last && !last.fromUs && c.participantId ? marks[c.participantId]?.silent : undefined;
+    if (!reason) return null;
+    const fix =
+      reason === "no_product"
+        ? smart
+          ? { href: `/app/automation?store=${encodeURIComponent(smart)}`, cta: bot.noProductSmart }
+          : { href: "/app/products", cta: bot.noProductProducts }
+        : { href: "/app/billing", cta: reason === "ai_limit" ? bot.aiLimitCta : bot.plansCta };
+    return (
+      <p className="gm-hint" style={{ margin: "6px 0 0" }}>
+        {bot.chatWhy[reason as keyof typeof bot.chatWhy]}{" "}
+        <Link href={fix.href} className="gm-link">
+          {fix.cta}
+        </Link>
+      </p>
+    );
+  };
+
   if (open) {
     const last = [...open.messages].reverse().find((m) => !m.fromUs);
     return (
@@ -192,6 +224,7 @@ export function MessagesClient({
             <span className={`gm-plat ${open.platform}`}>{t.platform[open.platform]}</span>
           </div>
         </div>
+        {why(open)}
 
         <div className="gm-card">
           {older[chatKey(open)]?.done ? (
@@ -295,7 +328,7 @@ export function MessagesClient({
         <div className="gm-chips" role="group" aria-label={t.messages.title} style={{ marginBottom: 14 }}>
           {(unclear > 0 ? (["all", "orders", "needs", "unclear"] as const) : (["all", "orders", "needs"] as const)).map((k) => (
             <button key={k} type="button" className="gm-chip" aria-pressed={tab === k} onClick={() => setTab(k)}>
-              {t.messages.tabs[k]} ({num(k === "orders" ? convs.filter(isOrder).length : k === "needs" ? waiting : k === "unclear" ? unclear : convs.length)})
+              {t.messages.tabs[k]} ({t.fmt.num(k === "orders" ? convs.filter(isOrder).length : k === "needs" ? waiting : k === "unclear" ? unclear : convs.length)})
             </button>
           ))}
         </div>
@@ -311,7 +344,8 @@ export function MessagesClient({
             const last = c.messages[c.messages.length - 1];
             const needsYou = c.withinWindow && !!last && !last.fromUs;
             return (
-              <button key={`${c.platform}-${c.id}`} type="button" className="gm-card gm-conv" onClick={() => setOpenId(c.id)}>
+              <div key={`${c.platform}-${c.id}`}>
+              <button type="button" className="gm-card gm-conv" style={{ width: "100%" }} onClick={() => setOpenId(c.id)}>
                 <div className="gm-between">
                   <span className="gm-who" dir="auto">{c.participantName || who}</span>
                   <span className="gm-time">{ago(c.updatedAt, t)}</span>
@@ -327,6 +361,8 @@ export function MessagesClient({
                   {!c.withinWindow && <span className="gm-badge ghost">{t.messages.outsideWindow}</span>}
                 </div>
               </button>
+              {why(c)}
+              </div>
             );
           })}
         </div>
@@ -346,7 +382,7 @@ export function MessagesClient({
         ))}
         {busy === "all" && (
           <div className="gm-row" style={{ gap: 8 }}>
-            <span className="gm-hint">{words.bringing(num(convs.length))}</span>
+            <span className="gm-hint">{words.bringing(t.fmt.num(convs.length))}</span>
             <button type="button" className="gm-btn quiet small" onClick={() => { stopped.current = true; setStopping(true); }} disabled={stopping}>
               {words.stop}
             </button>
@@ -355,7 +391,7 @@ export function MessagesClient({
         {busy !== "all" && hasMore && (
           <>
             <p className="gm-hint" style={{ marginBottom: 8 }}>
-              {ceiling ? words.atCeiling(num(convs.length)) : words.loaded(num(convs.length))}
+              {ceiling ? words.atCeiling(t.fmt.num(convs.length)) : words.loaded(t.fmt.num(convs.length))}
             </p>
             <div className="gm-row" style={{ gap: 8 }}>
               <button type="button" className="gm-btn quiet small" onClick={() => loadMore(false)} disabled={!!busy}>
@@ -369,7 +405,7 @@ export function MessagesClient({
             </div>
           </>
         )}
-        {!busy && !hasMore && errors.length === 0 && convs.length > 0 && <p className="gm-hint">{words.allShown(num(convs.length))}</p>}
+        {!busy && !hasMore && errors.length === 0 && convs.length > 0 && <p className="gm-hint">{words.allShown(t.fmt.num(convs.length))}</p>}
       </div>
     </div>
   );

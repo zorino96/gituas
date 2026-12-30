@@ -16,13 +16,18 @@ interface Fresh {
 
 export async function sweepInboxAlerts(now: Date = new Date()): Promise<number> {
   const since = new Date(now.getTime() - BACK_MS);
+  // This runs every minute: only shops that asked for notices are looked at, and both reads go by an index
+  // (ConversationMessage [storeId, createdAt], Order [tenantId, createdAt]).
+  const tenantIds = (await db.pushSubscription.findMany({ select: { tenantId: true }, distinct: ["tenantId"] })).map((s) => s.tenantId);
+  if (!tenantIds.length) return 0;
+  const storeIds = (await db.store.findMany({ where: { tenantId: { in: tenantIds } }, select: { id: true } })).map((s) => s.id);
   const [messages, orders] = await Promise.all([
     db.conversationMessage.findMany({
-      where: { direction: "INBOUND", outcome: "FLAGGED", outcomeReason: { in: [...NEEDS_YOU_REASONS] }, createdAt: { gt: new Date(now.getTime() - 24 * 3_600_000) }, updatedAt: { gt: since }, storeId: { not: null } },
+      where: { storeId: { in: storeIds }, direction: "INBOUND", outcome: "FLAGGED", outcomeReason: { in: [...NEEDS_YOU_REASONS] }, createdAt: { gt: new Date(now.getTime() - 24 * 3_600_000) }, updatedAt: { gt: since } },
       select: { id: true, channelType: true, authorId: true, externalMessageId: true, updatedAt: true, store: { select: { tenantId: true } } },
       take: 500,
     }),
-    db.order.findMany({ where: { status: "NEW", source: { not: "MANUAL" }, createdAt: { gt: since } }, select: { tenantId: true, createdAt: true }, take: 500 }),
+    db.order.findMany({ where: { tenantId: { in: tenantIds }, status: "NEW", source: { not: "MANUAL" }, createdAt: { gt: since } }, select: { tenantId: true, createdAt: true }, take: 500 }),
   ]);
   const by = new Map<string, Fresh>();
   const of = (tenantId: string) => by.get(tenantId) ?? by.set(tenantId, { waiting: [], orders: [] }).get(tenantId)!;

@@ -28,6 +28,7 @@ vi.mock("@/app/app/telegram/media-actions", () => ({
 import { POST } from "@/app/api/app/upload/route";
 import { useChatUploads } from "@/app/app/assistant/use-chat-uploads";
 import { MediaBar } from "@/app/app/telegram/media-bar";
+import { MediaBar as MessagesMediaBar } from "@/app/app/messages/media-bar";
 import { WaMediaBar } from "@/app/app/whatsapp/media-bar";
 import { SCREENS_FIX_WORDS, uploadReason } from "@/lib/i18n/screens-fix-words";
 import { DAY_FULL, uploadRefusal } from "@/lib/upload-words";
@@ -82,6 +83,7 @@ describe("an attach button shows why the file was refused", () => {
   it.each([
     ["WhatsApp", () => WaMediaBar({ workspaceId: "t1", value: null, onChange: vi.fn() })],
     ["Telegram", () => MediaBar({ chatId: "7", onSent: vi.fn() })],
+    ["Messages", () => MessagesMediaBar({ workspaceId: "t1", platform: "IG", value: null, onChange: vi.fn() })],
   ])("%s", async (_name, render) => {
     h.upload.mockRejectedValue(day());
     const screen = mount(render);

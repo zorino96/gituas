@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { sweepInboxAlerts } from "@/lib/push/inbox-alert";
 import { telegramEnabled } from "@/lib/telegram/flag";
 import { processMessage } from "./pipeline";
+import { retrySubscriptions } from "./resubscribe";
 import { retakePaused, retakeUnread } from "./retake";
 
 const HOUR = 3_600_000;
@@ -64,10 +65,12 @@ export async function sweepMissed(now: Date = new Date()): Promise<number> {
       }
     }
   }
-  // The same minute: what waited for a connection or for the AI (retake.ts), then the one push to shops with someone waiting.
+  // The same minute: what waited for a connection or for the AI (retake.ts), then the one push to shops with someone waiting,
+  // and the notifications Meta did not switch on (resubscribe.ts).
   const failed = (what: string) => (e: unknown) => console.error(`[missed] ${what} failed:`, e instanceof Error ? e.message : "unknown error");
   await retakeUnread(now).catch(failed("ai retry"));
   await retakePaused(now).catch(failed("paused retake"));
   await sweepInboxAlerts(now).catch(failed("inbox alert"));
+  await retrySubscriptions(now).catch(failed("resubscribe"));
   return n;
 }

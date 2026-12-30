@@ -5,6 +5,8 @@ import { notFound, redirect } from "next/navigation";
 import { chatEnabled } from "@/lib/chat/enabled";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
+import { connectGaps } from "@/lib/oauth/gaps";
+import { GapNotes } from "@/app/connect/gap-notes";
 import { can } from "@/lib/workspace/roles";
 import { profileEnabled, sanitizePatch, type Interview } from "@/lib/shop/profile";
 import { requireWorkspace } from "../data";
@@ -17,7 +19,8 @@ export const dynamic = "force-dynamic";
 export default async function SetupPage({ searchParams }: { searchParams: Promise<{ store?: string; error?: string }> }) {
   if (!profileEnabled()) notFound();
   const ws = await requireWorkspace("/app/setup");
-  const t = dict(await getLang());
+  const lang = await getLang();
+  const t = dict(lang);
   if (ws.kind !== "MERCHANT" || !can(ws.role, "configure")) return <p className="gm-note warn">{t.common.notAllowed}</p>;
 
   const sp = await searchParams;
@@ -35,15 +38,20 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     return !!iv?.doneAt;
   };
   const store = stores.find((s) => s.id === sp.store) ?? stores.find((s) => !done(s.id)) ?? stores[0];
+  // The first connection lands here: what it did not give is said here too.
+  const gaps = <GapNotes gaps={await connectGaps(ws.id)} lang={lang} next="/app/setup" />;
   if (!store) {
     return (
-      <div className="gm-empty">
-        <b className="kufi">{t.setup.noStoreTitle}</b>
-        {t.setup.noStoreBody}{" "}
-        <Link href="/app/settings" className="gm-link">
-          {t.setup.noStoreLink}
-        </Link>
-      </div>
+      <>
+        {gaps}
+        <div className="gm-empty">
+          <b className="kufi">{t.setup.noStoreTitle}</b>
+          {t.setup.noStoreBody}{" "}
+          <Link href="/app/settings" className="gm-link">
+            {t.setup.noStoreLink}
+          </Link>
+        </div>
+      </>
     );
   }
 
@@ -68,5 +76,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const savedStep = (row?.interview as { step?: unknown } | undefined)?.step;
   const initialStep = !initial.finished && typeof savedStep === "number" && Number.isInteger(savedStep) ? Math.max(0, Math.min(savedStep, 20)) : 0;
 
-  return <SetupClient key={store.id} storeId={store.id} storeName={store.name || (store.igUsername ? `@${store.igUsername}` : "")} initial={initial} initialStep={initialStep} outside={ws.region === "outside"} />;
+  return (
+    <>
+      {gaps}
+      <SetupClient key={store.id} storeId={store.id} storeName={store.name || (store.igUsername ? `@${store.igUsername}` : "")} initial={initial} initialStep={initialStep} outside={ws.region === "outside"} />
+    </>
+  );
 }

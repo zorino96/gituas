@@ -11,9 +11,11 @@ import { Check } from "lucide-react";
 
 import { McpConnect } from "@/components/mcp-connect";
 import { aiAppWords } from "@/lib/i18n/ai-app-words";
+import { BOT_FIX } from "@/lib/i18n/bot-fix-words";
 import { useLang, useT } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { CLAUDE_LISTING, MCP_URL } from "@/lib/mcp/connect-links";
+import { connectNotice } from "@/lib/oauth/notice";
 import type { CardLine } from "@/lib/chat/types";
 import { allTicked, requestsFor, ruleRequest } from "@/lib/workspace/ai-app";
 import { sectionAllowed } from "@/lib/workspace/team-ui";
@@ -171,7 +173,8 @@ function Steps({ data }: { data: AiAppData }) {
 
 function Rule({ rule, canConfigure }: { rule: RuleRow; canConfigure: boolean }) {
   const t = useT();
-  const w = aiAppWords(useLang());
+  const lang = useLang();
+  const w = aiAppWords(lang);
   const router = useRouter();
   const [pending, start] = useTransition();
   const [card, setCard] = useState<CardLine[] | null>(null);
@@ -196,7 +199,7 @@ function Rule({ rule, canConfigure }: { rule: RuleRow; canConfigure: boolean }) 
       {rule.shop && <p className="gm-hint" dir="auto">{rule.shop}</p>}
       <p className="gm-text" dir="auto">{rule.sentence}</p>
       <p className="gm-hint">{w.ruleRuns(t.fmt.num(rule.runs))}</p>
-      {rule.silent && <p className="gm-note warn">{w.ruleSilent}</p>}
+      {rule.stoppedOn ? <p className="gm-note warn">{BOT_FIX[lang].ruleStopped(rule.stoppedOn)}</p> : rule.silent && <p className="gm-note warn">{w.ruleSilent}</p>}
       {canConfigure && !card && (
         <button
           type="button"
@@ -247,7 +250,7 @@ function Say({ text, canCopy }: { text: string; canCopy: boolean }) {
   );
 }
 
-export function AiAppView({ data, connected, connectError }: { data: AiAppData; connected?: string; connectError?: string }) {
+export function AiAppView({ data, connected, connectError, notes }: { data: AiAppData; connected?: string; connectError?: string; /** What a connect did not give (connect/gap-notes.tsx). */ notes?: React.ReactNode }) {
   const lang = useLang();
   const t = useT();
   const w = aiAppWords(lang);
@@ -255,7 +258,6 @@ export function AiAppView({ data, connected, connectError }: { data: AiAppData; 
   const router = useRouter();
   const [pending, start] = useTransition();
   const [cancelError, setCancelError] = useState<string | null>(null);
-  const connectErrors: Record<string, string> = { ...t.settings.connectErrors, not_allowed: t.common.notAllowed };
   const platformName = (p: string) => (t.platform as Record<string, string>)[p] ?? p;
   const role = useRole();
   const { plan } = data;
@@ -282,7 +284,8 @@ export function AiAppView({ data, connected, connectError }: { data: AiAppData; 
       <p className="gm-sub">{w.lead}</p>
       <p className="gm-hint">{w.small}</p>
       {connected && <p className="gm-ok">{t.settings.connected}</p>}
-      {connectError && <p className="gm-err">{connectErrors[connectError] ?? t.settings.connectFailed}</p>}
+      {connectError && <p className="gm-err">{connectNotice(connectError, lang, t)?.text}</p>}
+      {notes}
 
       <Steps data={data} />
 

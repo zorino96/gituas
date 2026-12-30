@@ -20,7 +20,20 @@ export interface ScreensFixWords {
   uploadHint: (mb: string) => string;
   /** Added for a workspace that pays nothing. */
   uploadPaidMore: string;
+  /** The reply samples on Automation: the two fields, the count under each, and why a save was refused. */
+  sampleField: Record<SampleField, string>;
+  samplesCount: (lines: string, max: string, longest: string, chars: string) => string;
+  tooManySamples: (field: string, lines: string, max: string) => string;
+  sampleTooLong: (field: string, line: string, length: string, chars: string) => string;
+  /** A platform refused because a permission is missing. */
+  noPermission: string;
 }
+
+export type SampleField = "questions" | "thanks";
+
+/** What one reply-sample field keeps: lines, and characters in a line. */
+export const SAMPLES_MAX = 5;
+export const SAMPLE_CHARS_MAX = 300;
 
 export const SCREENS_FIX_WORDS: Record<Lang, ScreensFixWords> = {
   ckb: {
@@ -36,6 +49,11 @@ export const SCREENS_FIX_WORDS: Record<Lang, ScreensFixWords> = {
     uploadTooLarge: (mb) => `فایلەکە زۆر گەورەیە. لێرە زۆرترین ${mb} MB دەتوانیت باربکەیت. فایلێکی بچووکتر یان کورتتر هەڵبژێرە.`,
     uploadHint: (mb) => `JPG, PNG, MP4 — تا ${mb} MB`,
     uploadPaidMore: "بە پلانێکی پارەدار دەتوانیت تا ١ گێگابایت باربکەیت.",
+    sampleField: { questions: "وەڵامی پرسیارەکان", thanks: "وەڵامی سوپاس" },
+    samplesCount: (l, max, longest, chars) => `${l} دێڕ لە ${max}. درێژترین دێڕ: ${longest} پیت لە ${chars}.`,
+    tooManySamples: (f, l, max) => `پاشەکەوت نەکرا. ${f}: ${l} دێڕت نووسیوە، تەنها ${max} دێڕ هەڵدەگیرێت. چەند دێڕێک لابە و دووبارە پاشەکەوتی بکە.`,
+    sampleTooLong: (f, line, length, chars) => `پاشەکەوت نەکرا. ${f}: دێڕی ${line} بریتییە لە ${length} پیت، زۆرترین ${chars} پیتە. کورتی بکەرەوە و دووبارە پاشەکەوتی بکە.`,
+    noPermission: "پلاتفۆرمەکە ڕێگەی نەدا، چونکە مۆڵەتێک کەمە. لە ڕێکخستنەکان دووبارە بیبەستەرەوە و هەموو مۆڵەتەکانی بدە.",
   },
   ar: {
     ordersShown: (s, n) => `كل الطلبات الجديدة والمؤكدة هنا. من الطلبات الأخرى (المرسلة والمسلّمة والمرتجعة والملغاة) يظهر أحدث ${s} من أصل ${n}.`,
@@ -50,6 +68,11 @@ export const SCREENS_FIX_WORDS: Record<Lang, ScreensFixWords> = {
     uploadTooLarge: (mb) => `الملف كبير جدًا. أقصى ما يمكن رفعه هنا ${mb} MB. اختر ملفًا أصغر أو أقصر.`,
     uploadHint: (mb) => `JPG, PNG, MP4 — حتى ${mb} MB`,
     uploadPaidMore: "مع خطة مدفوعة يمكنك رفع حتى ١ غيغابايت.",
+    sampleField: { questions: "نماذج الرد على الأسئلة", thanks: "نماذج الشكر" },
+    samplesCount: (l, max, longest, chars) => `الأسطر: ${l} من ${max}. أطول سطر: ${longest} من ${chars} حرف.`,
+    tooManySamples: (f, l, max) => `لم يتم الحفظ. ${f}: كتبت ${l} أسطر ولا يُحفظ أكثر من ${max}. احذف بعض الأسطر ثم احفظ من جديد.`,
+    sampleTooLong: (f, line, length, chars) => `لم يتم الحفظ. ${f}: السطر ${line} طوله ${length} حرفًا والحد الأقصى ${chars}. اختصره ثم احفظ من جديد.`,
+    noPermission: "رفضت المنصة الطلب لأن إذنًا ناقص. أعد ربط الحساب من الإعدادات ووافق على كل الأذونات.",
   },
   en: {
     ordersShown: (s, n) => `All new and confirmed orders are here. Of the other orders (sent, delivered, returned, canceled), the newest ${s} of ${n} are shown.`,
@@ -64,15 +87,43 @@ export const SCREENS_FIX_WORDS: Record<Lang, ScreensFixWords> = {
     uploadTooLarge: (mb) => `This file is too large. The most you can upload here is ${mb} MB. Choose a smaller or shorter file.`,
     uploadHint: (mb) => `JPG, PNG, MP4 — up to ${mb} MB`,
     uploadPaidMore: "With a paid plan you can upload up to 1 GB.",
+    sampleField: { questions: "Replies to questions", thanks: "Thank-you replies" },
+    samplesCount: (l, max, longest, chars) => `${l} of ${max} lines. Longest line: ${longest} of ${chars} characters.`,
+    tooManySamples: (f, l, max) => `Not saved. ${f}: you wrote ${l} lines and only ${max} can be kept. Remove some lines and save again.`,
+    sampleTooLong: (f, line, length, chars) => `Not saved. ${f}: line ${line} has ${length} characters and the most is ${chars}. Shorten it and save again.`,
+    noPermission: "The platform did not allow this because a permission is missing. Connect the account again in Settings and allow every permission.",
   },
 };
 
-const fmtMb = (lang: Lang, mb: number): string => (lang === "en" ? String(mb) : String(mb).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]));
+const fmtN = (lang: Lang, n: number): string => (lang === "en" ? String(n) : String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]));
+
+/** The lines of a sample field as they would be stored (trimmed, empty ones dropped), with the number each has on screen. */
+const sampleLines = (xs: readonly string[]) =>
+  xs.map((s, i) => ({ at: i + 1, length: Array.from(s.trim()).length })).filter((l) => l.length > 0);
+
+/** The count shown under a sample field. */
+export function samplesCount(lang: Lang, xs: readonly string[]): { text: string; over: boolean } {
+  const lines = sampleLines(xs);
+  const longest = Math.max(0, ...lines.map((l) => l.length));
+  return {
+    text: SCREENS_FIX_WORDS[lang].samplesCount(fmtN(lang, lines.length), fmtN(lang, SAMPLES_MAX), fmtN(lang, longest), fmtN(lang, SAMPLE_CHARS_MAX)),
+    over: lines.length > SAMPLES_MAX || longest > SAMPLE_CHARS_MAX,
+  };
+}
+
+/** Why these samples cannot be saved whole, or null. Nothing is ever cut to fit. */
+export function sampleProblem(lang: Lang, field: SampleField, xs: readonly string[]): string | null {
+  const w = SCREENS_FIX_WORDS[lang];
+  const lines = sampleLines(xs);
+  if (lines.length > SAMPLES_MAX) return w.tooManySamples(w.sampleField[field], fmtN(lang, lines.length), fmtN(lang, SAMPLES_MAX));
+  const long = lines.find((l) => l.length > SAMPLE_CHARS_MAX);
+  return long ? w.sampleTooLong(w.sampleField[field], fmtN(lang, long.at), fmtN(lang, long.length), fmtN(lang, SAMPLE_CHARS_MAX)) : null;
+}
 
 /** The upload route's refusal for a file over the limit: the real limit and what to do. */
 export function tooLargeWords(lang: Lang, maxBytes: number, free: boolean): string {
   const w = SCREENS_FIX_WORDS[lang];
-  const text = w.uploadTooLarge(fmtMb(lang, Math.floor(maxBytes / (1024 * 1024))));
+  const text = w.uploadTooLarge(fmtN(lang, Math.floor(maxBytes / (1024 * 1024))));
   return free ? `${text} ${w.uploadPaidMore}` : text;
 }
 

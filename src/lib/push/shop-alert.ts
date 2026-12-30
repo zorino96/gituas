@@ -6,7 +6,7 @@ import { isLang, type Lang } from "@/lib/i18n/lang";
 import { can } from "@/lib/workspace/roles";
 import { sendPush } from "./send";
 
-export type ShopMatter = "connection" | "inbox";
+export type ShopMatter = "inbox" | `connection_${string}`;
 export const SHOP_PUSH_GAP_MS = 3_600_000;
 
 export interface ShopPush {
@@ -35,8 +35,13 @@ export async function tellShop(tenantId: string, matter: ShopMatter, make: (lang
     const lang: Lang = stored && isLang(stored.lang) ? stored.lang : tenant?.region === "outside" ? "en" : "ckb";
     const push = await make(lang, last?.createdAt ?? null);
     if (!push) return false;
-    // Claimed before it is sent: a second event of the same minute finds it.
-    await db.auditLog.create({ data: { tenantId, actor: "SYSTEM", action, createdAt: now } });
+    // Claimed before it is sent. The row's id is the claim: of two runs at the same moment only one can write it.
+    try {
+      await db.auditLog.create({ data: { id: `${action}:${tenantId}:${Math.floor(now.getTime() / SHOP_PUSH_GAP_MS)}`, tenantId, actor: "SYSTEM", action, createdAt: now } });
+    } catch (e) {
+      if ((e as { code?: string }).code === "P2002") return false;
+      throw e;
+    }
     let sent = 0;
     for (const p of people) sent += await sendPush(p.userId, { ...push, tag: `${matter}-${tenantId}` }, { tenantId });
     return sent > 0;

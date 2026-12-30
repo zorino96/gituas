@@ -20,6 +20,13 @@ export interface BotFixWords {
   /** The push, for any platform. */
   stoppedPush: (names: string) => string;
   reconnect: string;
+  /** The Video screen: the daily video has nowhere to go; or it goes on, without the refused side. */
+  videoWaits: (names: string) => string;
+  videoSkips: (names: string) => string;
+  /** Under a rule that runs on a refused side. */
+  ruleStopped: (names: string) => string;
+  /** Beside "Meta notifications registered" while it is not ticked. */
+  webhooksHint: string;
   silentTitle: string;
   aiLimit: (n: number) => string;
   aiLimitCta: string;
@@ -35,6 +42,8 @@ export interface BotFixWords {
   smartCheck: string;
   smartCheckHint: string;
   outsidePlan: string;
+  /** On Messages: why this one chat got no answer. */
+  chatWhy: Record<"ai_limit" | "no_product" | "daily_cap", string>;
   inboxTitle: string;
   inboxWaiting: (n: number) => string;
   inboxOrders: (n: number) => string;
@@ -43,9 +52,13 @@ export interface BotFixWords {
 export const BOT_FIX: Record<Lang, BotFixWords> = {
   ckb: {
     stoppedTitle: (names) => `وەڵامی خۆکار لە ${names} وەستاوە`,
-    stoppedBody: (names) => `${names} چیتر پەیوەندییەکە قبووڵ ناکات. دووبارە پەیوەستی بکەرەوە؛ دوای ئەوە نامە و کۆمێنتەکانی ٢٤ کاتژمێری ڕابردوو وەڵام دەدرێنەوە. بەشەکانی تر بەردەوام وەڵام دەدەنەوە. پۆست و ڤیدیۆی خۆکاریش چاوەڕێ دەکەن.`,
+    stoppedBody: (names) => `${names} چیتر پەیوەندییەکە قبووڵ ناکات. دووبارە پەیوەستی بکەرەوە؛ دوای ئەوە نامە و کۆمێنتەکانی ٢٤ کاتژمێری ڕابردوو وەڵام دەدرێنەوە. بەشەکانی تر بەردەوام وەڵام دەدەنەوە. تا ئەو کاتە پۆست و ڤیدیۆی خۆکار لە ${names} بڵاو نابنەوە.`,
     stoppedPush: (names) => `پەیوەندیی ${names} پچڕاوە. ئەپەکە بکەرەوە و دووبارە پەیوەستی بکەرەوە.`,
     reconnect: "دووبارە پەیوەستی بکەرەوە",
+    videoWaits: (names) => `ڤیدیۆی ڕۆژانە چاوەڕێیە: ${names} چیتر پەیوەندییەکە قبووڵ ناکات. دووبارە پەیوەستی بکەرەوە، دوای ئەوە بەردەوام دەبێت.`,
+    videoSkips: (names) => `ڤیدیۆکان لە ${names} بڵاو نابنەوە تا دووبارە پەیوەستی نەکەیتەوە. ئەوانی تر بەردەوامن.`,
+    ruleStopped: (names) => `ئەم یاسایە لە ${names} هیچ نانێرێت تا دووبارە پەیوەستی نەکەیتەوە.`,
+    webhooksHint: "ئەگەر کۆمێنت و نامەکان ناگەن، لە ڕێکخستنەکان هەژمارەکە دووبارە پەیوەست بکەرەوە.",
     silentTitle: "بۆچی هەندێک کڕیار وەڵامیان وەرنەگرت (٧ ڕۆژی ڕابردوو)",
     aiLimit: (n) => `${n} وەڵام نەدرانەوە: بڕی AI ـەکەت تەواو بووبوو.`,
     aiLimitCta: "زیادکردنی بڕی AI",
@@ -61,15 +74,24 @@ export const BOT_FIX: Record<Lang, BotFixWords> = {
     smartCheck: "وەڵامی زیرەک کراوەیە",
     smartCheckHint: "بەبێ ئەوە، نامەیەک کە بەرهەمێک دیاری ناکات بێ وەڵام دەمێنێتەوە.",
     outsidePlan: "وەڵام نادرێتەوە: دەرەوەی ژمارەی پۆستەکانی پلانەکەتە",
+    chatWhy: {
+      ai_limit: "وەڵام نەدرایەوە: بڕی AI ـەکەت تەواو بووبوو.",
+      no_product: "وەڵام نەدرایەوە: بۆتەکە نەیزانی کڕیار مەبەستی کام بەرهەمە.",
+      daily_cap: "وەڵام نەدرایەوە: ژمارەی وەڵامی ڕۆژانەی پلانەکەت پڕ بووبوو.",
+    },
     inboxTitle: "گیتواس: چاوەڕێی تۆن",
     inboxWaiting: (n) => `${n} کڕیار چاوەڕێی وەڵامی تۆن`,
     inboxOrders: (n) => `${n} داواکاریی نوێ`,
   },
   ar: {
     stoppedTitle: (names) => `توقفت الردود التلقائية على ${names}`,
-    stoppedBody: (names) => `لم يعد ${names} يقبل الربط. أعد الربط، وبعدها يتم الرد على رسائل وتعليقات آخر 24 ساعة. بقية المنصات تواصل الرد. النشر والفيديو التلقائيان ينتظران أيضاً.`,
+    stoppedBody: (names) => `لم يعد ${names} يقبل الربط. أعد الربط، وبعدها يتم الرد على رسائل وتعليقات آخر 24 ساعة. بقية المنصات تواصل الرد. وإلى ذلك الحين لا تُنشر المنشورات والفيديوهات التلقائية على ${names}.`,
     stoppedPush: (names) => `انقطع ربط ${names}. افتح التطبيق وأعد الربط.`,
     reconnect: "أعد الربط",
+    videoWaits: (names) => `الفيديو اليومي ينتظر: لم يعد ${names} يقبل الربط. أعد الربط فيستمر.`,
+    videoSkips: (names) => `لا يُنشر الفيديو على ${names} إلى أن تعيد الربط. البقية مستمرة.`,
+    ruleStopped: (names) => `لا ترسل هذه القاعدة شيئاً على ${names} إلى أن تعيد الربط.`,
+    webhooksHint: "إذا لم تصل التعليقات والرسائل فأعد ربط الحساب من الإعدادات.",
     silentTitle: "لماذا لم يصل رد لبعض المشترين (آخر 7 أيام)",
     aiLimit: (n) => `${n} بلا رد: انتهت حصة الذكاء الاصطناعي.`,
     aiLimitCta: "إضافة رصيد للذكاء الاصطناعي",
@@ -85,15 +107,24 @@ export const BOT_FIX: Record<Lang, BotFixWords> = {
     smartCheck: "الردود الذكية مفعّلة",
     smartCheckHint: "من دونها تبقى الرسالة التي لا تحدد منتجاً بلا رد.",
     outsidePlan: "لا يتم الرد: خارج عدد المنشورات في خطتك",
+    chatWhy: {
+      ai_limit: "بلا رد: انتهت حصة الذكاء الاصطناعي.",
+      no_product: "بلا رد: لم يعرف البوت أي منتج يقصد المشتري.",
+      daily_cap: "بلا رد: اكتمل عدد الردود اليومي في خطتك.",
+    },
     inboxTitle: "Gituas: بانتظارك",
     inboxWaiting: (n) => `مشترون ينتظرون ردك: ${n}`,
     inboxOrders: (n) => `طلبات جديدة: ${n}`,
   },
   en: {
     stoppedTitle: (names) => `Automatic replies on ${names} have stopped`,
-    stoppedBody: (names) => `${names} no longer accepts the connection. Reconnect it: messages and comments from the last 24 hours are then answered. Your other platforms keep answering. Automatic posts and videos wait too.`,
+    stoppedBody: (names) => `${names} no longer accepts the connection. Reconnect it: messages and comments from the last 24 hours are then answered. Your other platforms keep answering. Until then, automatic posts and videos are not posted to ${names}.`,
     stoppedPush: (names) => `The ${names} connection has ended. Open the app and reconnect it.`,
     reconnect: "Reconnect",
+    videoWaits: (names) => `The daily video is waiting: ${names} no longer accepts the connection. Reconnect it and it carries on.`,
+    videoSkips: (names) => `Videos are not posted to ${names} until you reconnect it. The rest goes on.`,
+    ruleStopped: (names) => `This rule sends nothing on ${names} until you reconnect it.`,
+    webhooksHint: "If comments or messages do not arrive, connect the account again in Settings.",
     silentTitle: "Why some buyers got no answer (last 7 days)",
     aiLimit: (n) => `${n} not answered: the AI allowance was used up.`,
     aiLimitCta: "Add AI credit",
@@ -109,6 +140,11 @@ export const BOT_FIX: Record<Lang, BotFixWords> = {
     smartCheck: "Smart replies are on",
     smartCheckHint: "Without them a message that names no product gets no answer.",
     outsidePlan: "Not answered: outside the number of posts your plan answers",
+    chatWhy: {
+      ai_limit: "Not answered: the AI allowance was used up.",
+      no_product: "Not answered: the bot did not know which product the buyer meant.",
+      daily_cap: "Not answered: your plan's replies for the day were used up.",
+    },
     inboxTitle: "Gituas: waiting for you",
     inboxWaiting: (n) => `${n} ${n === 1 ? "buyer is" : "buyers are"} waiting for your answer`,
     inboxOrders: (n) => `${n} new ${n === 1 ? "order" : "orders"}`,

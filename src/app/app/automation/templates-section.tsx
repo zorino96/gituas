@@ -2,7 +2,8 @@
 
 import { useId, useState } from "react";
 
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { samplesCount } from "@/lib/i18n/screens-fix-words";
 
 import { deleteTemplateAction, saveTemplateAction } from "./actions";
 import { SaveMessage, useSaver, type TemplateView } from "./shared";
@@ -23,6 +24,7 @@ function TemplateEditor({
 }) {
   const uid = useId();
   const a = useT().automation;
+  const lang = useLang();
   const { pending, message, run } = useSaver();
   const [name, setName] = useState(template?.name ?? "");
   const [questions, setQuestions] = useState((template?.publicSamples ?? []).join("\n"));
@@ -45,6 +47,16 @@ function TemplateEditor({
     );
   }
 
+  // The limit and how much of it is used, under each field.
+  const count = (text: string) => {
+    const c = samplesCount(lang, text.split("\n"));
+    return (
+      <p className={c.over ? "gm-err" : "gm-hint"} style={{ margin: "4px 0 0" }}>
+        {c.text}
+      </p>
+    );
+  };
+
   return (
     <div className="gm-stack">
       {withName && (
@@ -56,10 +68,12 @@ function TemplateEditor({
       <div className="gm-field">
         <label htmlFor={`${uid}-q`}>{a.questionSamples}</label>
         <textarea id={`${uid}-q`} className="gm-textarea" value={questions} onChange={(e) => setQuestions(e.target.value)} />
+        {count(questions)}
       </div>
       <div className="gm-field">
         <label htmlFor={`${uid}-t`}>{a.thanksSamples}</label>
         <textarea id={`${uid}-t`} className="gm-textarea" value={thanks} onChange={(e) => setThanks(e.target.value)} />
+        {count(thanks)}
       </div>
       <p className="gm-hint" style={{ margin: 0 }}>
         {a.aiHint}

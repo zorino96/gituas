@@ -4,6 +4,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
+import { connectGaps } from "@/lib/oauth/gaps";
 import { loadBuyerProfile } from "@/lib/orders/audience";
 import { playbookEnabled } from "@/lib/shop/playbook/flag";
 import { loadPlaybook } from "@/lib/shop/playbook/store";
@@ -86,6 +87,8 @@ export default async function AutomationPage({ searchParams }: { searchParams: P
   const outsidePlan = postsOutsidePlan(recent, state.posts, state.usage.postSlots).map((p) => `${p.platform}:${p.id}`);
   const audience = await loadBuyerProfile(ws.id);
   const playbook = playbookEnabled() ? await playbookView(ws.id, store.id, zoneOf(ws)) : undefined;
+  // Meta refused this shop's notifications after the tick was made (the tick is one for the whole shop): the line is not ticked.
+  const deaf = (await connectGaps(ws.id)).some((g) => g.notSubscribed && (g.accountId === store.fbPageId || g.accountId === store.igUserId));
   // Outside Iraq fees that were never saved start in the shop's own currency.
   const shopMoney = ws.region === "outside" ? await shopCurrency(ws.id) : undefined;
 
@@ -114,6 +117,8 @@ export default async function AutomationPage({ searchParams }: { searchParams: P
         playbook={playbook}
         rulesIdle={rulesIdle}
         outsidePlan={outsidePlan}
+        deaf={deaf}
+        metaShop={!!(store.fbPageId || store.igUserId)}
       />
     </>
   );

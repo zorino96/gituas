@@ -313,3 +313,12 @@ describe("the Video screen of a paid AI plan", () => {
     expect(autoHold({ ...open, allowances: allowances(3), aiOpen: false })).toBe("ai");
   });
 });
+
+describe("a side Meta refuses", () => {
+  it("is named on the daily card, whether the video waits or goes on without it", () => {
+    const auto = { mode: "DRAFT", tier: "LITE" as const, hour: 19 };
+    expect(render({ auto, autoHold: "paused", refused: "Instagram" })).toContain("The daily video is waiting: Instagram no longer accepts");
+    expect(render({ auto, refused: "Instagram" })).toContain("Videos are not posted to Instagram until you reconnect it");
+    expect(render({ auto })).not.toContain("until you reconnect it");
+  });
+});

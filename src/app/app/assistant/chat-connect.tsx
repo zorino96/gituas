@@ -7,10 +7,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { connectNotice } from "@/lib/oauth/notice";
 import { connectHref } from "./chat-accounts";
 import { TikTokSoonChip } from "@/components/soon-chip";
-import { connectErrorNotice } from "./chat-connect-error";
 
 /**
  * `setupFirst`: the shop has no store yet and the setup interview is on, so the FIRST Facebook or Instagram connection goes on to the
@@ -96,9 +96,10 @@ export function ConnectCard({ connections, justConnected }: { connections: { fac
 /** The ?error= code the platform sent the person back with: one safe sentence, dismissible; the code is dropped from the address. */
 export function ConnectErrorNotice({ code }: { code?: string }) {
   const all = useT();
+  const lang = useLang();
   const router = useRouter();
   const [open, setOpen] = useState(true);
-  const notice = open ? connectErrorNotice(code, all) : null;
+  const notice = open ? connectNotice(code, lang, all) : null;
   if (!notice) return null;
   return (
     <div className="ch-error" role="alert">

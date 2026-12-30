@@ -34,6 +34,10 @@ export interface AutomationProps {
   rulesIdle?: boolean;
   /** `${FB|IG}:${externalPostId}` of the posts outside the plan's places: never answered. */
   outsidePlan?: string[];
+  /** Meta did not switch on this shop's notifications at its last connect. */
+  deaf?: boolean;
+  /** The shop has a Page or an Instagram account. */
+  metaShop?: boolean;
 }
 
 function Check({ done, label, hint, action }: { done: boolean; label: string; hint?: string; action?: React.ReactNode }) {
@@ -50,7 +54,7 @@ function Check({ done, label, hint, action }: { done: boolean; label: string; hi
   );
 }
 
-export function AutomationClient({ store, stores, templates, products, postAutomations, posts, postErrors, usage, audience, playbook, rulesIdle, outsidePlan }: AutomationProps) {
+export function AutomationClient({ store, stores, templates, products, postAutomations, posts, postErrors, usage, audience, playbook, rulesIdle, outsidePlan, deaf, metaShop }: AutomationProps) {
   const router = useRouter();
   const t = useT();
   const lang = useLang();
@@ -170,7 +174,7 @@ export function AutomationClient({ store, stores, templates, products, postAutom
           <p className="gm-sec">{a.readySec}</p>
           <div className="gm-card">
             <Check done label={a.pageConnected} />
-            <Check done={!!store.webhooksAt} label={a.webhooks} />
+            <Check done={!!store.webhooksAt && !deaf} label={a.webhooks} hint={metaShop ? bot.webhooksHint : undefined} />
             <Check
               done={products.length > 0}
               label={a.oneProduct}

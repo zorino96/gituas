@@ -59,6 +59,8 @@ export interface ChatScreenProps {
   /** One quiet card of the page's, on a new chat that shows no other card asking for something. */
   note?: React.ReactNode;
   justConnected?: boolean;
+  /** What a connect did not give (connect/gap-notes.tsx), said beside the connect buttons of a new chat. */
+  gapNotes?: React.ReactNode;
   /** The ?error= code an OAuth callback came back with (shown as one safe sentence). */
   connectError?: string;
   /** Reads the chat again from the server: after a Stop, a lost connection, or a page that was closed while a card ran. */
@@ -113,6 +115,7 @@ export function ChatScreen({
   connections,
   botOff,
   note,
+  gapNotes,
   justConnected = false,
   connectError,
   getThread,
@@ -556,6 +559,7 @@ export function ChatScreen({
             <div className="ch-empty">
               {botOff && workspaceId && <BotStart workspaceId={workspaceId} off={botOff} />}
               {aiNote}
+              {gapNotes}
               {connections && (firstMode ? <ConnectFirst connections={connections} /> : <ConnectCard connections={connections} justConnected={justConnected} />)}
               <span className="ch-avatar big" aria-hidden="true">
                 <Sparkles size={24} />

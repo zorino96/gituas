@@ -88,7 +88,7 @@ beforeEach(() => {
   db.order.count.mockResolvedValue(0);
   db.order.findFirst.mockResolvedValue(null);
   db.order.findMany.mockResolvedValue([]);
-  db.pushSubscription.findMany.mockResolvedValue([{ userId: "u9" }]);
+  db.pushSubscription.findMany.mockResolvedValue([{ userId: "u9", tenantId: "t1" }]);
   db.auditLog.findFirst.mockResolvedValue(null);
   db.membership.findMany.mockResolvedValue([{ userId: "u9", role: "OWNER" }]);
   db.tenantUiLang.findUnique.mockResolvedValue({ lang: "en" });
@@ -156,7 +156,8 @@ describe("one refused connection", () => {
   it("takes up what waited, oldest first, three of one chat at most, and only with a working connection", async () => {
     db.conversationMessage.findMany.mockResolvedValue([waiting("d4", 1), waiting("d3", 2), waiting("d2", 3), waiting("d1", 4)]);
     expect(await retakePaused(NOW)).toBe(3);
-    expect(db.conversationMessage.findMany.mock.calls[0][0].where).toMatchObject({ outcomeReason: "store_paused", createdAt: { gt: ago(24 * 60) }, store: { is: { pausedReason: null } } });
+    expect(db.conversationMessage.findMany.mock.calls[0][0].where).toMatchObject({ outcomeReason: "store_paused", createdAt: { gt: ago(24 * 60) } });
+    expect(db.conversationMessage.findMany.mock.calls[0][0].where.OR).toContainEqual({ store: { is: { automationEnabled: true, pausedReason: null } } });
     expect(db.conversationMessage.findUnique.mock.calls.map((c) => c[0].where.id)).toEqual(["d2", "d3", "d4"]);
     expect(db.conversationMessage.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: { outcome: "SKIPPED", outcomeReason: "with_next" } }));
     vi.clearAllMocks();

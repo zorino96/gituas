@@ -26,6 +26,7 @@ import { localToUtc } from "@/lib/merchant/schedule";
 import { DEFAULT_ZONE, wallClock, zoneCity } from "@/lib/time-zone";
 import { currentZone } from "@/lib/zone-scope";
 import { effectiveMode } from "@/lib/shop/autopilot-plan";
+import { brokenSides } from "@/lib/shop/broken";
 import { parsePrice, toWesternDigits } from "@/lib/shop/forms";
 import { formatMoney } from "@/lib/shop/money";
 import { attachmentsOf, clip, say, words, type Say, type Words } from "../tools/writes-common";
@@ -294,9 +295,16 @@ const POSTS_NO_ACCOUNT = words(
   "Saved, but no Facebook or Instagram page is connected, so the posts are only prepared and do not go out by themselves.",
 );
 
+/** A token mark silences only its own Meta side (lib/shop/broken.ts): posts and videos stop only when no connected side is left. */
+function allStopped(s: { pausedReason: string | null; fbPageId: string | null; igUserId: string | null }): boolean {
+  if (!s.pausedReason) return false;
+  const refused = brokenSides(s.pausedReason);
+  return !refused.length || !((s.fbPageId && !refused.includes("META_FACEBOOK")) || (s.igUserId && !refused.includes("META_INSTAGRAM")));
+}
+
 function postsNotHonoured(s: { autoMode: string; inForce: string; pausedReason: string | null; fbPageId: string | null; igUserId: string | null }): NotHonoured | null {
   if (s.autoMode !== "DRAFT" && s.autoMode !== "PUBLISH") return null;
-  if (s.pausedReason) return { line: POSTS_PAUSED, fix: REPAIR_PAUSED };
+  if (allStopped(s)) return { line: POSTS_PAUSED, fix: REPAIR_PAUSED };
   if (s.autoMode !== "PUBLISH") return null;
   if (effectiveMode(s.autoMode, s.inForce, null) !== "PUBLISH") {
     return { line: POSTS_FREE_PLAN, fix: "The free plan cannot publish by itself: the engine only prepares drafts. Do not call set_autopilot with PUBLISH again. Tell the person; offer mode=DRAFT (prepares posts for review) or a paid plan." };
@@ -326,7 +334,8 @@ function videoNotHonoured(s: { videoAutoMode: string; paid: boolean; pausedReaso
   if (!s.paid) {
     return { line: VIDEO_FREE_PLAN, fix: "The free plan makes no daily video, so nothing will be made. Do not call set_daily_video again. Tell the person; offer a paid plan, or mode=OFF to switch it off." };
   }
-  if (s.pausedReason) return { line: VIDEO_PAUSED, fix: REPAIR_PAUSED };
+  // A plan that posts to YouTube goes on there whatever Meta refuses (advideo/auto.ts, videoStopped).
+  if (allStopped(s) && !plan?.targets.includes("YT")) return { line: VIDEO_PAUSED, fix: REPAIR_PAUSED };
   // A plan that posts to YouTube has somewhere to post without a Page or an Instagram account.
   if (s.videoAutoMode === "PUBLISH" && !s.fbPageId && !s.igUserId && !plan?.targets.includes("YT")) {
     return { line: VIDEO_NO_ACCOUNT, fix: `${NO_ACCOUNT}, so the video is made but not posted. Do not call set_daily_video again: tell the person to connect a page first, or offer mode=DRAFT.` };

@@ -16,7 +16,7 @@ export function autoHold(i: {
   tier: Tier;
   /** The daily video's hour has come and none was made since the shop day began (isVideoDue). */
   due: boolean;
-  /** The Page's access has expired (Store.pausedReason is set): the engine takes no paused store. */
+  /** Meta refuses every side the video would go to (videoStopped, src/lib/advideo/auto.ts): the engine makes none. */
   paused: boolean;
   /** A voice exists on this server for the store's video language (Sorani needs none of Gemini's, Arabic and English do). */
   hasVoice: boolean;

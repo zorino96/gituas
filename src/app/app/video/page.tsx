@@ -7,7 +7,7 @@ import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { aiFor } from "@/lib/ai/for-store";
 import { allowanceOf } from "@/lib/ai/meter";
 import { rendersLeft } from "@/lib/ai/render-spend";
-import { isVideoDue } from "@/lib/advideo/auto";
+import { isVideoDue, videoStopped } from "@/lib/advideo/auto";
 import { creditsOf } from "@/lib/advideo/credits";
 import { parseVideoAutoPlan } from "@/lib/advideo/plan";
 import { ownerWaitNote } from "@/lib/advideo/wait-note";
@@ -20,6 +20,8 @@ import { loadMarketNotes, readTodaysBrief } from "@/lib/advideo/strategy";
 import { ordersByPost } from "@/lib/orders/audience";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
+import { sideNames } from "@/lib/i18n/bot-fix-words";
+import { brokenSides } from "@/lib/shop/broken";
 import type { StorePlan } from "@/lib/shop/plans";
 import { loadProfile } from "@/lib/shop/profile";
 import { loadShopState } from "@/lib/shop/state";
@@ -89,12 +91,14 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
   const dailyStory = dailyPlan ? dailyPlan.kind === "story" : kindForGoal(profile?.goal ?? null) === "story" && !!storyConceptOf(profile);
   const storyLeft = allow.byCredit ? await rendersLeft(ws.id, "story").catch(() => null) : null;
   const noStory = dailyStory && storyLeft === 0;
+  // The connected sides Meta refuses (lib/shop/broken.ts): named on the daily card.
+  const refused = brokenSides(store.pausedReason).filter((side) => (side === "META_FACEBOOK" ? store.fbPageId : store.igUserId));
   // Why the daily video has made nothing today, when it is late (nothing is stored about a skipped day: this reads the same limits the engine does).
   const hold = autoHold({
     mode: store.videoAutoMode,
     tier: store.videoAutoTier === "PRO" ? "PRO" : "LITE",
     due: isVideoDue(store, Date.now(), zoneOf(ws)),
-    paused: !!store.pausedReason,
+    paused: await videoStopped({ ...store, tenantId: ws.id }, dailyPlan),
     hasVoice: storeLang === "ckb" || providersFor(storeLang).length > 0,
     allowances: noStory ? { LITE: { ...allow.LITE, left: 0 }, PRO: { ...allow.PRO, left: 0 } } : { LITE: allow.LITE, PRO: allow.PRO },
     byCredit: allow.byCredit,
@@ -183,6 +187,7 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
       auto={{ mode: store.videoAutoMode, tier: store.videoAutoTier === "PRO" ? "PRO" : "LITE", hour: store.videoAutoHour, lang: storeLang }}
       dailyPlan={dailyPlan}
       autoHold={hold}
+      refused={refused.length ? sideNames(await getLang(), refused) : undefined}
       defaultLang={storeLang}
       defaultKind={kindForGoal(profile?.goal ?? null)}
       jobs={views}

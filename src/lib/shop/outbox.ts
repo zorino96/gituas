@@ -17,12 +17,27 @@ const STALE_MS = 24 * 3_600_000;
 /** The kinds of job that answer a buyer. */
 const ANSWERS: OutboxKind[] = ["PUBLIC_REPLY", "PRIVATE_REPLY", "DM_ANSWER"];
 
-/** The shop's own people hear that a connection stopped (at most once an hour, push/shop-alert.ts). */
-const tellStopped = (tenantId: string, platform: ShopPlatform) =>
-  tellShop(tenantId, "connection", (lang) => {
+const CONNECT_ACTION: Partial<Record<ShopPlatform, string>> = { WHATSAPP: "app.whatsapp_connect", TELEGRAM: "app.telegram_connect" };
+
+/** The shop's own people hear that a connection stopped (at most once an hour for a platform, push/shop-alert.ts). */
+async function tellStopped(tenantId: string, platform: ShopPlatform): Promise<void> {
+  // WhatsApp and Telegram leave no mark on the shop, so every later reply meets the same dead token: told once, and again
+  // only when it was connected anew since.
+  const connected = CONNECT_ACTION[platform];
+  if (connected) {
+    try {
+      const told = await db.auditLog.findFirst({ where: { tenantId, action: `push.connection_${platform}` }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
+      if (told && !(await db.auditLog.findFirst({ where: { tenantId, action: connected, createdAt: { gt: told.createdAt } }, select: { id: true } }))) return;
+    } catch {
+      // A notice must never change what happens to the reply.
+      return;
+    }
+  }
+  await tellShop(tenantId, `connection_${platform}`, (lang) => {
     const names = sideNames(lang, [platform]);
     return { title: BOT_FIX[lang].stoppedTitle(names), body: BOT_FIX[lang].stoppedPush(names), url: "/app/settings" };
   });
+}
 
 /**
  * An answer that will never go out, and no other answer to that message went or is still waiting: the buyer got nothing. The

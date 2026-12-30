@@ -23,6 +23,18 @@ export function withBroken(reason: string | null | undefined, platform: MetaSide
   return markOf([...brokenSides(reason), platform])!;
 }
 
+/** The mark after `platform` was connected again: only its own side is cleared (the older mark did not name a side: it goes whole). */
+export function afterReconnect(reason: string | null | undefined, platform: MetaSide): string | null {
+  return reason?.startsWith("token:") ? markOf(brokenSides(reason).filter((s) => s !== platform)) : null;
+}
+
+/** A rule's sides that are refused, and whether the mark leaves it nowhere to run (a refused Meta side stops it there only). */
+export function ruleSides(reason: string | null | undefined, runsOn: readonly string[]): { stopped: MetaSide[]; paused: boolean } {
+  const refused = brokenSides(reason);
+  const stopped = refused.filter((s) => runsOn.includes(s));
+  return { stopped, paused: !!reason && (stopped.length ? stopped.length === runsOn.length : !refused.length) };
+}
+
 /** What the gate reads for one incoming platform: null when this platform still answers. */
 export function pausedFor(reason: string | null, platform: string): string | null {
   if (!isTokenMark(reason)) return reason;

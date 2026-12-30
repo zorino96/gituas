@@ -19,6 +19,8 @@ export type MoreConversations =
       conversations: MConversation[];
       orderBuyers: string[];
       flags: Record<string, string>;
+      silent?: Record<string, string>;
+      smartOff?: string;
       unreadable: number;
       next: Partial<Record<Platform, string>>;
       rateLimited: Platform[];

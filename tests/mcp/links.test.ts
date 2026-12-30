@@ -187,14 +187,20 @@ describe("get_connect_link", () => {
     expect(h.links[0].payload).toEqual({});
   });
 
-  it("with a full plan gives the limit and a plans page address, and no link", async () => {
+  // E9: at the limit an account that is already connected can still be connected again, so the link is given.
+  it("with a full plan still gives a link for reconnecting, the limit and a plans page address", async () => {
     h.usage.have.TIKTOK = 2;
     const r = await tool("get_connect_link").run({ platform: "tiktok" }, { auth: auth() });
+    expect(r.isError).toBeUndefined();
     expect(r.text).toContain("allows 2 connected accounts");
-    expect(r.text).not.toContain("mcp-link");
+    expect(linkIn(r.text)).toContain("/mcp-link/connect?t=");
+    expect(r.text).toContain("connecting again an account that is already connected");
+    expect(r.text).toContain("free place");
+    expect(r.text).toContain("bigger");
     expect(r.text).toContain("/en/pricing");
     expect(r.text).not.toContain("/app/billing");
-    expect(h.links).toHaveLength(0);
+    expect(h.links).toHaveLength(1);
+    expect(h.links[0].payload).toEqual({ platform: "tiktok", provider: "TIKTOK" });
   });
 
   it("is limited to a few links an hour", async () => {

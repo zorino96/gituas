@@ -8,6 +8,7 @@ import { num } from "@/lib/i18n/num";
 import { ar } from "@/lib/i18n/ar";
 import { en } from "@/lib/i18n/en";
 import { POSTS_WORDS } from "@/lib/i18n/posts-fix-words";
+import { SCREENS_FIX_WORDS } from "@/lib/i18n/screens-fix-words";
 import { DEFAULT_ZONE } from "@/lib/time-zone";
 import { tiktokTranslate } from "@/lib/publishers/tiktok-errors";
 
@@ -59,12 +60,16 @@ export function friendlyError(raw: string | undefined, t: Dict = ckb): string {
   if (!raw) return t.errors.generic;
   const tt = tiktokTranslate(raw, t.errors.tiktok as never);
   if (tt) return tt;
-  if (/not connected|expired|reconnect|190/i.test(raw)) return t.errors.expired;
+  // Meta's code 190 is a dead token; the digits 190 inside an id, a size or a price are not.
+  if (/not connected|expired|reconnect|"code":\s*190\b|\(#190\)/i.test(raw)) return t.errors.expired;
+  const lang = t === en ? "en" : t === ar ? "ar" : "ckb";
   // The day's posts are used up: not a short rate limit, and nothing to do with the reply window.
-  if (/publish quota reached/i.test(raw)) return POSTS_WORDS[t === en ? "en" : t === ar ? "ar" : "ckb"].limit(t.platform.IG);
+  if (/publish quota reached/i.test(raw)) return POSTS_WORDS[lang].limit(t.platform.IG);
   if (/rate|limit|613|\(#4\)/i.test(raw)) return t.errors.rateLimit;
   // Only the reply window's own codes and words: "10" or "24h" inside any other sentence is not it.
-  if (/2018278|2534022|131047|\(#10\)|"code":10\b|outside (?:of )?(?:the )?allowed window|24.?hour (?:reply |messaging )?window|more than 24 hours/i.test(raw)) return t.errors.window24h;
+  if (/2018278|2534022|131047|outside (?:of )?(?:the )?allowed window|24.?hour (?:reply |messaging )?window|more than 24 hours/i.test(raw)) return t.errors.window24h;
+  // Meta's code 10 without the window's words above is a permission the app was not given.
+  if (/\(#10\)|"code":\s*10\b/.test(raw)) return SCREENS_FIX_WORDS[lang].noPermission;
   if (/does not exist|cannot be loaded|\(#100\)|Unsupported/i.test(raw)) return t.errors.gone;
   return raw.length > 180 ? raw.slice(0, 180) + "…" : raw;
 }
