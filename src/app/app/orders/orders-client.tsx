@@ -8,7 +8,9 @@ import { courierSheets, type BuyerProfile, type CityRow, type WeekStats } from "
 import { ADS_URL, AD_PLATFORMS, type AdPlatform, type PlatformTargeting } from "@/lib/orders/targeting";
 import type { IgAudience } from "@/lib/publishers/instagram-audience";
 import type { AiAudience } from "@/lib/orders/ai-audience";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { SCREENS_FIX_WORDS } from "@/lib/i18n/screens-fix-words";
 import { refreshAudienceAction } from "./audience-action";
 import { formatMoney, SHOP_CURRENCIES } from "@/lib/shop/money";
 import { SaveMessage, useSaver } from "../automation/shared";
@@ -270,9 +272,10 @@ function CourierCard({ orders }: { orders: OrderView[] }) {
   );
 }
 
-export function OrdersClient({ orders, cityCards, products, week, outside, shopMoney }: { orders: OrderView[]; cityCards: CityCard[]; products: OrderProduct[]; week: WeekStats; outside?: boolean; shopMoney?: string }) {
+export function OrdersClient({ orders, cityCards, products, week, outside, shopMoney, older }: { orders: OrderView[]; cityCards: CityCard[]; products: OrderProduct[]; week: WeekStats; outside?: boolean; shopMoney?: string; older?: { shown: number; total: number; href: string | null } | null }) {
   const lang = useLang();
-  const od = useT().orders;
+  const { orders: od, fmt } = useT();
+  const fw = SCREENS_FIX_WORDS[lang];
   const statusLabel: Record<string, string> = od.status;
   const sourceLabel: Record<string, string> = od.source;
   const [filter, setFilter] = useState<string>("ALL");
@@ -350,7 +353,8 @@ export function OrdersClient({ orders, cityCards, products, week, outside, shopM
               {od.emptyBody}
             </div>
           ) : shown.length === 0 ? (
-            <p className="gm-note">{od.noneInStatus}</p>
+            // With finished orders left out, "none in this status" would not be known: only the line below is said.
+            older && filter !== "NEW" && filter !== "CONFIRMED" ? null : <p className="gm-note">{od.noneInStatus}</p>
           ) : (
             <div className="gm-card">
               {shown.map((o) =>
@@ -416,6 +420,12 @@ export function OrdersClient({ orders, cityCards, products, week, outside, shopM
                   </div>
                 ),
               )}
+            </div>
+          )}
+          {older && filter !== "NEW" && filter !== "CONFIRMED" && (
+            <div style={{ margin: "8px 0" }}>
+              <p className="gm-hint">{fw.ordersShown(fmt.num(older.shown), fmt.num(older.total))}</p>
+              {older.href && <Link className="gm-btn quiet small" href={older.href} scroll={false}>{fw.ordersMore}</Link>}
             </div>
           )}
         </div>

@@ -5,6 +5,8 @@ import type { Lang } from "@/lib/i18n/lang";
 import { readPlan, type PlanInfo } from "@/lib/mcp/limits";
 import { SHOP_LIMITS } from "@/lib/shop/plans";
 import { workspacePlan } from "@/lib/shop/tenant-plans";
+import { sideNames } from "@/lib/i18n/bot-fix-words";
+import { ruleSides } from "@/lib/shop/broken";
 import { ACTED_STATUSES, listStoredRules, storeSwitches } from "@/lib/shop/rules/db";
 import { rulesDryRun, rulesEnabled } from "@/lib/shop/rules/enabled";
 import { ruleSentence } from "@/lib/shop/rules/render";
@@ -30,6 +32,8 @@ export interface RuleRow {
   runs: number;
   /** On, but the shop's own switches let nothing go out. */
   silent: boolean;
+  /** The names of the rule's own sides that Meta refuses: it sends nothing there. */
+  stoppedOn?: string;
 }
 
 export interface AiAppData {
@@ -68,7 +72,8 @@ async function loadRules(tenantId: string, lang: Lang): Promise<RuleRow[]> {
   const shop = new Map(switches);
   return rules.map((r) => {
     const s = shop.get(r.storeId);
-    const off = !!s && (!s.automatic || !!s.pausedReason || (s.commentsOff && r.spec?.trigger.channel === "comment"));
+    const { stopped, paused } = ruleSides(s?.pausedReason, r.spec?.trigger.platforms ?? []);
+    const off = !!s && (!s.automatic || paused || (s.commentsOff && r.spec?.trigger.channel === "comment"));
     return {
       id: r.id,
       name: r.name,
@@ -77,6 +82,7 @@ async function loadRules(tenantId: string, lang: Lang): Promise<RuleRow[]> {
       state: r.status === "ACTIVE" ? "on" : r.status === "PAUSED_AUTO" ? "auto" : "paused",
       runs: count.get(r.id) ?? 0,
       silent: r.status === "ACTIVE" && off,
+      ...(r.status === "ACTIVE" && stopped.length && s?.automatic ? { stoppedOn: sideNames(lang, stopped) } : {}),
     };
   });
 }

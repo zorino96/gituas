@@ -1,7 +1,10 @@
 import { randomBytes, createHash } from "node:crypto";
 
 import { db } from "@/lib/db";
-import { accountRoom, AccountLimitError } from "@/lib/oauth/account-limit";
+import { accountRoom, accountUsage, AccountLimitError } from "@/lib/oauth/account-limit";
+import { noteNotSubscribed } from "@/lib/oauth/gaps";
+import { ConnectRefusedError } from "@/lib/oauth/callback-error";
+import { mcpFlowNext } from "@/lib/i18n/mcp-default";
 import { vaultDecrypt, vaultEncrypt } from "@/lib/vault";
 import { can } from "@/lib/workspace/roles";
 import { findProvider, type ProviderConfig } from "@/lib/oauth/registry";
@@ -17,6 +20,15 @@ export class NoAdAccountError extends Error {
   constructor() {
     super("no_ad_account");
   }
+}
+
+/** YouTube needs both permissions (upload, and reading which channel it is) and a channel; anything less never works. */
+function refuseUnusableYouTube(token: TokenResult, account: { id: string; noChannel?: boolean }): void {
+  const granted = token.scope?.split(/[\s,]+/);
+  if (granted && !["youtube.upload", "youtube.readonly"].every((s) => granted.includes(`https://www.googleapis.com/auth/${s}`))) {
+    throw new ConnectRefusedError("youtube_permission");
+  }
+  if (account.id === "unknown") throw new ConnectRefusedError(account.noChannel ? "youtube_no_channel" : "youtube_failed");
 }
 
 function base64url(buf: Buffer): string {
@@ -444,7 +456,7 @@ async function exchangeCode(cfg: ProviderConfig, code: string, codeVerifier: str
   return (await res.json()) as TokenResult;
 }
 
-async function fetchProviderAccount(cfg: ProviderConfig, accessToken: string): Promise<{ id: string; name: string; avatarUrl?: string }> {
+async function fetchProviderAccount(cfg: ProviderConfig, accessToken: string): Promise<{ id: string; name: string; avatarUrl?: string; noChannel?: boolean }> {
   // Minimal user lookups per provider so we can show a useful "providerAccountName"
   const ua = process.env.REDDIT_USER_AGENT ?? "gituas/0.9.4";
   const auth = `Bearer ${accessToken}`;
@@ -514,6 +526,8 @@ async function fetchProviderAccount(cfg: ProviderConfig, accessToken: string): P
         id: ch?.id ?? "unknown",
         name: ch?.snippet?.title ?? "youtube",
         avatarUrl: ch?.snippet?.thumbnails?.default?.url ?? undefined,
+        // An answered request with no channel is another thing than a request that failed.
+        noChannel: !ch && r.ok,
       };
     }
   } catch {
@@ -528,7 +542,7 @@ async function fetchProviderAccount(cfg: ProviderConfig, accessToken: string): P
  * ends the connect (NoAdAccountError). A call that fails says nothing about that: the first id of the token exchange stands in, and without
  * one the connect fails. The error carries the status and code only, never TikTok's words.
  */
-async function fetchTikTokAdsAccount(accessToken: string, exchangedId?: string): Promise<{ id: string; name: string }> {
+async function fetchTikTokAdsAccount(accessToken: string, exchangedId?: string): Promise<{ id: string; name: string; others?: number }> {
   const res = await fetch(
     "https://business-api.tiktok.com/open_api/v1.3/oauth2/advertiser/get/?" +
       new URLSearchParams({ app_id: process.env.TIKTOK_ADS_APP_ID ?? "", secret: process.env.TIKTOK_ADS_SECRET ?? "" }).toString(),
@@ -538,7 +552,8 @@ async function fetchTikTokAdsAccount(accessToken: string, exchangedId?: string):
   if (res?.ok && j?.code === 0) {
     const first = j.data?.list?.[0];
     if (first?.advertiser_id == null) throw new NoAdAccountError();
-    return { id: String(first.advertiser_id), name: first.advertiser_name ?? "tiktok ads" };
+    const others = (j.data?.list?.length ?? 1) - 1;
+    return { id: String(first.advertiser_id), name: first.advertiser_name ?? "tiktok ads", ...(others > 0 ? { others } : {}) };
   }
   if (exchangedId) return { id: exchangedId, name: "tiktok ads" };
   throw new Error(`TikTok Ads advertiser lookup failed (http ${res?.status ?? "none"}, code ${String(j?.code).slice(0, 10)})`);
@@ -584,14 +599,17 @@ export async function completeOAuth(provider: OAuthProvider, code: string, state
     await db.oAuthState.delete({ where: { state } });
     // The chooser needs the person's session, so it opens on the domain the connect started from.
     const from = /^https?:\/\//.test(redirectTo) ? new URL(redirectTo).origin : "";
-    return { redirectTo: `${from}/connect/facebook?c=${choice.id}` };
+    // An AI app's connect also keeps its way back, for when the choice has expired and its row is gone.
+    const way = mcpFlowNext(redirectTo) ? new URL(redirectTo, "https://x") : null;
+    return { redirectTo: `${from}/connect/facebook?c=${choice.id}${way ? `&next=${encodeURIComponent(way.pathname + way.search)}` : ""}` };
   }
 
-  const account: { id: string; name: string; avatarUrl?: string } =
+  const account: { id: string; name: string; avatarUrl?: string; noChannel?: boolean; others?: number } =
     provider === "TIKTOK_ADS" ? await fetchTikTokAdsAccount(token.access_token, token.providerUserId) : await fetchProviderAccount(cfg, token.access_token);
   // Instagram's /me lookup can be flaky right after auth — the token exchange
   // already carries the account id, so fall back to it.
   if (account.id === "unknown" && token.providerUserId) account.id = token.providerUserId;
+  if (provider === "YOUTUBE") refuseUnusableYouTube(token, account);
 
   const personId = token.metaUserId ? `meta:${token.metaUserId}` : null;
   await saveCredential(stateRow.tenantId, cfg, token, account, { userId: userId ?? stateRow.userId ?? null, personId });
@@ -609,7 +627,7 @@ async function saveCredential(
   tenantId: string,
   cfg: ProviderConfig,
   token: TokenResult,
-  account: { id: string; name: string; avatarUrl?: string },
+  account: { id: string; name: string; avatarUrl?: string; others?: number },
   who: TrialClaimant = {},
 ): Promise<void> {
   const provider = cfg.provider;
@@ -642,15 +660,16 @@ async function saveCredential(
       actor: "USER",
       action: "integrations.connected",
       reasoning: `Connected ${cfg.label} as ${account.name}.`,
-      metadata: { provider, accountId: account.id },
+      metadata: { provider, accountId: account.id, ...(account.others ? { others: account.others } : {}) },
     },
   });
 
   // Shop automation: create/link the merchant's store and subscribe the account to webhooks.
   if (provider === "META_INSTAGRAM" || (provider === "META_FACEBOOK" && !account.id.startsWith("act_"))) {
-    await connectStore(tenantId, provider, account.id, account.name, who).catch((e) =>
-      console.error("[shop] store connect failed:", e instanceof Error ? e.message : "unknown error"),
-    );
+    await connectStore(tenantId, provider, account.id, account.name, who).catch(async (e) => {
+      console.error("[shop] store connect failed:", e instanceof Error ? e.message : "unknown error");
+      await noteNotSubscribed(tenantId, provider, account.id, account.name);
+    });
   }
 }
 
@@ -692,6 +711,21 @@ export async function loadPageChoice(choiceId: string, userId: string): Promise<
   return choice ? { redirectTo: choice.redirectTo, pages: choicePages(choice.pages) } : null;
 }
 
+/** For the chooser: how many Pages the plan allows, and which are connected already. Unreadable says no cap and none. */
+export async function pageChoiceRoom(choiceId: string, userId: string): Promise<{ cap: number | null; connected: string[] }> {
+  try {
+    const choice = await ownedChoice(choiceId, userId);
+    if (!choice) return { cap: null, connected: [] };
+    const [usage, rows] = await Promise.all([
+      accountUsage(choice.tenantId),
+      db.oAuthCredential.findMany({ where: { tenantId: choice.tenantId, provider: "META_FACEBOOK" }, select: { providerAccountId: true } }),
+    ]);
+    return { cap: usage?.cap ?? null, connected: rows.map((r) => r.providerAccountId).filter((id) => id !== "unknown" && !id.startsWith("act_")) };
+  } catch {
+    return { cap: null, connected: [] };
+  }
+}
+
 /**
  * Connect the Pages the person picked (one or several). Each token is minted fresh from the
  * stored user token for that Page id, so a tampered form can only pick among
@@ -706,12 +740,9 @@ export async function completeFacebookPageChoice(choiceId: string, pageIds: stri
   const chosen = pages.filter((p) => pageIds.includes(p.id));
   if (!chosen.length) return null;
   // All or none: with the chosen Pages over the plan's limit nothing is connected, and the person is
-  // told why. (The choice holds a long-lived user token, so it is dropped here too.)
+  // told why. The choice is kept (it still ends after its ten minutes), so they can untick and try again.
   const room = await accountRoom(choice.tenantId, "META_FACEBOOK", chosen.map((p) => p.id));
-  if (!room.ok) {
-    await db.oAuthPageChoice.delete({ where: { id: choiceId } }).catch(() => undefined);
-    return { redirectTo: choice.redirectTo, limit: room.cap };
-  }
+  if (!room.ok) return { redirectTo: choice.redirectTo, limit: room.cap };
   // Who is connecting, for the one-trial-per-person rule (a failed lookup leaves the Gituas user id alone).
   const metaUserId = await fetchMetaUserId(userToken);
   const who = { userId, personId: metaUserId ? `meta:${metaUserId}` : null };

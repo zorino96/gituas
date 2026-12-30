@@ -5,6 +5,7 @@ import { openOrder } from "@/lib/orders/auto";
 import { aiFor } from "@/lib/ai/for-store";
 import { allowanceOf } from "@/lib/ai/meter";
 import { noticeRequired, tellBuyer } from "./ai-notice";
+import { pausedFor } from "./broken";
 import { buyerMediaOn, canAsk, flagStickersAfter, isPaper, MEDIA_WAIT_MS, settleSticker, storedMedia, subjectOf, takeTurn, TEXT_WAIT_MS, wordsOf, type Turn } from "./buyer-media";
 import { classifyText } from "./classify";
 import { cityIn } from "@/lib/orders/cities";
@@ -116,6 +117,20 @@ export async function processMessage(messageId: string, opts: { delay?: boolean;
   const sender = msg.authorId ?? msg.externalThreadId;
   if (msg.channelType === "DM" && sender && buyerMediaOn(tenantId)) await flagStickersAfter(msg, sender).catch(() => {});
   await import("@/lib/billing/ai-room").then((m) => m.noteAiRoom(tenantId, { short: !!carry.short })).catch(() => {});
+}
+
+/** How often a message the AI could not label is read again before it goes to the owner. */
+export const AI_TRIES = 3;
+
+/**
+ * The AI did not answer for this message: it is left for a later try (retake.ts takes "ai_wait_N" up again). False once the
+ * tries are used: then it goes to the owner.
+ */
+async function waitForAi(msg: { id: string; outcomeReason: string | null }): Promise<boolean> {
+  const tried = Number(/^ai_wait_(\d)$/.exec(msg.outcomeReason ?? "")?.[1] ?? 0);
+  if (tried >= AI_TRIES) return false;
+  await finish(msg.id, "SKIPPED", `ai_wait_${tried + 1}`);
+  return true;
 }
 
 /** A message the AI could not label: said plainly when the AI is used up (no allowance and no balance), so the owner knows why it waits. */
@@ -284,7 +299,7 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
   const plan = await planInForce(store);
   const gateInput: GateInput = {
     now,
-    store,
+    store: { ...store, pausedReason: pausedFor(store.pausedReason, platform) },
     self: { ids: [store.fbPageId, store.igUserId].filter((x): x is string => !!x), username: platform === "META_INSTAGRAM" ? store.igUsername : null },
     author: { id: msg.authorId, name: msg.authorHandle },
     post,
@@ -330,8 +345,10 @@ async function planComment(msg: Msg, classify: Classify, carry: Carry, samePostI
   if (!c) {
     const why = await unlabelledReason(store);
     carry.short = why === "ai_limit";
+    // The AI did not answer (not used up): read again in a while (retake.ts).
+    if (!past && why === "unclear" && (msg.content ?? "").trim() && (await waitForAi(msg))) return [];
     // Past the limits nothing but a rule could have acted, and no rule acts without a label: it ends as the gate said.
-    await finish(msg.id, past ? "SKIPPED" : "FLAGGED", past ? past.reason : why);
+    await finish(msg.id, past ? "SKIPPED" : "FLAGGED", past ? past.reason : why === "unclear" && (msg.content ?? "").trim() ? "needs_you" : why);
     return [];
   }
   // Outside Iraq a writer who asks to be left alone gets nothing automatic, and the owner sees it (rules/optout.ts).
@@ -456,25 +473,22 @@ async function boundProduct(storeId: string, senderId: string, now: Date) {
 const productNames = (storeId: string) => db.product.findMany({ where: { storeId, active: true }, select: { id: true, name: true } });
 
 /**
- * Messenger/Instagram, for a buyer who got a card: the product this message names, else the one their chat moved to since
- * that card, else the card's. A buyer who got no card is left without a product, unless `noCard` (buyer-media.ts is on):
- * then, as on WhatsApp, the product of their newest message of the last 7 days that had one (a shared post of the shop's).
+ * Messenger/Instagram: the product this message names, else the one the buyer's chat moved to since the card we sent them, else
+ * the card's. A buyer who got no card is answered for the product they name; where `noCard` (buyer-media.ts is on) also for the
+ * product of their newest message of the last 7 days that had one (a shared post of the shop's), as on WhatsApp.
  */
 async function metaProduct(storeId: string, platform: ShopPlatform, senderId: string, text: string, now: Date, noCard = false) {
   const card = await boundProduct(storeId, senderId, now);
-  if (!card && !noCard) return null;
   const lastSince = () =>
     db.conversationMessage.findFirst({
       where: { storeId, platform, channelType: "DM", authorId: senderId, boundProductId: { not: null }, createdAt: { gt: card?.sentAt ?? new Date(now.getTime() - PRIVATE_REPLY_WINDOW) } },
       orderBy: { createdAt: "desc" },
       select: { boundProductId: true },
     });
-  const older = card ? null : await lastSince();
-  if (!card && !older) return null;
   const named = productNamedIn(text, await productNames(storeId));
   if (named) return loadProduct(named);
-  const last = card ? await lastSince() : older;
-  return (await loadProduct(last?.boundProductId ?? null)) ?? card?.product ?? null;
+  if (!card && !noCard) return null;
+  return (await loadProduct((await lastSince())?.boundProductId ?? null)) ?? card?.product ?? null;
 }
 
 /**
@@ -598,6 +612,10 @@ async function planRulesDm(msg: Msg, senderId: string, classify: Classify, carry
   if (!flag && !rule.reply && !c) {
     flag = await unlabelledReason(store);
     carry.short = flag === "ai_limit";
+    if (flag === "unclear" && text) {
+      if (await waitForAi(msg)) return [];
+      flag = "needs_you";
+    }
   }
   await finish(msg.id, specs.length ? "AUTO_REPLIED" : flag ? "FLAGGED" : "SKIPPED", flag ?? (specs.length ? null : "rules_only"), data);
   return ids;
@@ -619,12 +637,13 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     sentToday(store.id, now),
   ]);
   const plan = await planInForce(store);
-  const g = gateDm({ store, threadPaused: paused > 0, sentToday: sent, dailyCap: dailyCap(plan.own, store.dailyCap, plan.ai) });
+  const g = gateDm({ store: { ...store, pausedReason: pausedFor(store.pausedReason, platform) }, threadPaused: paused > 0, sentToday: sent, dailyCap: dailyCap(plan.own, store.dailyCap, plan.ai) });
   if (!g.ok) {
     // Outside Iraq the bot stays out, but a cancel written meanwhile is not lost: the owner finds it on their pile and on the order.
     const cancelled = g.reason === "thread_paused" && noticeRequired(store.tenant.region) ? await cancelWhileResting(msg, senderId, payload, now) : null;
     if (cancelled) await finish(msg.id, "FLAGGED", "needs_you", { commentType: "ORDER", boundProductId: cancelled.productId });
-    else await finish(msg.id, "SKIPPED", g.reason);
+    // A buyer past the day's replies waits for the owner: counted with "needs you".
+    else await finish(msg.id, g.reason === "daily_cap" ? "FLAGGED" : "SKIPPED", g.reason);
     return [];
   }
 
@@ -872,6 +891,13 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     return [];
   }
 
+  // The AI did not answer and no rule of the owner's did: nothing is sent yet, the message is read again (retake.ts).
+  let unread = false;
+  if (!c && text && !said && !paper && !rule.reply && !rule.flag && (await unlabelledReason(store)) === "unclear") {
+    if (await waitForAi(msg)) return [];
+    unread = true;
+  }
+
   let answer: string | null = null;
   let waButtons: ReturnType<typeof orderButtons> | undefined;
   // Outside Iraq: the answer is the order's summary (remembered, for a "yes" after the owner wrote by hand).
@@ -1002,6 +1028,8 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   // The buyer is asking about something sold out (the whole product, or a size or colour they name): the owner sees it, whatever the model said.
   else if (c && SMART_TYPES.includes(c.type) && flag !== "unclear" && product && (noPrice || fullySoldOut(product) || soldOutLabelIn(text, product.variants))) flag = "needs_you";
   if (owed && !flag) flag = "needs_you";
+  // Read as often as it will be and still no label: the owner takes it, not "unclear" (the buyer's words were never read).
+  if (unread && flag === "unclear") flag = "needs_you";
   // A picture that was not read because the AI is used up waits for that reason.
   if (!text && !shared && !product && store.aiReplies && turn?.media.some((m) => m.stored.kind === "image")) carry.short = !!(await smartShortage(store));
   // No product card is not why this one waits when the AI, which answers without a card, is used up.

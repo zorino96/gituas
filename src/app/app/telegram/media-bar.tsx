@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { MapPin, Paperclip, X } from "lucide-react";
 
 import { useLang } from "@/lib/i18n/client";
+import { uploadReason } from "@/lib/i18n/screens-fix-words";
 import { telegramWords } from "@/lib/i18n/telegram";
 import { telegramSendWords } from "@/lib/i18n/telegram-send";
 import type { ReplyKind } from "@/lib/shop/quick-replies";
@@ -60,8 +61,8 @@ export function MediaBar({ chatId, onSent }: { chatId: string; onSent: () => voi
       const path = `${folder.prefix}${kind === "document" ? "chat-doc/" : ""}tg-${Date.now()}.${ext}`;
       const blob = await upload(path, f, { access: "public", handleUploadUrl: "/api/app/upload", contentType: f.type });
       setFile({ url: blob.url, kind, name: f.name, src: kind === "image" ? URL.createObjectURL(f) : "" });
-    } catch {
-      setError(sw.errors.uploadFailed);
+    } catch (e) {
+      setError(uploadReason(e, lang) ?? sw.errors.uploadFailed);
     } finally {
       setBusy(false);
       if (input.current) input.current.value = "";

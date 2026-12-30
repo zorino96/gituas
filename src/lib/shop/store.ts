@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { claimLaunchPromo } from "@/lib/billing/promo";
 import { claimTrial, type TrialClaimant } from "@/lib/billing/free-trial";
+import { noteAccountMoved, noteNotSubscribed } from "@/lib/oauth/gaps";
+import { afterReconnect } from "./broken";
 import { accountFor, subscribeWebhooks, type MetaPlatform } from "./meta-client";
 
 type StoreSlots = { id: string; fbPageId: string | null; igUserId: string | null };
@@ -24,7 +26,7 @@ export function slotToClear(platform: MetaPlatform): { fbPageId: null } | { igUs
 
 /**
  * Called after a Page or Instagram credential is saved. It creates or links the
- * merchant's store, clears a token pause, and subscribes the account to
+ * merchant's store, clears the token pause of this side only, and subscribes the account to
  * webhooks. It never throws into the connect
  * flow; the caller catches.
  */
@@ -45,30 +47,36 @@ export async function connectStore(
   const slot = platform === "META_FACEBOOK" ? { fbPageId: accountId } : { igUserId: accountId };
   const extra = platform === "META_INSTAGRAM" ? { igUsername: accountName.replace(/^@/, "") } : {};
 
-  let store = await db.store.findFirst({ where: slot, select: { id: true, tenantId: true, fbPageId: true, igUserId: true } });
+  const SELECT = { id: true, tenantId: true, fbPageId: true, igUserId: true, pausedReason: true } as const;
+  let store = await db.store.findFirst({ where: slot, select: SELECT });
   if (store && store.tenantId !== tenantId) {
     // the newest connection wins: whoever connected this account last (they can log into it) now owns it for automation
     await db.store.update({ where: { id: store.id }, data: slotToClear(platform) });
+    await noteAccountMoved(store.tenantId, tenantId, platform, accountId, accountName);
     store = null;
   }
   if (!store) {
     const stores = await db.store.findMany({ where: { tenantId }, select: { id: true, fbPageId: true, igUserId: true } });
     const target = pickStoreForAccount(stores, platform);
     store = target
-      ? await db.store.update({ where: { id: target }, data: { ...slot, ...extra }, select: { id: true, tenantId: true, fbPageId: true, igUserId: true } })
+      ? await db.store.update({ where: { id: target }, data: { ...slot, ...extra }, select: SELECT })
       : await db.store.create({
           // A workspace that redeemed a test code keeps having no limits: its new shops are born UNLIMITED.
           data: { tenantId, name: accountName, ...slot, ...extra, ...(tenant.unlimited ? { plan: "UNLIMITED" as const } : {}) },
-          select: { id: true, tenantId: true, fbPageId: true, igUserId: true },
+          select: SELECT,
         });
     // A brand-new shop may get the launch offer (the first three new shops: Pro free for a week).
     if (!target && !tenant.unlimited) await claimLaunchPromo(tenantId, store.id);
   }
-  await db.store.update({ where: { id: store.id }, data: { pausedReason: null, ...extra } });
+  await db.store.update({ where: { id: store.id }, data: { pausedReason: afterReconnect(store.pausedReason, platform), ...extra } });
 
   const acc = await accountFor(store, platform);
-  if (acc && (await subscribeWebhooks(acc)).ok) {
-    await db.store.update({ where: { id: store.id }, data: { webhooksAt: new Date() } });
+  if (acc) {
+    let subscribed = (await subscribeWebhooks(acc)).ok;
+    // A timeout or a passing refusal: once more, and then the person is told (without this nothing ever arrives).
+    if (!subscribed) subscribed = (await subscribeWebhooks(acc)).ok;
+    if (subscribed) await db.store.update({ where: { id: store.id }, data: { webhooksAt: new Date() } });
+    else await noteNotSubscribed(tenantId, platform, accountId, accountName);
   }
   return store.id;
 }

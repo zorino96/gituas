@@ -12,6 +12,7 @@ import { can } from "@/lib/workspace/roles";
 import { feeCurrency, shopCurrency } from "@/lib/workspace/outside";
 import { noticeRequired } from "@/lib/shop/ai-notice";
 import { cleanSamples, parsePrice, toWesternDigits } from "@/lib/shop/forms";
+import { sampleProblem, SAMPLE_CHARS_MAX, SAMPLES_MAX } from "@/lib/i18n/screens-fix-words";
 import { accountFor, fetchPostCreatedAt } from "@/lib/shop/meta-client";
 import { AUTO_PER_DAY, isShopAutoMode } from "@/lib/shop/autopilot-plan";
 import { localToUtc } from "@/lib/merchant/schedule";
@@ -143,7 +144,12 @@ export async function saveTemplateAction(
   if (r.error !== undefined) return { ok: false, error: r.error };
   const name = Array.from(input.name.trim()).slice(0, 40).join("");
   if (!name) return { ok: false, error: r.m.templateName };
-  const data = { name, publicSamples: cleanSamples(input.publicSamples), thanksSamples: cleanSamples(input.thanksSamples), dmGreeting: !!input.dmGreeting, whatsappAlways: !!input.whatsappAlways };
+  // Refused whole, never cut: a shortened reply would reach buyers while the screen says "Saved".
+  const lang = await getLang();
+  const problem = sampleProblem(lang, "questions", input.publicSamples) ?? sampleProblem(lang, "thanks", input.thanksSamples);
+  if (problem) return { ok: false, error: problem };
+  const keep = (xs: string[]) => cleanSamples(xs, SAMPLES_MAX, SAMPLE_CHARS_MAX);
+  const data = { name, publicSamples: keep(input.publicSamples), thanksSamples: keep(input.thanksSamples), dmGreeting: !!input.dmGreeting, whatsappAlways: !!input.whatsappAlways };
   let id = templateId;
   if (id) {
     const owned = await db.automationTemplate.findFirst({ where: { id, storeId: r.store.id }, select: { id: true } });

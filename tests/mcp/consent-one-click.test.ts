@@ -15,7 +15,9 @@ const h = vi.hoisted(() => ({
   connected: false,
   telegram: false,
   redirected: [] as string[],
+  gaps: [] as unknown[],
 }));
+vi.mock("@/lib/oauth/gaps", () => ({ connectGaps: async () => h.gaps }));
 
 vi.mock("@/auth", () => ({ auth: async () => (h.userId ? { user: { id: h.userId } } : null) }));
 vi.mock("next/headers", () => ({
@@ -81,7 +83,7 @@ beforeEach(() => {
   h.userId = "u1";
   h.rows = [{ tenantId: "t1", role: "OWNER", tenant: { name: "Shop", kindChosen: true } }];
   h.jar.clear(); h.setOpts.length = 0; h.deleted.length = 0; h.issued.length = 0; h.remembered.length = 0;
-  h.connected = false; h.telegram = false; h.redirected.length = 0;
+  h.connected = false; h.telegram = false; h.redirected.length = 0; h.gaps = [];
   process.env.TELEGRAM_ENABLED = "1"; delete process.env.TELEGRAM_TENANTS;
   resetSpentPending();
 });
@@ -344,5 +346,21 @@ describe("the page after the click: connect first when nothing is connected", ()
     expect(await page()).toEqual({ auto: false, form: true });
     expect((await autoConsentAction(fields)).ok).toBe(false);
     expect(h.issued).toHaveLength(0);
+  });
+});
+
+describe("a connect that did not give everything (entry audit E7)", () => {
+  it("shows the Allow page with what is missing instead of going back by itself", async () => {
+    h.connected = true;
+    h.jar.set(PENDING_COOKIE, signPending(consentRequestHash(base)));
+    expect(await page()).toEqual({ auto: true, form: false });
+    h.gaps = [{ provider: "META_FACEBOOK", accountId: "p1", name: "Moon Shop", missing: ["messages"], notSubscribed: false, movedAway: false, movedHere: false, otherAdAccounts: 0 }];
+    expect(await page()).toEqual({ auto: false, form: true });
+    expect(find(await AuthorizePage({ searchParams: Promise.resolve(base) }), ConsentForm)!.gaps).toEqual(h.gaps);
+  });
+
+  it("says beforehand that the first connect goes straight back", async () => {
+    h.jar.set(PENDING_COOKIE, signPending(consentRequestHash(base)));
+    expect(find(await AuthorizePage({ searchParams: Promise.resolve(base) }), ConsentForm)!.returnsByItself).toBe(true);
   });
 });

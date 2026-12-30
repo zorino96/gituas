@@ -85,6 +85,14 @@ describe("a carousel reaches every platform in order", () => {
     expect(r).toMatchObject([{ target: "IG", ok: false, pending: true, error: m.igProcessing }]);
   });
 
+  it("the items of a carousel whose videos are not ready are parked with their caption", async () => {
+    const carousel = { children: ["c1", "c2"], caption: "New collection" };
+    igPublish.mockResolvedValue({ ok: false, error: "still processing", pending: { containerId: "c1", accountId: "ig-acc", carousel } });
+    park.mockResolvedValue(true);
+    expect(await publishForWorkspace(ws, post({ targets: ["IG"] }), en)).toMatchObject([{ target: "IG", pending: true, containerId: "c1" }]);
+    expect(park).toHaveBeenCalledWith(expect.objectContaining({ tenantId: "t1", igUserId: "ig-acc", containerId: "c1", carousel }));
+  });
+
   it("TikTok gets every photo from the verified media origin, in order, as one photo post", async () => {
     const tt = { privacy: "SELF_ONLY", allowComment: true, allowDuet: false, allowStitch: false, commercial: false, yourBrand: false, branded: false };
     const r = await publishForWorkspace(ws, post({ targets: ["TT"], tiktok: tt }), en);

@@ -11,7 +11,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     const conns = await loadConnections(ws.id);
     return { conns, ...(await loadConversations(ws.id, conns)) };
   });
-  const { orderBuyers, flags } = await chatMarks(ws.id, conversations);
+  const { orderBuyers, flags, silent, smartOff } = await chatMarks(ws.id, conversations);
   return (
     <>
     <AccountSwitcher lists={{ FB: lists.META_FACEBOOK, IG: lists.META_INSTAGRAM }} selected={{ FB: conns.META_FACEBOOK.accountId, IG: conns.META_INSTAGRAM.accountId }} />
@@ -25,6 +25,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       initial={conversations}
       orderBuyers={orderBuyers}
       flags={flags}
+      silent={silent}
+      smartOff={smartOff}
       unreadable={unreadable}
       errors={errors}
       whatsappPath={ws.whatsappNumber ? `/w/${ws.slug}` : null}

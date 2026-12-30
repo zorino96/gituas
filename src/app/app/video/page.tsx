@@ -7,7 +7,7 @@ import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { aiFor } from "@/lib/ai/for-store";
 import { allowanceOf } from "@/lib/ai/meter";
 import { rendersLeft } from "@/lib/ai/render-spend";
-import { isVideoDue } from "@/lib/advideo/auto";
+import { isVideoDue, videoStopped } from "@/lib/advideo/auto";
 import { creditsOf } from "@/lib/advideo/credits";
 import { parseVideoAutoPlan } from "@/lib/advideo/plan";
 import { ownerWaitNote } from "@/lib/advideo/wait-note";
@@ -20,6 +20,8 @@ import { loadMarketNotes, readTodaysBrief } from "@/lib/advideo/strategy";
 import { ordersByPost } from "@/lib/orders/audience";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
+import { sideNames } from "@/lib/i18n/bot-fix-words";
+import { brokenSides } from "@/lib/shop/broken";
 import type { StorePlan } from "@/lib/shop/plans";
 import { loadProfile } from "@/lib/shop/profile";
 import { loadShopState } from "@/lib/shop/state";
@@ -36,7 +38,11 @@ export const dynamic = "force-dynamic";
 // Starting a video runs its script and voice after the answer is sent (next/server after()); this is the room it has.
 export const maxDuration = 60;
 
-export default async function VideoPage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
+/** The newest videos shown at first; "older videos" adds as many again. */
+const VIDEOS_SHOWN = 30;
+const VIDEOS_MAX = 3000;
+
+export default async function VideoPage({ searchParams }: { searchParams: Promise<{ store?: string; videos?: string }> }) {
   const ws = await requireWorkspace();
   if (!adVideoEnabled() || ws.kind !== "MERCHANT") redirect("/app");
   const t = dict(await getLang());
@@ -64,8 +70,9 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
     );
   }
   const { store } = state;
+  const shown = Math.min(VIDEOS_MAX, Math.max(VIDEOS_SHOWN, Math.trunc(Number(sp.videos) || 0)));
   const [jobs, allow, refs, plan, notes, aiState, profile] = await Promise.all([
-    db.adVideo.findMany({ where: { tenantId: ws.id, storeId: store.id }, orderBy: { createdAt: "desc" }, take: 30 }),
+    db.adVideo.findMany({ where: { tenantId: ws.id, storeId: store.id }, orderBy: { createdAt: "desc" }, take: shown }),
     allowances(ws.id),
     listRefs(ws.id, store.id),
     readTodaysBrief(ws.id, store.id),
@@ -74,6 +81,8 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
     // What the page is for (it never throws): a page that grows or earns from its content opens on a story, the others on an ad.
     loadProfile(store.id),
   ]);
+  // Only a full page can be hiding older videos, so only then are they counted.
+  const videoTotal = jobs.length === shown ? await db.adVideo.count({ where: { tenantId: ws.id, storeId: store.id } }) : jobs.length;
   const productName = new Map(state.products.map((p) => [p.id, p.name]));
   const storeLang = videoLangOf(store.videoLang);
   // A story costs about twice an ad: with no monthly count the form and the daily card must know what the credit pays for as STORIES.
@@ -82,12 +91,14 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
   const dailyStory = dailyPlan ? dailyPlan.kind === "story" : kindForGoal(profile?.goal ?? null) === "story" && !!storyConceptOf(profile);
   const storyLeft = allow.byCredit ? await rendersLeft(ws.id, "story").catch(() => null) : null;
   const noStory = dailyStory && storyLeft === 0;
+  // The connected sides Meta refuses (lib/shop/broken.ts): named on the daily card.
+  const refused = brokenSides(store.pausedReason).filter((side) => (side === "META_FACEBOOK" ? store.fbPageId : store.igUserId));
   // Why the daily video has made nothing today, when it is late (nothing is stored about a skipped day: this reads the same limits the engine does).
   const hold = autoHold({
     mode: store.videoAutoMode,
     tier: store.videoAutoTier === "PRO" ? "PRO" : "LITE",
     due: isVideoDue(store, Date.now(), zoneOf(ws)),
-    paused: !!store.pausedReason,
+    paused: await videoStopped({ ...store, tenantId: ws.id }, dailyPlan),
     hasVoice: storeLang === "ckb" || providersFor(storeLang).length > 0,
     allowances: noStory ? { LITE: { ...allow.LITE, left: 0 }, PRO: { ...allow.PRO, left: 0 } } : { LITE: allow.LITE, PRO: allow.PRO },
     byCredit: allow.byCredit,
@@ -176,9 +187,11 @@ export default async function VideoPage({ searchParams }: { searchParams: Promis
       auto={{ mode: store.videoAutoMode, tier: store.videoAutoTier === "PRO" ? "PRO" : "LITE", hour: store.videoAutoHour, lang: storeLang }}
       dailyPlan={dailyPlan}
       autoHold={hold}
+      refused={refused.length ? sideNames(await getLang(), refused) : undefined}
       defaultLang={storeLang}
       defaultKind={kindForGoal(profile?.goal ?? null)}
       jobs={views}
+      older={videoTotal > views.length ? { total: videoTotal, href: shown < VIDEOS_MAX ? `/app/video?store=${encodeURIComponent(store.id)}&videos=${shown + VIDEOS_SHOWN}` : null } : null}
       configure={can(ws.role, "configure")}
       workspaceId={ws.id}
       ytPrivate={isSoon("youtube_public")}

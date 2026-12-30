@@ -150,7 +150,7 @@ describe("Instagram carousel", () => {
     expect(paths()).not.toContain("media_publish");
   });
 
-  it("video children still processing when the polls run out do not lose the post: the carousel is made and parked", async () => {
+  it("video children still processing when the polls run out: the items are parked, and no carousel is made from an unfinished video (Instagram fails it)", async () => {
     wireMedia((id) => (id === "c1" ? "IN_PROGRESS" : "FINISHED"));
     answers["/car1"] = () => json({ status_code: "IN_PROGRESS" });
     const items = [
@@ -158,7 +158,8 @@ describe("Instagram carousel", () => {
       { mediaUrl: img(2), mediaType: "IMAGE" as const },
     ];
     const r = await timed(() => publishToInstagram("t1", { caption: "c", mediaUrl: vid(1), mediaType: "VIDEO", items }));
-    expect(r).toMatchObject({ ok: false, pending: { containerId: "car1" } });
+    expect(r).toMatchObject({ ok: false, pending: { containerId: "c1", accountId: "123", carousel: { children: ["c1", "c2"], caption: "c" } } });
+    expect(calls.filter((c) => c.body.get("media_type") === "CAROUSEL")).toHaveLength(0);
     // The whole publish stays inside the single poll budget (children and container together).
     expect(paths().filter((p) => /^c\d|^car/.test(p)).length).toBeLessThanOrEqual(9 + 1);
   });

@@ -288,7 +288,15 @@ export async function publishToInstagram(
           }),
         );
       }
-      // Videos still processing are not an error: the carousel container is made all the same and waits for them (parked below).
+      // A carousel made from a video that is still processing ends in ERROR (both that had to wait did, December 2026). So its
+      // items are parked, and the every-minute cron makes the carousel once they are all ready.
+      if (waiting.size) {
+        return {
+          ok: false,
+          error: `Instagram container ${childIds[0]} still processing — retry the publish shortly`,
+          pending: { containerId: childIds[0], accountId: cred.igUserId, carousel: { children: childIds, caption: content.caption.slice(0, 2200) } },
+        };
+      }
       const made = await post(`${cred.igUserId}/media`, {
         media_type: "CAROUSEL",
         children: childIds.join(","),
@@ -299,7 +307,7 @@ export async function publishToInstagram(
       if (!made.ok || !madeJson?.id) {
         return {
           ok: false,
-          error: `Instagram carousel container ${made.status}: ${apiErrorText(madeJson)}${waiting.size ? " (a video was still processing)" : ""}`,
+          error: `Instagram carousel container ${made.status}: ${apiErrorText(madeJson)}`,
         };
       }
       containerId = String(madeJson.id);

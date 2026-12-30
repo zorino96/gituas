@@ -8,6 +8,8 @@ import { useLang } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import type { McpScope } from "@/lib/mcp/tokens";
 import { safeNext } from "@/lib/safe-next";
+import { useInAppBrowser } from "@/app/login/in-app";
+import { OpenInBrowser } from "@/app/login/open-in-browser";
 import { beginConsentAction } from "./actions";
 
 /**
@@ -36,7 +38,9 @@ export function SignInStep({
   const w = words.consent;
   const sc = words.scopes;
   const safe = callbackUrl && safeNext(callbackUrl, "") === callbackUrl ? callbackUrl : null;
-  const withGoogle = googleEnabled && !!safe;
+  // Google refuses to sign anyone in inside another app's browser: there the person is offered the real one instead.
+  const inApp = useInAppBrowser();
+  const withGoogle = googleEnabled && !!safe && !inApp;
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
 
@@ -69,6 +73,7 @@ export function SignInStep({
       </div>
       <p className="gm-hint" style={{ margin: 0 }}>{w.signInHint(clientName)}</p>
       {failed && <p className="gm-err">{w.badRequest}</p>}
+      {googleEnabled && !!safe && inApp && <OpenInBrowser />}
       {withGoogle && (
         <button type="button" className="gm-btn block" disabled={pending} onClick={() => go("google")}>
           <span className="gm-g" aria-hidden="true">G</span> {w.googleAllow(clientName)}

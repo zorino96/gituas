@@ -7,7 +7,7 @@ import { Check } from "lucide-react";
 import { useLang, useT } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import type { ConnectedKey, ConsentConnections } from "@/lib/mcp/consent-connections";
-import { connectErrorNotice } from "@/app/app/assistant/chat-connect-error";
+import { connectNotice } from "@/lib/oauth/notice";
 import { TikTokSoonChip } from "@/components/soon-chip";
 import { chooseWorkspaceAction, startConnectAction } from "./actions";
 
@@ -46,7 +46,8 @@ export function ConnectStep({
   /** The code the platform round trip came back with: a known one gets its own sentence. */
   errorCode?: string;
 }) {
-  const w = mcpWords(useLang()).consent;
+  const lang = useLang();
+  const w = mcpWords(lang).consent;
   const all = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -76,7 +77,7 @@ export function ConnectStep({
   const nothing = Object.keys(mine).length === 0 && !telegram?.[tenantId];
   // Only the error that came back with the page (not a refusal from a button pressed since) has a code.
   const [pressed, setPressed] = useState(false);
-  const notice = errorCode ? connectErrorNotice(errorCode, all) : null;
+  const notice = errorCode ? connectNotice(errorCode, lang, all) : null;
   const failedByCode = !pressed;
 
   function askForBox() {

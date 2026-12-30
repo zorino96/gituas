@@ -7,8 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ audit: [] as Record<string, any>[] }));
 const db = vi.hoisted(() => ({
-  auditLog: { create: vi.fn() },
-  store: { findFirst: vi.fn(), updateMany: vi.fn(), update: vi.fn() },
+  auditLog: { create: vi.fn(), findFirst: vi.fn() },
+  store: { findFirst: vi.fn(), findMany: vi.fn(), updateMany: vi.fn(), update: vi.fn() },
   oAuthCredential: { upsert: vi.fn() },
 }));
 const cloud = vi.hoisted(() => ({ exchangeCode: vi.fn(), phoneInfo: vi.fn(), registerNumber: vi.fn(), subscribeApp: vi.fn() }));
@@ -40,6 +40,7 @@ beforeEach(() => {
   process.env.WHATSAPP_APP_SECRET = "secret";
   db.auditLog.create.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => void h.audit.push(data));
   db.store.findFirst.mockResolvedValue({ id: "s1" });
+  db.store.findMany.mockResolvedValue([]);
   db.store.updateMany.mockResolvedValue({ count: 0 });
   db.store.update.mockResolvedValue({});
   db.oAuthCredential.upsert.mockResolvedValue({});
@@ -76,5 +77,13 @@ describe("the ownership confirmation on a WhatsApp connect", () => {
     expect(html).toContain(en.settings.authorityAck.replace(/'/g, "&#x27;"));
     expect(html.indexOf('type="checkbox"')).toBeLessThan(html.indexOf(`>${en.wa.connect}<`));
     expect(html).not.toMatch(/type="checkbox"[^>]*checked/);
+  });
+});
+
+describe("a number that another workspace held", () => {
+  it("is told to that workspace", async () => {
+    db.store.findMany.mockResolvedValue([{ tenantId: "old" }]);
+    expect(await connectWhatsAppAction({ ...signup, ack: true })).toEqual({ ok: true });
+    expect(h.audit.filter((d) => d.action === "integrations.account_moved_away")).toEqual([expect.objectContaining({ tenantId: "old", metadata: { provider: "META_WHATSAPP", accountId: "222222" } })]);
   });
 });

@@ -13,6 +13,7 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import { authorizeCallbackUrl, authorizeSignupUrl, consentWorkspaces, parseAuthorize, rememberedWorkspaceId } from "@/lib/mcp/consent";
 import { tiktokConnectSoon } from "@/lib/platform/tiktok-soon";
 import { consentConnections } from "@/lib/mcp/consent-connections";
+import { connectGaps } from "@/lib/oauth/gaps";
 import { mcpEnabled } from "@/lib/mcp/flags";
 import { consentRequestHash, PENDING_COOKIE, pendingIsValid } from "@/lib/mcp/pending-consent";
 import { WA_APP_ID, WA_CONFIG_ID, WA_GRAPH } from "@/lib/whatsapp/cloud";
@@ -83,6 +84,9 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
       const telegram: Record<string, boolean> = Object.fromEntries(
         await Promise.all(workspaces.map(async (x) => [x.id, await hasTelegramBot(x.id)] as const)),
       );
+      const pressed = !sp.error && pendingIsValid((await cookies()).get(PENDING_COOKIE)?.value, consentRequestHash(sp));
+      // What the connect just made did not give is shown before the person goes back, not after.
+      const gapsOfOne = workspaces.length === 1 ? await connectGaps(workspaces[0].id) : [];
       if (
         // One click: this person pressed "continue and allow" for exactly this request a moment ago and has one workspace.
         // Several workspaces, a platform round trip coming back with an error, or no (valid) cookie show the normal Allow page.
@@ -90,14 +94,15 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
         // The cookie stays unused there, so a connect that works finishes by itself.
         workspaces.length === 1 &&
         (Object.keys(connections[workspaces[0].id] ?? {}).length > 0 || telegram[workspaces[0].id]) &&
-        !sp.error &&
-        pendingIsValid((await cookies()).get(PENDING_COOKIE)?.value, consentRequestHash(sp))
+        gapsOfOne.length === 0 &&
+        pressed
       ) {
         body = <AutoConsent fields={fields} clientName={req.clientName} host={host} />;
       } else {
         // After a platform sends the person back, the workspace they were working in is the one shown.
         const active = (await currentWorkspace().catch(() => null))?.id ?? "";
         const initial = workspaces.some((x) => x.id === active) ? active : workspaces[0].id;
+        const gaps = workspaces.length === 1 ? gapsOfOne : await connectGaps(initial);
         const tiktokSoon: Record<string, boolean> = Object.fromEntries(
           await Promise.all(workspaces.map(async (x) => [x.id, await tiktokConnectSoon(x.id).catch(() => true)] as const)),
         );
@@ -116,6 +121,11 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
             wa={WA_CONFIG_ID ? { appId: WA_APP_ID, configId: WA_CONFIG_ID, version: WA_GRAPH } : null}
             connectFailed={!!sp.error}
             connectError={typeof sp.error === "string" ? sp.error : undefined}
+            gaps={gaps}
+            // A reconnect goes into the workspace being worked in, so the button is offered only when that is the one shown.
+            gapsNext={initial === active ? authorizeCallbackUrl(sp) : null}
+            // With nothing connected yet, the first connect finishes the whole request by itself: said before it happens.
+            returnsByItself={pressed && workspaces.length === 1 && Object.keys(connections[initial] ?? {}).length === 0 && !telegram[initial]}
           />
         );
       }

@@ -8,12 +8,15 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import type { ConsentConnections } from "@/lib/mcp/consent-connections";
 import { imitatedBrand } from "@/lib/mcp/client-trust";
 import type { McpScope } from "@/lib/mcp/tokens";
+import { GapNotes } from "@/app/connect/gap-notes";
+import { ENTRY_WORDS } from "@/lib/i18n/entry-fix-words";
+import type { ConnectGap } from "@/lib/oauth/gaps";
 import { decideAction } from "./actions";
 import { ConnectStep } from "./connect-step";
 
 /** Allow / Deny. On success the browser goes to the app's own address (it may be an app scheme, so not a server redirect). */
 export function ConsentForm({
-  fields, clientName, host, scopes, workspaces, initialTenantId, activeId, connections, telegram, tiktokSoon, wa, connectFailed, connectError,
+  fields, clientName, host, scopes, workspaces, initialTenantId, activeId, connections, telegram, tiktokSoon, wa, connectFailed, connectError, gaps = [], gapsNext = null, returnsByItself = false,
 }: {
   fields: Record<string, string>;
   clientName: string;
@@ -33,8 +36,14 @@ export function ConsentForm({
   connectFailed?: boolean;
   /** The opaque ?error= code a platform round trip came back with (shown as its own sentence). */
   connectError?: string;
+  /** What a connect did not give, in the workspace shown first, and where its reconnect button comes back to. */
+  gaps?: ConnectGap[];
+  gapsNext?: string | null;
+  /** The first connect finishes this request by itself. */
+  returnsByItself?: boolean;
 }) {
-  const words = mcpWords(useLang());
+  const lang = useLang();
+  const words = mcpWords(lang);
   const w = words.consent;
   const sc = words.scopes;
   const [tenantId, setTenantId] = useState(initialTenantId ?? workspaces[0]?.id ?? "");
@@ -89,6 +98,9 @@ export function ConsentForm({
           ))}
         </ul>
       </div>
+
+      {tenantId === (initialTenantId ?? workspaces[0]?.id) && <GapNotes gaps={gaps} lang={lang} next={gapsNext} />}
+      {returnsByItself && <p className="gm-hint" style={{ margin: 0 }}>{ENTRY_WORDS[lang].returnsByItself(clientName)}</p>}
 
       {connections && (
         <ConnectStep

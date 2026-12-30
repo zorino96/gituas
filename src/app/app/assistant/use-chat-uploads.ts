@@ -7,7 +7,8 @@ import { useCallback, useRef, useState } from "react";
 import { upload } from "@/lib/upload-client";
 
 import type { ChatAttachment } from "@/lib/chat/types";
-import { useT } from "@/lib/i18n/client";
+import { useLang, useT } from "@/lib/i18n/client";
+import { uploadReason } from "@/lib/i18n/screens-fix-words";
 import { imageToJpeg } from "../publish/to-jpeg";
 import { addToTray, DOC_MAX_BYTES, DOCS, docType, hasRoom, IMAGES, isHeic, looksLikeDoc, MAX_BYTES, MAX_FILES, MB, VIDEOS } from "./chat-files";
 
@@ -21,6 +22,7 @@ const putToBlob: PutFile = (pathname, file) =>
 export function useChatUploads(workspaceId: string, put: PutFile = putToBlob) {
   const all = useT();
   const u = all.assistant.upload;
+  const lang = useLang();
   const [files, setFiles] = useState<ChatAttachment[]>([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -107,14 +109,15 @@ export function useChatUploads(workspaceId: string, put: PutFile = putToBlob) {
             onTheWay.current--;
           }
         }
-      } catch {
-        setError(u.failed);
+      } catch (e) {
+        // The server says why (plan size, today's count, the month's space): that is what the owner can act on.
+        setError(uploadReason(e, lang) ?? u.failed);
       } finally {
         calls.current--;
         setUploading(calls.current > 0);
       }
     },
-    [workspaceId, put, u, all.publish, takeId, change],
+    [workspaceId, put, u, lang, all.publish, takeId, change],
   );
 
   return {

@@ -71,6 +71,9 @@ vi.mock("@/app/app/data", () => ({
 }));
 vi.mock("@/lib/oauth/account-limit", async (orig) => ({ ...(await orig<object>()), accountUsage: async () => ({ cap: 2, have: { META_FACEBOOK: 2 } }) }));
 
+// The connect tool at the account limit still makes a link (for reconnecting): a fixed address, so the saved texts stay comparable.
+vi.mock("@/lib/mcp/links", async (orig) => ({ ...(await orig<object>()), linkRoom: async () => 5, createLink: async () => ({ url: "https://gituas.com/mcp-link/connect?t=test" }) }));
+
 import { POST } from "@/app/mcp/route";
 import { ToolRefusal } from "@/lib/chat/types";
 import { READ_TOOLS } from "@/lib/chat/tools/reads";
@@ -85,7 +88,7 @@ const FIXTURE = "tests/mcp/fixtures/default-plan-texts.json";
 const NOW = new Date("2026-12-12T09:00:00Z");
 const PLANS = "https://gituas.com/en/pricing";
 /** What ChatGPT must never read: our payment page, the price, or a push to a paid plan. */
-const SELLING = /app\/billing|\$\s?\d|pay_?url|"price"|pay here|upgrade|checkout|payment link|unlimited is/i;
+const SELLING = /app\/billing|\$\s?\d|pay_?url|"price"|pay here|upgrade|plan is bigger|checkout|payment link|unlimited is/i;
 
 const REDIRECTS: Record<string, string[]> = {
   claude: ["https://claude.ai/api/mcp/auth_callback"],

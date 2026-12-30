@@ -15,6 +15,7 @@ export function AutopilotClient({
   paid,
   lastDraft,
   studio = false,
+  problem = [],
 }: {
   store: StoreView;
   stores: { id: string; name: string }[];
@@ -22,6 +23,8 @@ export function AutopilotClient({
   lastDraft: { caption: string; thumb: string; at: string } | null;
   /** Whether this workspace has the Studio (it is switched off for now: src/lib/studio/ready.ts). */
   studio?: boolean;
+  /** What did not happen at the autopilot's last turn, in sentences. */
+  problem?: string[];
 }) {
   const router = useRouter();
   const t = useT();
@@ -46,6 +49,13 @@ export function AutopilotClient({
             </option>
           ))}
         </select>
+      )}
+      {problem.length > 0 && (
+        <div className="gm-note warn" role="status">
+          {problem.map((line) => (
+            <p key={line} style={{ margin: 0 }}>{line}</p>
+          ))}
+        </div>
       )}
       <div className="gm-section">
         <AutopilotSection settings={settings} save={save} paid={paid} lastDraft={lastDraft} />

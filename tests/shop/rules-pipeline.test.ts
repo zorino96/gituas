@@ -98,6 +98,7 @@ beforeEach(() => {
   db.outboxJob.findFirst.mockResolvedValue(null);
   db.outboxJob.findMany.mockImplementation(async (a: { where: { messageId: string; kind: { in: string[] } } }) => world.jobs.filter((j) => j.messageId === a.where.messageId && a.where.kind.in.includes(j.kind)));
   db.product.findUnique.mockImplementation(async () => world.product);
+  db.product.findMany.mockResolvedValue([]);
   db.automationTemplate.findUnique.mockResolvedValue(null);
   db.order.count.mockResolvedValue(0);
   db.order.findFirst.mockResolvedValue(null);

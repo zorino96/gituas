@@ -21,9 +21,7 @@ export function ConnectButton({ token, platform, label, soon = false }: { token:
         onClick={() => {
           setFailed(false);
           start(async () => {
-            // The link is used up here, so its token leaves the address bar before the platform page opens.
-            // (A hub link keeps its token: it is looked at, not used up, so several platforms can be added from it.)
-            if (platform === undefined) window.history.replaceState(null, "", window.location.pathname);
+            // The token stays in the address: a try that failed, or a press of Back, can use the link again.
             const r = await continueConnectAction(token, platform);
             if (!r.ok) setFailed(true);
           });

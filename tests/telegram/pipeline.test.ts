@@ -182,18 +182,19 @@ describe("a Telegram DM", () => {
     db.outboxJob.count.mockResolvedValue(10_000);
     world.msg = chat("TELEGRAM", "price?");
     await processMessage("d1", { classify: labelled("QUESTION", "price") });
-    expect(lastOutcome()).toEqual({ outcome: "SKIPPED", outcomeReason: "daily_cap" });
+    // A buyer past the day's replies waits for the owner (counted with "needs you").
+    expect(lastOutcome()).toEqual({ outcome: "FLAGGED", outcomeReason: "daily_cap" });
     expect(world.jobs).toHaveLength(0);
   });
 
-  it("is skipped when the shop's bot is off, and when the shop is paused", async () => {
+  it("is skipped when the shop's bot is off; a refused Meta connection does not silence Telegram", async () => {
     world.msg = chat("TELEGRAM", "price?", { automationEnabled: false });
     await processMessage("d1", { classify: labelled("QUESTION", "price") });
     expect(lastOutcome()).toEqual({ outcome: "SKIPPED", outcomeReason: "store_off" });
     world.outcomes = [];
     world.msg = chat("TELEGRAM", "price?", { pausedReason: "token" });
     await processMessage("d1", { classify: labelled("QUESTION", "price") });
-    expect(lastOutcome()).toEqual({ outcome: "SKIPPED", outcomeReason: "store_paused" });
+    expect(lastOutcome()?.outcomeReason).not.toBe("store_paused");
   });
 
   it("a message the assistant hands to the owner lands on the pile, the buyer still gets its one answer", async () => {

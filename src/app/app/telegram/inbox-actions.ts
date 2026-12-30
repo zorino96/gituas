@@ -52,6 +52,9 @@ export type TgBotMode = "on" | "off" | "rest";
 
 const SINCE_DAYS = 30;
 const MAX_ROWS = 3000;
+const MAX_CHATS = 100;
+/** How many times "older chats" can widen the list. */
+const MAX_OLDER = 50;
 const MAX_TEXT = 4096;
 const MAX_SEARCH = 80;
 const MAX_UNREAD = 99;
@@ -91,9 +94,10 @@ const numberPart = (externalMessageId: string | null, chatId: string): string | 
 
 /**
  * The Telegram threads of a store, newest first. Empty when the flag is off, the caller is not allowed or the store is not theirs.
- * `search` filters on the buyer's words, name and @username on the server.
+ * `search` filters on the buyer's words, name and @username on the server, over the whole history.
+ * The list itself is the last 30 days and 100 chats; each `older` step drops the 30 days and adds another 100.
  */
-export async function loadTelegramThreads(storeId: string, opts: { search?: string } = {}): Promise<TgThread[]> {
+export async function loadTelegramThreads(storeId: string, opts: { search?: string; older?: number } = {}): Promise<TgThread[]> {
   const s = await session();
   if (!s.ok) return [];
   const store = await db.store.findFirst({ where: { id: storeId, tenantId: s.ws.id }, select: { id: true } });
@@ -101,19 +105,21 @@ export async function loadTelegramThreads(storeId: string, opts: { search?: stri
   const now = new Date();
   const since = new Date(now.getTime() - SINCE_DAYS * 86_400_000);
   const q = String(opts?.search ?? "").trim().replace(/^@/, "").slice(0, MAX_SEARCH);
+  const steps = 1 + Math.min(MAX_OLDER, Math.max(0, Math.trunc(Number(opts?.older) || 0)));
+  const window = q || steps > 1 ? {} : { createdAt: { gt: since } };
   let only: string[] | null = null;
   if (q) {
     const [byWords, byPerson] = await Promise.all([
-      db.conversationMessage.findMany({ where: { storeId: store.id, platform: "TELEGRAM", createdAt: { gt: since }, OR: [{ content: { contains: q, mode: "insensitive" } }, { authorName: { contains: q, mode: "insensitive" } }] }, select: { authorId: true }, take: MAX_ROWS }),
+      db.conversationMessage.findMany({ where: { storeId: store.id, platform: "TELEGRAM", OR: [{ content: { contains: q, mode: "insensitive" } }, { authorName: { contains: q, mode: "insensitive" } }] }, orderBy: { createdAt: "desc" }, select: { authorId: true }, take: MAX_ROWS }),
       db.telegramContact.findMany({ where: { storeId: store.id, OR: [{ name: { contains: q, mode: "insensitive" } }, { handle: { contains: q, mode: "insensitive" } }] }, select: { chatId: true }, take: 200 }),
     ]);
     only = [...new Set([...byWords.map((r) => r.authorId), ...byPerson.map((c) => c.chatId)].filter((x): x is string => !!x))];
     if (!only.length) return [];
   }
   const rows = await db.conversationMessage.findMany({
-    where: { storeId: store.id, platform: "TELEGRAM", createdAt: { gt: since }, ...(only ? { authorId: { in: only } } : {}) },
+    where: { storeId: store.id, platform: "TELEGRAM", ...window, ...(only ? { authorId: { in: only } } : {}) },
     orderBy: { createdAt: "desc" },
-    take: MAX_ROWS,
+    take: MAX_ROWS * steps,
     select: { id: true, direction: true, content: true, authorId: true, authorName: true, createdAt: true, outcomeReason: true },
   });
   // Newest first: the first row met for a chat is its last message. It needs the owner only while it is the buyer's own
@@ -166,7 +172,21 @@ export async function loadTelegramThreads(storeId: string, opts: { search?: stri
       if (t && !t.orderId) t.orderId = o.id;
     }
   }
-  return [...byChat.values()].sort((a, b) => b.lastAt.localeCompare(a.lastAt)).slice(0, 100);
+  return [...byChat.values()].sort((a, b) => b.lastAt.localeCompare(a.lastAt)).slice(0, MAX_CHATS * steps);
+}
+
+/** How many chats there ever were (as the list counts them), so it can say what it leaves out. 0 when it cannot be read. */
+export async function telegramChatTotal(storeId: string): Promise<number> {
+  const s = await session();
+  if (!s.ok) return 0;
+  const store = await db.store.findFirst({ where: { id: storeId, tenantId: s.ws.id }, select: { id: true } });
+  if (!store) return 0;
+  try {
+    const rows = await db.conversationMessage.groupBy({ by: ["authorId"], where: { storeId: store.id, platform: "TELEGRAM" } });
+    return rows.filter((r) => r.authorId).length;
+  } catch {
+    return 0;
+  }
 }
 
 /** One thread in time order: the buyer, the owner's replies and the bot's own answers. */
@@ -176,18 +196,22 @@ export async function loadTelegramThread(storeId: string, chatId: string): Promi
   const store = await db.store.findFirst({ where: { id: storeId, tenantId: s.ws.id }, select: { id: true } });
   if (!store) return [];
   const since = new Date(Date.now() - SINCE_DAYS * 86_400_000);
-  const [rows, jobs] = await Promise.all([
-    db.conversationMessage.findMany({
-      where: { storeId: store.id, platform: "TELEGRAM", authorId: chatId, createdAt: { gt: since } },
-      orderBy: { createdAt: "desc" },
-      take: 500,
-      select: { id: true, direction: true, content: true, audioUrl: true, externalMessageId: true, createdAt: true },
-    }),
-    db.outboxJob.findMany({
-      where: { storeId: store.id, status: "SENT", kind: "DM_ANSWER", recipientId: chatId, message: { platform: "TELEGRAM" }, updatedAt: { gt: since } },
-      select: { id: true, payload: true, updatedAt: true },
-    }),
-  ]);
+  const read = (after: Date | null) =>
+    Promise.all([
+      db.conversationMessage.findMany({
+        where: { storeId: store.id, platform: "TELEGRAM", authorId: chatId, ...(after ? { createdAt: { gt: after } } : {}) },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+        select: { id: true, direction: true, content: true, audioUrl: true, externalMessageId: true, createdAt: true },
+      }),
+      db.outboxJob.findMany({
+        where: { storeId: store.id, status: "SENT", kind: "DM_ANSWER", recipientId: chatId, message: { platform: "TELEGRAM" }, ...(after ? { updatedAt: { gt: after } } : {}) },
+        select: { id: true, payload: true, updatedAt: true },
+      }),
+    ]);
+  let [rows, jobs] = await read(since);
+  // An older chat (opened from "older chats" or a search) has nothing in the last 30 days: show what it has.
+  if (!rows.length && !jobs.length) [rows, jobs] = await read(null);
   const lines: TgLine[] = rows.map((r) => {
     // A voice note is shown as its transcript ("[audio] words"); a file only when it sits on our own storage.
     const media = inboxMedia(r.content, r.audioUrl);

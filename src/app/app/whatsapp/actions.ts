@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { currentActor } from "@/lib/mcp/actor";
 import { claimLaunchPromo } from "@/lib/billing/promo";
 import { claimTrial } from "@/lib/billing/free-trial";
+import { noteAccountMoved } from "@/lib/oauth/gaps";
 import { dict, getLang } from "@/lib/i18n";
 import { waMediaCopy, waMediaError } from "@/lib/i18n/wa-media";
 import { waTemplateCopy, waTemplateError } from "@/lib/i18n/wa-template";
@@ -117,11 +118,13 @@ async function attachNumber(
   ws: { id: string; name: string },
   n: { phoneNumberId: string; wabaId: string; token: string; info: { display: string; name: string }; pin: string | null },
 ): Promise<void> {
-  // Whoever can manage this number in Meta now owns it for automation.
+  // Whoever can manage this number in Meta now owns it for automation; a workspace that loses it is told.
+  const held = await db.store.findMany({ where: { waPhoneNumberId: n.phoneNumberId, tenantId: { not: ws.id } }, select: { tenantId: true } });
   await db.store.updateMany({
     where: { waPhoneNumberId: n.phoneNumberId, tenantId: { not: ws.id } },
     data: { waPhoneNumberId: null, waBusinessId: null, waDisplayPhone: null, waPinEncrypted: null },
   });
+  for (const from of new Set(held.map((h) => h.tenantId))) await noteAccountMoved(from, ws.id, "META_WHATSAPP", n.phoneNumberId, n.info.display);
   const existing = await waStore(ws.id);
   // A workspace that redeemed a test code keeps having no limits: its new shops are born UNLIMITED, with no launch offer.
   const unlimited = existing ? false : !!(await db.tenant.findUnique({ where: { id: ws.id }, select: { unlimited: true } }).catch(() => null))?.unlimited;

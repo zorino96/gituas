@@ -302,6 +302,15 @@ describe("set_autopilot and set_daily_video", () => {
       }
     });
 
+    it("is not paused while one connected side still answers: only that side is left out", async () => {
+      db.store.findMany.mockResolvedValue([store({ pausedReason: "token:META_INSTAGRAM", autoMode: "DRAFT" })]);
+      expect((await run("set_autopilot", { mode: "DRAFT" }))?.status).toBe("ok");
+      db.store.findMany.mockResolvedValue([store({ plan: "UNLIMITED", pausedReason: "token:META_INSTAGRAM", videoAutoMode: "PUBLISH" })]);
+      expect((await run("set_daily_video", { mode: "PUBLISH" }))?.problems.join(" ") ?? "").not.toContain("expired");
+      db.store.findMany.mockResolvedValue([store({ pausedReason: "token:META_INSTAGRAM", autoMode: "DRAFT", fbPageId: null })]);
+      expect((await run("set_autopilot", { mode: "DRAFT" }))?.status).toBe("problem");
+    });
+
     it("is a problem when nothing is connected to publish to", async () => {
       db.store.findMany.mockResolvedValue([store({ autoMode: "PUBLISH", fbPageId: null, igUserId: null })]);
       const r = await run("set_autopilot", { mode: "PUBLISH" });

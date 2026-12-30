@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 
 import { currentWorkspace } from "@/app/app/data";
 import { getLang } from "@/lib/i18n";
-import { takeUploadSpace, uploadRuleFor } from "@/lib/upload-rules";
+import { tooLargeWords } from "@/lib/i18n/screens-fix-words";
+import { takeUploadSpace, UPLOAD_ALLOWED, uploadRuleFor } from "@/lib/upload-rules";
 import { uploadRefusal } from "@/lib/upload-words";
 import { presignPut, publicUrl, withRandomSuffix } from "@/lib/storage";
 
@@ -35,7 +36,11 @@ export async function POST(req: Request): Promise<NextResponse> {
     if (!pathname || !size) throw new Error("Invalid request");
     const rule = await ruleFor(pathname);
     if (!rule.types.includes(contentType)) throw new Error("File type not allowed");
-    if (size > rule.max) throw new Error("File too large");
+    if (size > rule.max) {
+      // Post media goes straight to storage, up to 1 GB for a paid workspace: anything less there is the free limit.
+      const free = rule.types === UPLOAD_ALLOWED && rule.max < 1024 * 1024 * 1024;
+      return NextResponse.json({ error: tooLargeWords(await getLang(), rule.max, free) }, { status: 400 });
+    }
     await takeUploadSpace(rule.tenantId, size);
     const key = withRandomSuffix(pathname);
     const uploadUrl = await presignPut(key, contentType, { size, expiresSec: 3600 });

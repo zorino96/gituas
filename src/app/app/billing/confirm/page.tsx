@@ -7,7 +7,10 @@ import { mcpOfferLine, mcpYearLine } from "@/lib/billing/mcp-offer-words";
 import { planUnits, topUpUnits } from "@/lib/billing/units";
 import { waylConfigured } from "@/lib/billing/wayl";
 import { mayBuyShopPlan } from "@/lib/billing/legacy-shop";
+import { mcpBlocked, mcpIncludedIn } from "@/lib/billing/mcp-included";
 import { whatPayingDoes } from "@/lib/billing/what-paying-does";
+import { kuDate } from "@/app/app/format";
+import { ENTRY_WORDS } from "@/lib/i18n/entry-fix-words";
 import { db } from "@/lib/db";
 import { dict, getLang } from "@/lib/i18n";
 import { can } from "@/lib/workspace/roles";
@@ -74,8 +77,11 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
   // What this payment does to what already runs, said before the money moves. A top-up runs for no period.
   const preview = product === "CREDITS" ? null : await whatPayingDoes({ tenantId: ws.id, product, plan, storeId });
   const note = product !== "CREDITS" && preview ? payNote(preview, product, plan, tr, lang) : null;
+  // A running PRO or MAX plan already holds MCP Unlimited: said before the money.
+  const has = product === "MCP" ? await mcpIncludedIn(ws.id) : null;
+  const hasNote = has ? ENTRY_WORDS[lang].mcpIncluded(planLabel(has.plan, lang), kuDate(has.until.toISOString(), tr)) : null;
   // Paid for longer than a new period: a payment now would only shorten it, so there is nothing to pay with.
-  const covered = preview?.kind === "covered";
+  const covered = preview?.kind === "covered" || mcpBlocked(has);
   // The dinar the card is charged, worked out exactly as startCheckout does it.
   const iqd = product === "MCP" ? usdToIqd(usd) : checkoutPrice(product, plan, storePlan);
 
@@ -122,7 +128,8 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
             </li>
           ))}
         </ul>
-        {note && <p className="gm-note" style={{ marginTop: 12 }}>{note}</p>}
+        {hasNote && <p className="gm-note warn" style={{ marginTop: 12 }}>{hasNote}</p>}
+        {note && !mcpBlocked(has) && <p className="gm-note" style={{ marginTop: 12 }}>{note}</p>}
         {!covered && (
           <>
             <ConfirmButton product={product as Product} plan={plan} storeId={storeId} tenantId={ws.id} disabled={!waylConfigured()} label={c.cont} notReady={b.notReady} />

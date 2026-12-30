@@ -37,6 +37,7 @@ const UNCAPPED = new Set(["whatsapp"]);
 const NL = String.fromCharCode(10);
 const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: true });
 const WA_PHONE_NOTE = "Tell the user WhatsApp needs their phone: scan the QR code with the WhatsApp Business app, or use a new number and type the SMS code.";
+const RECONNECT_ONLY = `The link is for connecting again an account that is already connected (a reconnect): give it to the user for that. It works once and expires in ${MINUTES} minutes. A new account cannot be added with it until there is a free place (one is disconnected in Gituas settings)`;
 export const TOO_MANY_LINKS = "Too many links were asked for in the last hour. Use one you already have, or try again a little later.";
 
 /** One personal link to the hub page that lists every platform. Used by get_connect_link (no platform) and by tools that find no account. */
@@ -87,15 +88,17 @@ const get_connect_link: McpToolDef = {
       }
       const usage = UNCAPPED.has(platform) ? { cap: null, have: {} as Record<string, number> } : await accountUsage(c.auth.tenantId);
       if (!usage) return refuse("Could not do that right now. Try again in a moment.");
-      if (usage.cap != null && (usage.have[provider] ?? 0) >= usage.cap) {
-        const data = { platform, limit: usage.cap, connected: usage.have[provider] ?? 0, plans: PLANS_PAGE };
-        return { text: `${wrapForModel(data, { untrusted: false })}\n${planWords(c.auth.client).refuse.planFull(usage.cap)}` };
-      }
+      // A full plan still gets the link: connecting an account that is already there again (a reconnect) takes no new place.
+      const full = usage.cap != null && (usage.have[provider] ?? 0) >= usage.cap ? usage.cap : null;
       if ((await linkRoom(c.auth.tenantId, "connect")) < 1) return refuse(TOO_MANY_LINKS);
       const link = await createLink({ purpose: "connect", userId: c.auth.userId, tenantId: c.auth.tenantId, payload: { platform, provider } });
       const ytSoon = platform === "youtube" ? soonNote("youtube_public") : "";
       const waNote = platform === "whatsapp" ? " " + WA_PHONE_NOTE : "";
       const data = { platform, link: link.url, expiresInMinutes: MINUTES, ...(ytSoon ? { coming_soon: soonEntry("youtube_public") } : {}) };
+      if (full != null) {
+        const atLimit = { ...data, limit: full, connected: usage.have[provider] ?? 0, plans: PLANS_PAGE };
+        return { text: `${wrapForModel(atLimit, { untrusted: false })}\n${planWords(c.auth.client).refuse.planFull(full)}\n${RECONNECT_ONLY}${c.auth.client === "openai" ? "." : " or the plan is bigger."}` };
+      }
       return { text: `${wrapForModel(data, { untrusted: false })}\nGive this link to the user. It works once and expires in ${MINUTES} minutes.${ytSoon ? " " + ytSoon : ""}${waNote}` };
     } catch {
       return refuse("Could not make the link right now. Try again in a moment.");

@@ -12,6 +12,9 @@ import { useLang, useT } from "@/lib/i18n/client";
 
 import { publishAction, suggestCaptionAction, tiktokContextAction, tiktokStatusAction, type TikTokContext } from "../actions";
 import { friendlyError, kuDateTime } from "../format";
+import { POSTS_WORDS } from "@/lib/i18n/posts-fix-words";
+import { SCREENS_FIX_WORDS, tooLargeWords } from "@/lib/i18n/screens-fix-words";
+import { failureReason } from "@/lib/merchant/post-reason";
 import { useZone } from "../zone-context";
 import { inZone } from "@/lib/time-zone";
 import { browserStore, clearDraft, readDraft, writeDraft } from "./draft";
@@ -84,6 +87,7 @@ export function PublishClient({
   ytPrivate = false,
   outside = false,
   telegramChannels,
+  freeMaxMb,
 }: {
   workspaceId: string;
   accounts: Record<Target, string | null>;
@@ -101,10 +105,13 @@ export function PublishClient({
   outside?: boolean;
   /** The shop's Telegram channels; given only where Telegram is on for the workspace (it is what draws the Telegram row). */
   telegramChannels?: TgChannelView[];
+  /** The upload limit of a workspace that pays nothing, in MB; left out for a paid one (1 GB). */
+  freeMaxMb?: number;
 }) {
   const t = useT();
-  const shortCopy = youtubeShortCopy(useLang());
-  const tgw = telegramPublishWords(useLang());
+  const lang = useLang();
+  const shortCopy = youtubeShortCopy(lang);
+  const tgw = telegramPublishWords(lang);
 
   // media: the files of the post, in order. One file is a normal post; two to ten pictures and/or videos are a carousel (the first is the cover).
   const fileInput = useRef<HTMLInputElement>(null);
@@ -242,6 +249,21 @@ export function PublishClient({
       setMode(d.mode);
       setRunAtLocal(d.runAtLocal);
       setSurface(d.surface === "STORY" ? "STORY" : "FEED");
+      // The accounts that were ticked come back; one that is gone is left unticked, never swapped for another.
+      setSel((s) => {
+        const next = { ...s };
+        for (const tg of ["FB", "IG", "TT", "YT"] as Target[]) {
+          const kept = d.accounts?.[tg];
+          if (kept && accountLists[tg].length > 1) next[tg] = kept.filter((id) => accountLists[tg].some((a) => a.id === id));
+        }
+        return next;
+      });
+      if (d.youtube) {
+        setYtTitle(d.youtube.title);
+        setYtDescription(d.youtube.description);
+        setYtPrivacy(d.youtube.privacy);
+        setYtKids(d.youtube.madeForKids);
+      }
       setDraftRestored(true);
     }
     setDraftReady(true);
@@ -261,9 +283,14 @@ export function PublishClient({
       mode,
       runAtLocal,
       ...(story ? { surface } : {}),
+      accounts: Object.fromEntries((["FB", "IG", "TT", "YT"] as Target[]).filter(multi).map((k) => [k, sel[k]])),
+      ...(ytTitle !== null || ytDescription !== null || ytPrivacy !== null || ytKids !== null
+        ? { youtube: { title: ytTitle, description: ytDescription, privacy: ytPrivacy, madeForKids: ytKids } }
+        : {}),
       savedAt: Date.now(),
     });
-  }, [draftReady, workspaceId, caption, media, list, carousel, on, productId, mode, runAtLocal, story, surface]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftReady, workspaceId, caption, media, list, carousel, on, productId, mode, runAtLocal, story, surface, sel, ytTitle, ytDescription, ytPrivacy, ytKids]);
 
   // Instagram and TikTok need media (photo or video); YouTube needs a video. Switch them off when that stops being true.
   useEffect(() => {
@@ -324,6 +351,11 @@ export function PublishClient({
       }
       if (file.size > MAX_BYTES) {
         problem = t.publish.tooBig;
+        continue;
+      }
+      // Said before the wait. A picture is made smaller on its way (to JPEG), so only a video is judged here.
+      if (freeMaxMb && file.type.startsWith("video/") && file.size > freeMaxMb * 1024 * 1024) {
+        problem = tooLargeWords(lang, freeMaxMb * 1024 * 1024, true);
         continue;
       }
       if (picked.length >= room) {
@@ -520,7 +552,7 @@ export function PublishClient({
       setRunAtLocal("");
       clearDraft(browserStore(), workspaceId);
       setScheduledMsg(t.publish.scheduledMsg(kuDateTime(r.runAt, t, zone)));
-      setScheduled(await listScheduled());
+      setScheduled(await listScheduled({ failures: true }));
     });
   }
 
@@ -529,7 +561,7 @@ export function PublishClient({
     startCancel(async () => {
       const r = await cancelScheduledAction(id);
       if (!r.ok) setCancelError(r.error);
-      setScheduled(await listScheduled());
+      setScheduled(await listScheduled({ failures: true }));
     });
   }
 
@@ -538,7 +570,7 @@ export function PublishClient({
     startCancel(async () => {
       const r = await dismissScheduledAction(id);
       if (!r.ok) setCancelError(r.error);
-      setScheduled(await listScheduled());
+      setScheduled(await listScheduled({ failures: true }));
     });
   }
 
@@ -586,6 +618,7 @@ export function PublishClient({
   function discardDraft() {
     reset();
     setOn({ FB: !!accounts.FB, IG: false, TT: false, YT: false, TG: false });
+    setSel((s) => ({ ...s, FB: accountLists.FB.slice(0, 1).map((a) => a.id), IG: accountLists.IG.slice(0, 1).map((a) => a.id), TT: accountLists.TT.slice(0, 1).map((a) => a.id), YT: accountLists.YT.slice(0, 1).map((a) => a.id) }));
     setMode("now");
     setRunAtLocal("");
     clearDraft(browserStore(), workspaceId);
@@ -627,7 +660,7 @@ export function PublishClient({
                             : t.publish.posted}
                   </small>
                 ) : (
-                  <small className="gm-err" style={{ margin: 0 }}>{friendlyError(r.error, t)}</small>
+                  <small className="gm-err" style={{ margin: 0 }}>{failureReason(r.target, r.error, lang)}</small>
                 )}
               </div>
               {r.ok && r.url ? (
@@ -784,7 +817,7 @@ export function PublishClient({
         <label className="gm-drop" htmlFor="gm-media">
           <ImagePlus size={26} aria-hidden="true" />
           <b>{t.publish.dropTitle}</b>
-          {t.publish.dropHint}
+          {freeMaxMb ? SCREENS_FIX_WORDS[lang].uploadHint(t.fmt.digits(freeMaxMb)) : t.publish.dropHint}
         </label>
       )}
       <input
@@ -916,7 +949,9 @@ export function PublishClient({
       <p className="gm-sec">{t.publish.whereSec}</p>
       <div className="gm-card">
         {(["FB", "IG", "TT", "YT"] as Target[]).map((tg) => {
-          const account = accounts[tg];
+          // With several accounts the row names the ticked ones: the ones that get the post.
+          const ticked = multi(tg) ? accountLists[tg].filter((a) => sel[tg].includes(a.id)).map((a) => a.name).join(t.fmt.listSep) : "";
+          const account = accounts[tg] && (multi(tg) ? ticked || t.publish.blockPickAccount : accounts[tg]);
           const needsMedia = tg === "YT" ? !isVideo : (tg === "IG" || tg === "TT") && !media;
           // A story has no TikTok or YouTube form: the switch stays off and says why, in words.
           const storyBlocked = story && (tg === "TT" || tg === "YT");
@@ -1103,7 +1138,7 @@ export function PublishClient({
           ))}
         </ul>
       )}
-      {publishError && <p className="gm-err">{friendlyError(publishError, t)}</p>}
+      {publishError && <p className="gm-err">{publishError}</p>}
       {scheduledMsg && <p className="gm-ok">{scheduledMsg}</p>}
       <button type="button" className="gm-btn block" style={{ marginTop: 14 }} onClick={later ? schedule : publish} disabled={blockers.length > 0 || publishing}>
         {later
@@ -1127,23 +1162,32 @@ export function PublishClient({
               <div key={p.id} className="gm-target" style={{ alignItems: "flex-start" }}>
                 <div>
                   <p dir="auto">
-                    {p.surface === "STORY" ? <span className="gm-badge">{t.publish.storyBadge}</span> : p.caption || "—"}
+                    {p.surface === "STORY" ? <span className="gm-badge">{t.publish.storyBadge}</span> : p.status === "LATE" ? POSTS_WORDS[lang].lateVideo : p.caption || "—"}
                     {p.items ? <> <span className="gm-badge">{t.publish.carouselBadge(p.items)}</span></> : null}
                   </p>
                   <small>
                     {kuDateTime(p.runAt, t, zone)} · {p.targets.map((x) => t.platform[x]).join(t.fmt.listSep)}
                   </small>
-                  {p.status === "FAILED" && p.lastError && (
-                    <small className="gm-err" style={{ display: "block", margin: 0 }}>{friendlyError(p.lastError, t)}</small>
-                  )}
+                  {p.failures?.length
+                    ? p.failures.map((f, i) => (
+                        <small key={i} className="gm-err" style={{ display: "block", margin: 0 }}>
+                          {t.platform[f.target]}
+                          {f.accountName ? <> (<span dir="auto">{f.accountName}</span>)</> : null}: {failureReason(f.target, f.error, lang)}
+                        </small>
+                      ))
+                    : p.status === "FAILED" && p.lastError && (
+                        <small className="gm-err" style={{ display: "block", margin: 0 }}>{failureReason(undefined, p.lastError, lang)}</small>
+                      )}
                 </div>
                 {p.status === "PENDING" ? (
                   <button type="button" className="gm-btn quiet small" onClick={() => cancelScheduled(p.id)} disabled={cancelling}>
                     {t.publish.cancel}
                   </button>
-                ) : p.status === "FAILED" ? (
+                ) : p.status === "LATE" ? (
+                  <span className="gm-badge warn">{t.publish.failed}</span>
+                ) : p.status === "FAILED" || p.status === "PARTLY" ? (
                   <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                    <span className="gm-badge warn">{t.publish.failed}</span>
+                    <span className="gm-badge warn">{p.status === "PARTLY" ? POSTS_WORDS[lang].partly : t.publish.failed}</span>
                     <button type="button" className="gm-btn quiet small" onClick={() => dismissScheduled(p.id)} disabled={cancelling}>
                       {t.publish.dismiss}
                     </button>

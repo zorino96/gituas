@@ -147,3 +147,13 @@ describe("the business portfolio guide", () => {
     expect(JSON.stringify(guideFor("en", SLUG)!.steps)).not.toMatch(/remove/i);
   });
 });
+
+describe("the way back from the help page (E4)", () => {
+  it("never reads as a finished connect on the pages a connect link ends on", async () => {
+    state.cookies = {};
+    for (const next of ["/app/mcp-done", "/mcp-link/connect?t=abc"]) {
+      const last = hrefs(await page(next)).at(-1)!;
+      expect(new URL(last, "https://x").searchParams.get("error")).toBe("no_pages");
+    }
+  });
+});

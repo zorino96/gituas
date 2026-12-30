@@ -49,6 +49,25 @@ export function gate(i: GateInput): GateResult {
   return { ok: true };
 }
 
+/**
+ * Of the shown posts, those the plan does not answer (the gate's "post_slots", said before a comment meets it): as many newer
+ * live ones as the plan has places. `automations` are the store's rows; a shown post with none is dated by its own time.
+ */
+export function postsOutsidePlan<P extends { id: string; createdAt: string | null }>(
+  shown: P[],
+  automations: { externalPostId: string; enabled: boolean; activeUntil: Date; postCreatedAt: Date }[],
+  slots: number | null,
+  now: number = Date.now(),
+): P[] {
+  if (slots == null) return [];
+  return shown.filter((p) => {
+    const mine = automations.find((a) => a.externalPostId === p.id);
+    const created = mine ? mine.postCreatedAt.getTime() : p.createdAt ? Date.parse(p.createdAt) : NaN;
+    if (Number.isNaN(created)) return false;
+    return automations.filter((a) => a.enabled && a.activeUntil.getTime() > now && a.postCreatedAt.getTime() > created).length >= slots;
+  });
+}
+
 export interface DmGateInput {
   store: StoreSwitches;
   threadPaused: boolean;

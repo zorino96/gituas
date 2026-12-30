@@ -97,7 +97,7 @@
   "content": [
    {
     "type": "text",
-    "text": "{\"platform\":\"facebook\",\"limit\":2,\"connected\":2,\"plans\":\"https://gituas.com/en/pricing\"}\nThis plan allows 2 connected accounts. Upgrade the plan to connect more."
+    "text": "{\"platform\":\"facebook\",\"link\":\"https://gituas.com/mcp-link/connect?t=test\",\"expiresInMinutes\":15,\"limit\":2,\"connected\":2,\"plans\":\"https://gituas.com/en/pricing\"}\nThis plan allows 2 connected accounts. Upgrade the plan to connect more.\nThe link is for connecting again an account that is already connected (a reconnect): give it to the user for that. It works once and expires in 15 minutes. A new account cannot be added with it until there is a free place (one is disconnected in Gituas settings) or the plan is bigger."
    }
   ]
  },

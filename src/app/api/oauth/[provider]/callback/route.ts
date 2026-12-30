@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { isAppOrigin, publicUrl } from "@/lib/hosts";
 import { recordConnectStep } from "@/lib/oauth/connect-steps";
 import { completeOAuth, NoAdAccountError } from "@/lib/oauth/flow";
-import { providerErrorCode } from "@/lib/oauth/callback-error";
+import { ConnectRefusedError, providerErrorCode } from "@/lib/oauth/callback-error";
 import { findProvider } from "@/lib/oauth/registry";
 import { AccountLimitError } from "@/lib/oauth/account-limit";
 import { oauthReturnTo } from "@/lib/oauth/return-to";
@@ -67,6 +67,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
     console.error(`[oauth:${findProvider(upper) ? upper.toLowerCase() : "unknown"}] callback failed:`, msg);
     const code = err instanceof AccountLimitError
       ? "account_limit"
+      : err instanceof ConnectRefusedError
+      ? err.code
       : err instanceof NoAdAccountError
       ? "no_ad_account"
       : /no page token returned/i.test(msg)

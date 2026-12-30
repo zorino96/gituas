@@ -5,6 +5,7 @@ import { Paperclip, X } from "lucide-react";
 
 import { useLang, useT } from "@/lib/i18n/client";
 import { dmMediaCopy } from "@/lib/i18n/dm-media";
+import { uploadReason } from "@/lib/i18n/screens-fix-words";
 import { dmMaxMb } from "@/lib/publishers/dm-media";
 import type { Platform } from "@/lib/merchant/types";
 import { upload } from "@/lib/upload-client";
@@ -36,7 +37,8 @@ export function MediaBar({
   disabled?: boolean;
 }) {
   const t = useT();
-  const copy = dmMediaCopy(useLang());
+  const lang = useLang();
+  const copy = dmMediaCopy(lang);
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,8 +61,8 @@ export function MediaBar({
         contentType: ready.type,
       });
       onChange({ url: blob.url, kind: isVideo ? "video" : "image", name: file.name, src: isImage ? URL.createObjectURL(ready) : "" });
-    } catch {
-      setError(copy.uploadFailed);
+    } catch (err) {
+      setError(uploadReason(err, lang) ?? copy.uploadFailed);
     } finally {
       setBusy(false);
       if (input.current) input.current.value = "";

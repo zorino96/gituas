@@ -62,6 +62,20 @@ describe("the daily video of a store", () => {
     vi.mocked(limitsOf).mockResolvedValue({ videos: { LITE: 10, PRO: 0 } } as never);
   });
 
+  it("goes on when Meta refuses one side only, and waits without spending the day when nothing can take it", async () => {
+    m.store.findMany.mockResolvedValue([store({ videoAutoMode: "PUBLISH", pausedReason: "token:META_INSTAGRAM" })]);
+    expect(await runVideoAutomation(NOW)).toEqual({ queued: 1 });
+    // The refused side stays a target: its post fails when posted and the job keeps the reason.
+    expect(sent()).toMatchObject({ autoPost: true, targets: ["FB", "IG"] });
+    expect(m.store.findMany.mock.calls[0][0].where.AND).toEqual([{ OR: [{ pausedReason: null }, { pausedReason: { startsWith: "token" } }] }]);
+    m.store.updateMany.mockClear();
+    for (const over of [{ pausedReason: "token" }, { pausedReason: "token:META_INSTAGRAM", fbPageId: null }]) {
+      m.store.findMany.mockResolvedValue([store(over)]);
+      expect(await runVideoAutomation(NOW)).toEqual({ paused: 1 });
+    }
+    expect(m.store.updateMany).not.toHaveBeenCalled();
+  });
+
   it("reads each store's video language", async () => {
     await runVideoAutomation(NOW);
     expect(m.store.findMany.mock.calls[0][0].select).toMatchObject({ videoLang: true });

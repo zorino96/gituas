@@ -19,6 +19,7 @@
 
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { isTokenMark } from "@/lib/shop/broken";
 import { aiPlanInForce, PLAN_SELECT, planInForceFrom } from "@/lib/shop/plans";
 import { rulesDryRun, rulesEnabled } from "@/lib/shop/rules/enabled";
 import { ar } from "@/lib/i18n/ar";
@@ -77,7 +78,7 @@ const paused: Def = {
     (n) => `Automatic replies are paused in ${E(n, N.shop)} because Facebook or Instagram no longer accepts the connection.`,
   ),
   todo: RECONNECT,
-  fix: `Replies are paused (the shop's pausedReason is token): Meta rejected the access. The person must reconnect with ${CONNECT_BUTTON}; you cannot do that for them.`,
+  fix: `Replies are paused (the shop's pausedReason starts with token and names the platform): Meta rejected the access. The person must reconnect with ${CONNECT_BUTTON}; you cannot do that for them.`,
 };
 const expiring: Def = {
   area: "connections",
@@ -116,7 +117,7 @@ export const connectionsFinder: Finder = {
     const igBad = stores.filter((s) => s.igUserId && !live("META_INSTAGRAM", s.igUserId)).length;
     if (fbBad) out.push(found(c, fbExpired, fbBad));
     if (igBad) out.push(found(c, igExpired, igBad));
-    const tokenPaused = stores.filter((s) => s.pausedReason === "token").length;
+    const tokenPaused = stores.filter((s) => isTokenMark(s.pausedReason)).length;
     if (tokenPaused && !fbBad && !igBad) out.push(found(c, paused, tokenPaused));
     const mine = new Set(stores.map((s) => s.fbPageId).filter((id): id is string => !!id));
     const soon = endingSoon([...accounts.values()].filter((a) => mine.has(a.id)), c.now, 7 * DAY).length;
@@ -313,7 +314,7 @@ const outNeedsYou: Def = {
 };
 
 /** Reasons that mean "a person has to answer" (the owner's inbox list); spam and abuse need no answer. needs_you has its own finding. */
-const WAITING = ["negotiation", "complaint", "other", "low_confidence", "no_product", "private_window", "unclear", "ai_limit", "no_action"];
+const WAITING = ["negotiation", "complaint", "other", "low_confidence", "no_product", "private_window", "unclear", "ai_limit", "no_action", "daily_cap"];
 const OPEN_REASONS = ["needs_you", ...WAITING];
 /** The kinds of job that answer a buyer. */
 const ANSWER_KINDS = ["PUBLIC_REPLY", "PRIVATE_REPLY", "DM_ANSWER"] as const;

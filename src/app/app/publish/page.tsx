@@ -7,7 +7,8 @@ import { imageEnabled } from "@/lib/ai/image";
 import { imagesLeft } from "@/lib/ai/image-left";
 import { limitsOf } from "@/lib/shop/tenant-plans";
 import { isOwnPathname } from "@/lib/merchant/caption";
-import type { AutoDraft } from "@/lib/shop/autopilot";
+import type { AutoDraft, StoredDraft } from "@/lib/shop/autopilot";
+import { uploadRuleFor } from "@/lib/upload-rules";
 import { dict, getLang } from "@/lib/i18n";
 import { isOutsideShop } from "@/lib/workspace/outside";
 import { can } from "@/lib/workspace/roles";
@@ -44,7 +45,7 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
     loadConnections(ws.id),
 
     db.product.findMany({ where: { active: true, store: { tenantId: ws.id } }, select: { id: true, name: true, storeId: true }, orderBy: { updatedAt: "desc" } }),
-    listScheduled(),
+    listScheduled({ failures: true }),
     // A finished Studio ad (src/app/app/studio), posted with its product so replies know what it sells.
     typeof studioId === "string"
       ? db.studioAsset.findFirst({ where: { id: studioId, tenantId: ws.id, status: "DONE", finalUrl: { not: null } }, select: { finalUrl: true, finalPath: true, headline: true, productId: true } })
@@ -54,12 +55,15 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
   const autoDraft = auto && !studio
     ? ((await db.store.findFirst({ where: { tenantId: ws.id, autoDraft: { not: Prisma.DbNull } }, orderBy: { autoLastAt: "desc" }, select: { autoDraft: true } }))?.autoDraft as AutoDraft | undefined)
     : undefined;
+  // After a turn that reached only part of its platforms, only the missed ones are ticked: publishing again never repeats the others.
+  const missed = [...new Set((autoDraft as StoredDraft | undefined)?.failed?.map((f) => f.target) ?? [])];
+  const autoTargets = targets.length ? targets : missed;
   const fromAuto = autoDraft?.media && isOwnPathname(autoDraft.media.pathname, ws.id)
     ? {
         caption: autoDraft.caption,
         media: autoDraft.media,
         ...(products.some((x) => x.id === autoDraft.productId) ? { productId: autoDraft.productId } : {}),
-        ...(targets.length ? { targets } : {}),
+        ...(autoTargets.length ? { targets: autoTargets } : {}),
       }
     : undefined;
   const fromStudio = studio?.finalUrl && studio.finalPath
@@ -70,6 +74,10 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
         ...(targets.length ? { targets } : {}),
       }
     : undefined;
+
+  // A workspace that pays nothing may upload far less than the 1 GB the screen names: it is told its own limit.
+  const max = await uploadRuleFor(ws, `merchant/${ws.id}/x.mp4`, { count: false, direct: true }).then((r) => r.max, () => undefined);
+  const freeMaxMb = max && max < 1024 * 1024 * 1024 ? Math.floor(max / (1024 * 1024)) : undefined;
 
   // Telegram channels of the workspace's shop (a TelegramChat row each); undefined keeps the page exactly as it was without Telegram.
   let telegramChannels: TgChannelView[] | undefined;
@@ -127,6 +135,7 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
 
       <PublishClient
         workspaceId={ws.id}
+        {...(freeMaxMb ? { freeMaxMb } : {})}
         products={products.map((p) => ({ id: p.id, name: p.name }))}
         initial={fromStudio ?? fromAuto}
         ai={ai}

@@ -328,7 +328,7 @@ export async function publishForWorkspace(
         },
         input.igDeadlineMs === undefined ? undefined : input.igDeadlineMs - (Date.now() - started),
       );
-      if (!r.ok && r.pending && (await parkInstagramContainer({ tenantId: ws.id, igUserId: r.pending.accountId, containerId: r.pending.containerId }))) {
+      if (!r.ok && r.pending && (await parkInstagramContainer({ tenantId: ws.id, igUserId: r.pending.accountId, containerId: r.pending.containerId, carousel: r.pending.carousel }))) {
         return { target, ok: false, pending: true, containerId: r.pending.containerId, error: m.igProcessing };
       }
       return { target, ok: r.ok, url: r.permalinkUrl, externalId: r.externalId, error: r.error };

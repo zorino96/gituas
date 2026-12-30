@@ -44,7 +44,9 @@ export function parseOwnEntry(raw: unknown): OwnEntry | null {
 }
 
 /** The page where the owner saves an address, with it filled in (nothing is saved until they press the button). */
-export const ownLinksPage = (add: string): string => `${SHOP_ORIGIN}/app/links?add=${encodeURIComponent(add.slice(0, OWN_ENTRY_MAX))}`;
+// Never cut to the entry limit: a shortened address would look right and be saved (the page says it is too long). Only an absurd
+// length is bounded, as the page bounds it, and never through the middle of a character.
+export const ownLinksPage = (add: string): string => `${SHOP_ORIGIN}/app/links?add=${encodeURIComponent(Array.from(add).slice(0, 10 * OWN_ENTRY_MAX).join(""))}`;
 
 /** The links, phone numbers and @handles inside texts the owner wrote, read as the guard reads them. */
 function piecesIn(texts: string[]): string[] {

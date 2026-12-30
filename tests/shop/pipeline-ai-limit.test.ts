@@ -154,12 +154,12 @@ describe("a message that could not be labelled", () => {
     expect(reason()).toBe("ai_limit");
   });
 
-  it("keeps its reason while the AI is open (the allowance, or else a balance)", async () => {
+  it("while the AI is open (the allowance, or else a balance) the message is read again, not given up", async () => {
     await run(chat("something long"), unlabelled);
-    expect(reason()).toBe("no_product");
+    expect(reason()).toBe("ai_wait_1");
     world.products = [dress(true)];
     await run(chat("Red dress something long"), unlabelled);
-    expect(reason()).toBe("unclear");
+    expect(reason()).toBe("ai_wait_1");
     expect(noted()).toEqual(["t1", { short: false }]);
   });
 

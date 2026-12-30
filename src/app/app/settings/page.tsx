@@ -19,6 +19,8 @@ import type { McpCardState } from "./mcp-card";
 import { zoneOf, zoneOptions } from "@/lib/time-zone";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { isPlatformOwnerUser } from "@/lib/partners/owner";
+import { GapNotes } from "@/app/connect/gap-notes";
+import { connectGaps } from "@/lib/oauth/gaps";
 
 export default async function SettingsPage({
   searchParams,
@@ -33,6 +35,9 @@ export default async function SettingsPage({
     loadAccountsBlock(ws, lang),
     db.user.findUnique({ where: { id: session!.user!.id! }, select: { email: true, passwordHash: true } }),
   ]);
+
+  // Permissions left off, notifications not switched on, an account moved to another workspace (for those who can reconnect).
+  const gaps = can(ws.role, "configure") ? await connectGaps(ws.id) : [];
 
   // The setup interview (only while it is switched on): the FIRST Facebook or Instagram connection of a shop workspace goes on to it,
   // and every store can be reopened from here to change its answers.
@@ -96,6 +101,7 @@ export default async function SettingsPage({
         telegram={telegram}
         connected={sp.connected}
         connectError={sp.error}
+        notes={<GapNotes gaps={gaps} lang={lang} next="/app/settings" />}
         account={{ email: me?.email ?? null, hasPassword: !!me?.passwordHash }}
         connections={connections}
       />

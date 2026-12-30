@@ -27,10 +27,16 @@ async function callbackCookiePath(): Promise<string | undefined> {
   const value = jar.get("__Secure-authjs.callback-url")?.value ?? jar.get("authjs.callback-url")?.value;
   if (!value) return undefined;
   try {
-    return new URL(value, "https://x").pathname;
+    return pathAndQuery(value);
   } catch {
     return undefined;
   }
+}
+
+/** The query goes along: it holds an AI app's sign-in request, a personal link's token or the plan being paid for. */
+function pathAndQuery(address: string): string {
+  const u = new URL(address, "https://x");
+  return u.pathname + u.search;
 }
 
 type LoginParams = { next?: string | string[]; callbackUrl?: string | string[]; error?: string };
@@ -40,7 +46,7 @@ async function resolveNext(sp: LoginParams): Promise<string> {
   let callbackUrlPath: string | undefined;
   if (typeof sp.callbackUrl === "string") {
     try {
-      callbackUrlPath = new URL(sp.callbackUrl, "https://x").pathname;
+      callbackUrlPath = pathAndQuery(sp.callbackUrl);
     } catch {
       callbackUrlPath = undefined;
     }

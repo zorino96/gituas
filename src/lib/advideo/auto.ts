@@ -4,6 +4,7 @@
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { adVideoEnabled } from "./enabled";
+import { brokenSides } from "@/lib/shop/broken";
 import { startOfShopDay } from "@/lib/shop/pipeline";
 import { paidStoreWhere } from "@/lib/shop/plans";
 import { giveBackAutoDay } from "./auto-day";
@@ -76,6 +77,17 @@ async function targetsOfPlan(s: { tenantId: string; fbPageId: string | null; igU
   }
 }
 
+/**
+ * A Meta side whose access is refused (../shop/broken.ts) stops only itself. The day's video waits only when nothing it would go to
+ * can take it: the connected platforms the plan names, or else the store's own Page and Instagram account.
+ */
+export async function videoStopped(s: { tenantId: string; fbPageId: string | null; igUserId: string | null; pausedReason: string | null }, plan: VideoAutoPlan | null): Promise<boolean> {
+  const refused = brokenSides(s.pausedReason);
+  if (!refused.length) return !!s.pausedReason;
+  const goes: Target[] = plan?.targets.length ? await targetsOfPlan(s, plan) : [s.fbPageId ? "FB" : null, s.igUserId ? "IG" : null].filter((t): t is Target => !!t);
+  return goes.every((t) => (t === "FB" && refused.includes("META_FACEBOOK")) || (t === "IG" && refused.includes("META_INSTAGRAM")));
+}
+
 /** Hour of the day in Baghdad (UTC+3, no daylight saving). */
 export function baghdadHour(now: number): number {
   return new Date(now + 3 * HOUR).getUTCHours();
@@ -110,8 +122,9 @@ export function isVideoDue(store: { videoAutoHour: number; videoAutoLastAt: Date
  * or about a very recent case still waits as a draft (prepare.ts decides that when the script is written). Mode DRAFT keeps it for reading.
  */
 export async function runVideoAutomation(now = Date.now()): Promise<Record<string, number>> {
-  const where = { videoAutoMode: { in: ["DRAFT", "PUBLISH"] }, pausedReason: null } satisfies Prisma.StoreWhereInput;
-  const select = { id: true, tenantId: true, videoAutoMode: true, videoAutoTier: true, videoAutoHour: true, videoAutoLastAt: true, videoLang: true, videoAutoPlan: true, fbPageId: true, igUserId: true, tenant: { select: { ownerId: true, region: true, timeZone: true } } } satisfies Prisma.StoreSelect;
+  // A token mark stops one Meta side, not the store (videoStopped). Under AND: paidStoreWhere brings its own OR.
+  const where = { videoAutoMode: { in: ["DRAFT", "PUBLISH"] }, AND: [{ OR: [{ pausedReason: null }, { pausedReason: { startsWith: "token" } }] }] } satisfies Prisma.StoreWhereInput;
+  const select = { id: true, tenantId: true, videoAutoMode: true, videoAutoTier: true, videoAutoHour: true, videoAutoLastAt: true, videoLang: true, videoAutoPlan: true, fbPageId: true, igUserId: true, pausedReason: true, tenant: { select: { ownerId: true, region: true, timeZone: true } } } satisfies Prisma.StoreSelect;
   const orderBy = { videoAutoLastAt: { sort: "asc", nulls: "first" } } satisfies Prisma.StoreOrderByWithRelationInput;
   // Only a store with a paid plan in force (its own, or its workspace's AI plan): a Free one has no video allowance and must not sit at
   // the front of the queue forever. limitsOf decides below how many videos the plan brings.
@@ -128,6 +141,11 @@ export async function runVideoAutomation(now = Date.now()): Promise<Record<strin
       const profile = profiles?.get(s.id) ?? null;
       // The owner's own plan, when he made one (a column that is missing or holds anything else reads as no plan).
       const plan = parseVideoAutoPlan(s.videoAutoPlan);
+      // The refused side stays among the video's targets: its post fails there and the job keeps the reason (publish.ts), the others go out.
+      if (await videoStopped(s, plan)) {
+        bump("paused");
+        continue;
+      }
       // A story only for a page that earns from its content and has said what it is about; any other store, and a content
       // page with nothing written, gets the ad as before. The store is never skipped for its kind. A plan says its own kind.
       const kind: VideoKind = plan ? plan.kind : kindForGoal(profile?.goal) === "story" && storyConceptOf(profile) ? "story" : "ad";

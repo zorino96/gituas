@@ -8,7 +8,9 @@ import { upload } from "@/lib/upload-client";
 import { defaultVoice, type VideoKind, type VideoLang } from "@/lib/advideo/lang";
 import type { VideoAutoPlan } from "@/lib/advideo/plan";
 import { useLang, useT } from "@/lib/i18n/client";
+import { BOT_FIX } from "@/lib/i18n/bot-fix-words";
 import { LANGS } from "@/lib/i18n/lang";
+import { SCREENS_FIX_WORDS } from "@/lib/i18n/screens-fix-words";
 import { cityLabel } from "@/lib/orders/cities";
 import { PAWAN_VOICES, VOICE_NAMES } from "@/lib/voice/voices";
 import { SaveMessage, SwitchRow, useSaver } from "../automation/shared";
@@ -100,10 +102,14 @@ interface Props {
   dailyPlan?: VideoAutoPlan | null;
   /** Why the daily video has made nothing today, when it is late (missing or null: nothing holds it). */
   autoHold?: AutoHold | null;
+  /** The names of the connected sides Meta refuses. */
+  refused?: string;
   /** What the form opens on: the store's video language, and a story for a page that grows or earns from its content (missing: a Sorani ad). */
   defaultLang?: VideoLang;
   defaultKind?: VideoKind;
   jobs: VideoJobView[];
+  /** Set when there are more videos than the ones listed. */
+  older?: { total: number; href: string | null } | null;
   configure: boolean;
   workspaceId: string;
   /** The paid-failure fence (limits.ts): videos that failed today after their voice was paid, and how many stop the day. */
@@ -143,7 +149,7 @@ function LangControl({ value, onChange, label, disabled }: { value: VideoLang; o
 const AD_TOPIC_MAX = 300;
 const STORY_TOPIC_MAX = 1200;
 
-export function VideoClient({ storeId, stores, canFb, canIg, products, allowances, auto, dailyPlan, autoHold, defaultLang = "ckb", defaultKind = "ad", jobs, configure, workspaceId, today, aiPercent, aiPartUsed = false, byCredit = false, storyLeft = null, refs, refLimits, plan, notes, ytPrivate = false }: Props) {
+export function VideoClient({ storeId, stores, canFb, canIg, products, allowances, auto, dailyPlan, autoHold, defaultLang = "ckb", defaultKind = "ad", jobs, configure, workspaceId, today, aiPercent, aiPartUsed = false, byCredit = false, storyLeft = null, refs, refLimits, plan, notes, ytPrivate = false, older = null, refused }: Props) {
   const router = useRouter();
   const t = useT();
   const v = t.video;
@@ -390,7 +396,7 @@ export function VideoClient({ storeId, stores, canFb, canIg, products, allowance
 
       <RefsCard storeId={storeId} workspaceId={workspaceId} refs={refs} limits={refLimits} />
 
-      {configure && <AutoCard storeId={storeId} auto={auto} plan={dailyPlan ?? null} hold={autoHold ?? null} allowances={allowances} canPublish={canFb || canIg} ytPrivate={ytPrivate} />}
+      {configure && <AutoCard storeId={storeId} auto={auto} plan={dailyPlan ?? null} hold={autoHold ?? null} refused={refused} allowances={allowances} canPublish={canFb || canIg} ytPrivate={ytPrivate} />}
 
       <p className="gm-sec">{v.listSec}</p>
       {jobs.length === 0 ? (
@@ -404,6 +410,12 @@ export function VideoClient({ storeId, stores, canFb, canIg, products, allowance
           ))}
         </div>
       )}
+      {older ? (
+        <div style={{ margin: "8px 0" }}>
+          <p className="gm-hint">{SCREENS_FIX_WORDS[lang].videosShown(t.fmt.num(jobs.length), t.fmt.num(older.total))}</p>
+          {older.href ? <Link className="gm-btn quiet small" href={older.href} scroll={false}>{SCREENS_FIX_WORDS[lang].videosMore}</Link> : null}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -690,8 +702,9 @@ function RoutineLine({ storeId, plan, mode, saved, onOff, ytPrivate }: { storeId
   );
 }
 
-function AutoCard({ storeId, auto, plan, hold, allowances, canPublish, ytPrivate }: { storeId: string; auto: Props["auto"]; plan: VideoAutoPlan | null; hold: AutoHold | null; allowances: Props["allowances"]; canPublish: boolean; ytPrivate: boolean }) {
+function AutoCard({ storeId, auto, plan, hold, refused, allowances, canPublish, ytPrivate }: { storeId: string; auto: Props["auto"]; plan: VideoAutoPlan | null; hold: AutoHold | null; refused?: string; allowances: Props["allowances"]; canPublish: boolean; ytPrivate: boolean }) {
   const t = useT();
+  const bot = BOT_FIX[useLang()];
   const v = t.video;
   const zone = useZone();
   const { pending, message, run } = useSaver();
@@ -710,9 +723,10 @@ function AutoCard({ storeId, auto, plan, hold, allowances, canPublish, ytPrivate
         {plan && <RoutineLine storeId={storeId} plan={plan} mode={mode} saved={auto} onOff={() => setMode("OFF")} ytPrivate={ytPrivate} />}
         {hold && (
           <p className="gm-note warn" role="status">
-            {v.autoHold[hold]}
+            {hold === "paused" && refused ? bot.videoWaits(refused) : v.autoHold[hold]}
           </p>
         )}
+        {refused && hold !== "paused" && auto.mode !== "OFF" && <p className="gm-note warn">{bot.videoSkips(refused)}</p>}
         <div className="gm-seg" role="group" aria-label={v.autoSec}>
           <button type="button" aria-pressed={mode === "OFF"} onClick={() => setMode("OFF")}>
             {v.autoOff}
