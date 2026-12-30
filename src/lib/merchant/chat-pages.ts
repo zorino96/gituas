@@ -5,6 +5,9 @@ import { createHash } from "node:crypto";
 
 import type { Platform } from "./types";
 
+/** A platform a next_page value can name: WhatsApp's stored chats are paged the same way. */
+export type PagedPlatform = Platform | "WA";
+
 export interface ChatPos {
   sec: number;
   tie?: string;
@@ -30,11 +33,11 @@ export const isAfter = (from: ChatPos, chat: Placed): boolean => {
 
 export const posAfter = (chat: Placed): ChatPos => ({ sec: secOf(chat.updatedAt), tie: tieOf(chat.id) });
 
-const formatPage = (platform: Platform, pos: ChatPos): string => `older:${platform}:${pos.sec}${pos.tie ? `.${pos.tie}` : ""}`;
+const formatPage = (platform: PagedPlatform, pos: ChatPos): string => `older:${platform}:${pos.sec}${pos.tie ? `.${pos.tie}` : ""}`;
 
-export function parsePage(value: string): { platform: Platform; from: ChatPos } | null {
-  const m = /^older:(IG|FB):(\d{1,11})(?:\.([0-9a-f]{12}))?$/.exec(value);
-  return m ? { platform: m[1] as Platform, from: { sec: Number(m[2]), ...(m[3] ? { tie: m[3] } : {}) } } : null;
+export function parsePage(value: string): { platform: PagedPlatform; from: ChatPos; account?: string } | null {
+  const m = /^older:(IG|FB|WA):(\d{1,11})(?:\.([0-9a-f]{12}))?(?:@([A-Za-z0-9_-]{1,64}))?$/.exec(value);
+  return m ? { platform: m[1] as PagedPlatform, from: { sec: Number(m[2]), ...(m[3] ? { tie: m[3] } : {}) }, ...(m[4] ? { account: m[4] } : {}) } : null;
 }
 
 /** On a first read, the chats of the oldest second reached on a platform with older ones: they are handed out with the next page. */
@@ -50,15 +53,15 @@ export function heldBack<C extends Placed & { platform: Platform }>(chats: reado
  * `end`: where the reading stopped, when that is further than the last chat (chats Meta would not give); `unreadFrom`: the newest chat a
  * rate limit left unread.
  */
-export function nextPages<C extends Placed & { platform: Platform }>(o: {
-  platforms: readonly Platform[];
+export function nextPages<C extends Placed & { platform: PagedPlatform }>(o: {
+  platforms: readonly PagedPlatform[];
   chats: readonly C[];
   unshown: (chat: C) => boolean;
-  older: readonly Platform[];
-  end?: Partial<Record<Platform, ChatPos>>;
-  unreadFrom?: Partial<Record<Platform, number>>;
-}): Partial<Record<Platform, string>> {
-  const out: Partial<Record<Platform, string>> = {};
+  older: readonly PagedPlatform[];
+  end?: Partial<Record<PagedPlatform, ChatPos>>;
+  unreadFrom?: Partial<Record<PagedPlatform, number>>;
+}): Partial<Record<PagedPlatform, string>> {
+  const out: Partial<Record<PagedPlatform, string>> = {};
   for (const p of o.platforms) {
     const list = o.chats.filter((c) => c.platform === p && secOf(c.updatedAt)).sort(byNewest);
     const cut = list.findIndex(o.unshown);

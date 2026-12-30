@@ -23,6 +23,7 @@
 // and the WhatsApp section of get_insights.
 import { z } from "zod";
 import { confirmTokenArg, requireConfirm } from "./confirm-token";
+import { CUT_TEXT, looksCut, whole } from "../wrap";
 import type { Lang } from "@/lib/i18n/lang";
 import { defineRead, defineWrite, ToolRefusal, type Card, type ChatTool, type ReadResult, type ToolCtx, type WriteResult } from "../types";
 
@@ -575,6 +576,7 @@ export const set_whatsapp_profile = defineWrite({
     const store = await core.waStoreOf(ctx.tenantId);
     if (!store) refuse((await waErrors(ctx)).notConnected);
     if (store?.coexistence) refuse(COEXISTENCE_NOTE);
+    if ([args.about, args.description].some((x) => !!x && looksCut(x))) refuse(CUT_TEXT);
     const change = more.profileChange(args);
     if (!change.ok) refuse(PROFILE_ERRORS[change.reason] ?? "That profile change does not fit WhatsApp's rules.");
     const lines: [string, string][] = [];
@@ -617,7 +619,9 @@ export const get_whatsapp_profile = defineRead({
     if (store.coexistence) return res({ available: false, reason: "coexistence" }, COEXISTENCE_NOTE);
     const r = await more.getBusinessProfile(store.waPhoneNumberId, store.acc.token);
     if (!r.ok) return res({ available: false, error: clip(r.error, 200) }, "WhatsApp did not give the profile.");
-    return res({ available: true, ...r.profile }, "The profile as customers see it.");
+    // The description whole: a change writes the complete text back.
+    const { description } = r.profile as { description?: unknown };
+    return res({ available: true, ...r.profile, ...(typeof description === "string" ? { description: whole(description) } : {}) }, "The profile as customers see it.");
   },
 });
 

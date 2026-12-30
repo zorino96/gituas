@@ -184,7 +184,12 @@ const list_comments: McpToolDef = {
 function olderSentence(data: unknown): string {
   const next = (data as { next_page?: string | Record<string, string> } | null)?.next_page;
   if (!next) return "";
-  const how = typeof next === "string" ? `id set to "${next}"` : "id set to next_page.IG, and once more with id set to next_page.FB";
+  const how =
+    typeof next === "string"
+      ? `id set to "${next}"`
+      : Object.keys(next)
+          .map((k) => `id set to ${/^\w+$/.test(k) ? `next_page.${k}` : `next_page["${k}"]`}`)
+          .join(", and once more with ");
   return ` To read the older chats call list_conversations again with ${how} (same platform and the same unanswered value).`;
 }
 
@@ -284,10 +289,13 @@ const list_media: McpToolDef = {
         select: { id: true, kind: true, createdAt: true },
       });
       const media = rows.map((m) => ({ id: m.id, kind: m.kind, uploaded: m.createdAt.toISOString() }));
-      const note = media.length ? ` ${OLD_MEDIA_NOTE}` : "";
+      // A full page may not be all of them: the true total is counted then.
+      const total = rows.length < 25 ? rows.length : await db.mcpMedia.count({ where: { tenantId: c.auth.tenantId } }).catch(() => null);
+      const older = total === null ? " These are the newest ones; older files may exist." : total > media.length ? ` These are the newest ${media.length} of ${total} files: the older ones are not listed, so upload a file again to use it.` : "";
+      const note = media.length ? `${older} ${OLD_MEDIA_NOTE}` : "";
       // For ChatGPT the refresh step comes BEFORE the list (a model reads the start of a result first); for Gemini it stays at the end.
       const refresh = geminiWaits(c.auth) ? ` ${GEMINI_FILE_RULE}` : "";
-      const listed = out({ count: media.length, media }, `${plural(media.length, "uploaded file")}.${note}${refresh}`, false);
+      const listed = out({ count: media.length, ...(total !== null && total > media.length ? { total } : {}), media }, `${plural(media.length, "uploaded file")}.${note}${refresh}`, false);
       return c.auth.client === "openai" ? { ...listed, text: `${OPENAI_REFRESH_HINT}\n${listed.text}` } : listed;
     } catch {
       return refuse("Could not read that right now. Try again in a moment.");

@@ -6,8 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   store: { findFirst: vi.fn(), findMany: vi.fn() },
-  scheduledPost: { findMany: vi.fn() },
-  mcpMedia: { findMany: vi.fn() },
+  scheduledPost: { findMany: vi.fn(), count: vi.fn() },
+  mcpMedia: { findMany: vi.fn(), count: vi.fn() },
   tenant: { findUnique: vi.fn() },
   usage: { findUnique: vi.fn() },
   oAuthCredential: { findMany: vi.fn() },
@@ -155,6 +155,15 @@ describe("list_media", () => {
     expect(r.text).not.toContain("Refresh");
   });
 
+  // Audit R12: a full page of files was given as all of them.
+  it("says that older files exist when the workspace has more than are listed", async () => {
+    db.mcpMedia.findMany.mockResolvedValue(Array.from({ length: 25 }, (_, i) => ({ id: `m${i}`, kind: "image", createdAt: new Date() })));
+    db.mcpMedia.count.mockResolvedValue(61);
+    const r = await call("list_media");
+    expect(JSON.parse(r.text.split("\n")[0])).toMatchObject({ count: 25, total: 61 });
+    expect(r.text).toContain("newest 25 of 61 files");
+  });
+
   it("tells ChatGPT how an out-of-date connection gets the direct file tool", async () => {
     db.mcpMedia.findMany.mockResolvedValue([]);
     const r = await call("list_media", {}, auth({ client: "openai" }));
@@ -168,6 +177,19 @@ describe("list_scheduled_posts", () => {
     const r = await call("list_scheduled_posts", {}, auth({ tenantId: "tenant-C" }));
     expect(db.scheduledPost.findMany.mock.calls[0][0].where.tenantId).toBe("tenant-C");
     expect(r.text).not.toContain('"untrusted"');
+  });
+
+  // Audit R10: a post that failed, or went out on one platform only, was not listed, and a long list was given as the whole of it.
+  it("lists failed and partly failed posts with a plain reason and says how many there are", async () => {
+    const row = (id: string, status: string, lastError: string | null) => ({ id, status, lastError, runAt: new Date("2026-12-01T10:00:00Z"), input: { caption: "c", targets: ["FB", "IG"] } });
+    db.scheduledPost.findMany.mockResolvedValueOnce([row("w1", "PENDING", null)]).mockResolvedValueOnce([row("p1", "DONE", 'IG publish 400: {"error":{"message":"(#4) limit","code":4}}')]);
+    db.scheduledPost.count.mockResolvedValueOnce(1).mockResolvedValueOnce(60);
+    const r = await call("list_scheduled_posts");
+    const d = JSON.parse(r.text.split("\n")[0]);
+    expect(d).toMatchObject({ total: 61, shown: 2, truncated: true });
+    expect(d.posts[1].error).toMatch(/^Partly failed: /);
+    expect(d.posts[1].error).not.toContain("{");
+    expect(r.text).toContain("Publish page");
   });
 });
 
@@ -191,7 +213,8 @@ describe("wrapped chat reads", () => {
     vi.spyOn(chat("list_comments"), "run").mockResolvedValue({ data: { comments } });
     const r = await call("list_comments");
     expect(r.text.length).toBeLessThanOrEqual(MCP_RESULT_CHARS + 100);
-    expect(JSON.parse(r.text.split("\n")[0]).data.truncated.comments).toBe(100);
+    // The true total, not the number left after the first cut.
+    expect(JSON.parse(r.text.split("\n")[0]).data.truncated.comments).toBe(200);
   });
 
   it("a refusal is told plainly; other errors give a generic sentence", async () => {

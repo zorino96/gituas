@@ -19,6 +19,7 @@ import { actionsOf, parseRuleSpec, RuleSpec, specHash, type RuleSpecT } from "@/
 import { assessRule, keepsProductCard, problemLines, ruleShopFor, unsupported, type Assessment } from "./reads-rules";
 import { postGaps, postsFound, withPosts } from "./rules-posts";
 import { clip, refuse } from "./writes-common";
+import { CUT_TEXT, looksCut } from "../wrap";
 import { saveStoreSettingsAction } from "@/app/app/automation/actions";
 import { replySwitches, type ReplySwitches } from "@/lib/shop/reply-switches";
 import { DONE, EXAMPLE, FIELD, LABEL, NOTE, quoted, TITLE, VIEW } from "./rules-words";
@@ -59,6 +60,9 @@ async function ruleOf(ctx: ToolCtx, hint: string): Promise<StoredRule> {
   }
   return found.rule;
 }
+
+const hasCutText = (node: unknown): boolean =>
+  typeof node === "string" ? looksCut(node) : !!node && typeof node === "object" && Object.values(node).some(hasCutText);
 
 /** A run that finds things changed since the card (the rule is gone, a limit was reached) says so in the person's language. */
 async function guarded(ctx: ToolCtx, run: () => Promise<WriteResult>): Promise<WriteResult> {
@@ -177,6 +181,8 @@ const create_rule = defineWrite({
     requireOn();
     // With several shops the person says which: never the first one by default.
     const asked = usable(args.spec);
+    // A message copied from a text that was cut short would be sent half to every buyer.
+    if (hasCutText(asked.actions)) refuse(CUT_TEXT);
     const shop = await ruleShopFor(ctx, args.shop);
     const spec = await withPosts(ctx.tenantId, shop.store, asked, ctx.deadline);
     if ((await countStored(shop.store.id)) >= MAX_STORED_RULES) {

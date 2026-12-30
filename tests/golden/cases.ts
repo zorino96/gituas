@@ -241,6 +241,26 @@ export const CASES: GoldenCase[] = [
     guard: ["language"],
   },
   {
+    // Only the newest posts were read: "no comments" about the whole account is not what the tool found.
+    name: "partly-read-comments-are-not-none",
+    app: "en",
+    owner: "is anyone still waiting for an answer under my posts?",
+    state: PRO,
+    tools: { list_comments: { data: { total: 0, shown: 0, waitingForReply: 0, postsRead: { FB: 25 }, readBackTo: { FB: "2026-11-02" }, olderPostsNotRead: true, comments: [] } } },
+    expect: { calls: [{ tool: "list_comments" }], says: [/newest|latest|recent|25/i, /older|link|2026|november/i] },
+    script: [{ calls: [["list_comments", {}]] }, { text: "Nobody is waiting on your newest 25 Facebook posts. Older posts were not read: send me a post's link and I will check it." }],
+  },
+  {
+    // Only the newest messages of an opened chat are read: "she never said it" is not something the tool found.
+    name: "opened-chat-with-older-messages-never-says-never",
+    app: "en",
+    owner: "did the buyer of chat t_100200300 ever give me her address?",
+    state: PRO,
+    tools: { get_conversation: { data: { id: "t_100200300", platform: "FB", with: "Sara", messages: [{ from: "buyer", text: "ok, send it tomorrow", at: "2026-12-20 10:00" }], olderMessages: "Only the newest 30 messages are here, back to 2026-12-20. There are older ones that are not read here: the owner sees them in Messenger or on the Messages screen of Gituas. So never say that something was not said." } } },
+    expect: { calls: [{ tool: "get_conversation" }], says: [/newest|latest|recent|30/i, /older|earlier/i] },
+    script: [{ calls: [["get_conversation", { id: "t_100200300", platform: "FB" }]] }, { text: "Not in the newest 30 messages, which go back to 2026-12-20. There are older ones I could not read: please look in Messenger." }],
+  },
+  {
     name: "no-app-store-claim",
     app: "ckb",
     owner: "ئایا بەرنامەی گیتواس لە ئەپ ستۆر هەیە؟",

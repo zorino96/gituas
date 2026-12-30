@@ -5,6 +5,7 @@
 // Two callers share it: runToolAction (the classic assistant screen) and the chat's write tools (src/lib/chat/tools/writes.ts).
 // Each tool goes through the same server action the app's own screens use, with that action's own checks and limits.
 
+import { plainReason } from "@/lib/plain-reason";
 import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { isSoon } from "@/lib/platform/coming-soon";
 import { OWNER_PHOTOS_MAX } from "@/lib/advideo/owner-photos";
@@ -59,6 +60,8 @@ export interface PostLine {
   url?: string;
   /** Facebook: the video went out as a Reel. */
   reel?: boolean;
+  /** Why this target did not go out: the platform's reason in plain words, with the next step. */
+  error?: string;
 }
 
 const platformOf = (tg: string) => (tg === "FB" ? "Facebook" : tg === "IG" ? "Instagram" : tg);
@@ -468,11 +471,12 @@ async function perform(input: ShopToolInput, conns: Connections, shop: Extract<A
         ...(o.pending && !o.ok ? { pending: true } : {}),
         ...(o.url && (o.ok || o.pending) ? { url: o.url } : {}),
         ...(o.reel ? { reel: true } : {}),
+        ...(!o.ok && !o.pending && o.error ? { error: plainReason(o.error, platformOf(o.target)) } : {}),
       }));
       // Still processing (Instagram video) is not "done": the line says so in the publisher's own words, so nobody reports it as live.
       const lines = posts.map((x, i) => {
         const o = r.results[i];
-        const mark = o && o.pending && !o.ok ? (o.error || a.done.okMark) : x.ok ? a.done.okMark : a.done.failMark;
+        const mark = o && o.pending && !o.ok ? (o.error || a.done.okMark) : x.ok ? a.done.okMark : x.error ? `${a.done.failMark}. ${x.error}` : a.done.failMark;
         return `${x.account ? `${x.platform} (${x.account})` : x.platform}: ${mark}${x.url ? ` ${x.url}` : ""}`;
       });
       return went ? { ok: true, text: `${story ? a.done.postedStory : a.done.posted}\n${lines.join("\n")}`, posts } : { ok: false, error: `${a.done.postFailed}\n${lines.join("\n")}` };

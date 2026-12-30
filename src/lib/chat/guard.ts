@@ -35,12 +35,14 @@ export const PUBLIC_REPLY_TOOLS: ReadonlySet<string> = new Set(["reply_to_commen
 export function messageToOther(i: { tool: string; recipients: string[]; corpus: string }): boolean {
   if (PUBLIC_REPLY_TOOLS.has(i.tool)) return false;
   if (!i.recipients.length) return true;
-  const words = new Set(i.corpus.split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+  // Only what the owner said here names a person: a piece of one of their saved links does not.
+  const said = i.corpus.replace(OWN_RE, "");
+  const words = new Set(said.split(/[^\p{L}\p{N}]+/u).filter(Boolean));
   return !i.recipients.every((r) => {
     const name = foldForMatch(r).toLowerCase().trim();
     if (!name) return false;
     // A short name ("Ali") is a piece of many words ("quality"): it must stand as a word. A longer one may carry a suffix (Kurdish "...ەکە").
-    if (name.length >= 4 ? i.corpus.includes(name) : words.has(name)) return true;
+    if (name.length >= 4 ? said.includes(name) : words.has(name)) return true;
     return name.split(/[^\p{L}\p{N}]+/u).some((w) => w.length >= 3 && words.has(w));
   });
 }
@@ -74,6 +76,11 @@ const unicodeEscape = (n: number) => `${String.fromCharCode(92)}u${n.toString(16
 const INVISIBLE = new RegExp(`[${INVISIBLE_RANGES.map(([a, b]) => (a === b ? unicodeEscape(a) : `${unicodeEscape(a)}-${unicodeEscape(b)}`)).join("")}]`, "g");
 
 export const stripInvisible = (s: string): string => s.replace(INVISIBLE, "");
+
+/** The left-to-right and right-to-left marks: they order a line that mixes Kurdish or Arabic with Latin, so a post keeps them. */
+const DIRECTION_MARKS = new Set([0x200e, 0x200f]);
+/** stripInvisible, but the two direction marks stay. For text that is shown or posted, never for matching. */
+export const stripHidden = (s: string): string => s.replace(INVISIBLE, (c) => (DIRECTION_MARKS.has(c.charCodeAt(0)) ? c : ""));
 
 /** Arabic-Indic and Persian digits as ASCII digits, one character for one (so positions stay the same). */
 export const toWesternDigits = (s: string): string =>
@@ -194,14 +201,29 @@ function substitute(text: string, re: RegExp, replace: (original: string, folded
  * (its own digits and letters included); whitespace left by a removal is folded. Each piece taken out is added to `removed`.
  */
 export function cleanOutbound(text: string, corpus: string, removed?: string[]): string {
+  const gone: string[] = [];
+  const out = cleanPieces(stripInvisible(text), corpus, gone);
+  // Nothing to take out: the direction marks the writer put in stay. The text is checked with them as well, so that a mark cannot
+  // hide an address from the passes above and show it on the platform.
+  const marked = stripHidden(text);
+  if (!gone.length && marked !== stripInvisible(text)) {
+    const also: string[] = [];
+    const kept = cleanPieces(marked, corpus, also);
+    if (!also.length && stripInvisible(kept) === out) return kept;
+  }
+  removed?.push(...gone);
+  return out;
+}
+
+function cleanPieces(text: string, corpus: string, removed: string[]): string {
   const own = new Set<string>();
   const free = corpus.replace(OWN_RE, (_, entry: string) => (own.add(entry), ""));
   // Hidden characters out, and the usual disguises of a dot ("[.]", "(dot)") turned back into one so that the domain is seen.
-  let t = stripInvisible(text).replace(MARKS, "").replace(/\s*[\[(]\s*(?:\.|dot)\s*[\])]\s*/gi, ".");
+  let t = text.replace(MARKS, "").replace(/\s*[\[(]\s*(?:\.|dot)\s*[\])]\s*/gi, ".");
   const held: string[] = [];
   if (own.size) t = holdOwnLinks(t, own, held);
   const typed = (piece: string) => free.includes(foldForMatch(piece).toLowerCase());
-  const gone = (piece: string, left = ""): string => (removed?.push(piece.trim()), left);
+  const gone = (piece: string, left = ""): string => (removed.push(piece.trim()), left);
   t = substitute(t, URL_RE, (orig, found) => {
     const tail = TRAILING.exec(found)?.[0] ?? "";
     const url = tail ? found.slice(0, -tail.length) : found;

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { takeDaily } from "@/lib/ai/slots";
 import { readMessageFile } from "@/lib/chat/message-file";
 import { READ_TOOLS } from "@/lib/chat/tools/reads";
+import { whole } from "@/lib/chat/wrap";
 import { out, READ_LIVE, refuse } from "@/lib/mcp/tools/reads";
 import { toolText } from "@/lib/mcp/tools/text";
 import type { McpToolDef } from "@/lib/mcp/tools/types";
@@ -35,7 +36,8 @@ export const read_message_file: McpToolDef = {
     const r = await readMessageFile(c.auth.tenantId, parsed.data.message_id, parsed.data.platform);
     if (!r.ok) return refuse(r.reason);
     const { image, note, ...data } = r.file;
-    const res = out(data, note, true);
+    // The customer's words and the document's text whole, with their line breaks: this is the only way to the rest of them.
+    const res = out({ ...data, ...(data.transcript ? { transcript: whole(data.transcript) } : {}), ...(data.text ? { text: whole(data.text) } : {}) }, note, true);
     return image ? { ...res, images: [image] } : res;
   },
 };

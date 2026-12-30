@@ -24,6 +24,8 @@ vi.mock("@/app/app/data", async () => ({
   loadAccountLists: vi.fn(async () => ({ META_FACEBOOK: Array.from({ length: shop.fbPages }, () => ({})), META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] })),
   loadConnections: vi.fn(async () => ({ META_FACEBOOK: shop.fb, META_INSTAGRAM: shop.ig, TIKTOK: { connected: false }, YOUTUBE: { connected: false } })),
   loadPosts: vi.fn(async () => ({ posts: [{ platform: "FB", id: "post1", caption: "", commentCount: 1, comments: shop.comments }], errors: [] })),
+  // Not among the latest posts, and not found by its id either.
+  findCommentById: vi.fn(async () => ({ ok: false, miss: "gone" })),
 }));
 vi.mock("@/lib/i18n", async () => {
   const [{ ckb }, { ar }, { en }] = await Promise.all([import("@/lib/i18n/ckb"), import("@/lib/i18n/ar"), import("@/lib/i18n/en")]);

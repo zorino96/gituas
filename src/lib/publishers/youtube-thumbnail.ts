@@ -10,6 +10,7 @@
 //
 //  Nothing here touches the database; the token comes from validYouTubeToken (the account scope of the call decides the channel).
 
+import { plainReason } from "@/lib/plain-reason";
 import { validYouTubeToken } from "./youtube";
 
 const API = "https://www.googleapis.com/youtube/v3";
@@ -36,7 +37,8 @@ export function imageTypeOf(pathname: string): "image/jpeg" | "image/png" | null
 export type ThumbnailResult = { ok: true; units: number; url?: string } | { ok: false; error: string; retryable?: boolean };
 
 const REASONS: Record<string, string> = {
-  forbidden: "YouTube did not allow it: the video must be on the connected channel, and the channel must be allowed to use custom thumbnails (YouTube asks channels to verify their phone number first).",
+  forbidden:
+    "YouTube did not allow it: verify the channel's phone number in YouTube Studio (Settings, Channel, Feature eligibility), then try again; if it is verified already, check that the video is on the connected channel.",
   videoNotFound: "That video was not found on YouTube.",
   invalidImage: "YouTube does not accept this image. Use a JPEG or PNG (under 50 MB; under 2 MB for the Movies category).",
   uploadTooLarge: "The image is too large for YouTube (the limit is 50 MB).",
@@ -63,7 +65,7 @@ export async function setYouTubeThumbnail(tenantId: string, videoId: string, ima
     for (let look = 1; look <= thumbnailTiming.looks; look++) {
       const r = await fetch(`${API}/videos?part=processingDetails&id=${encodeURIComponent(videoId)}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20_000) });
       const j = await r.json().catch(() => null);
-      if (!r.ok) return { ok: false, error: `YouTube ${r.status}: ${String(j?.error?.message ?? "").slice(0, 160)}` };
+      if (!r.ok) return { ok: false, error: plainReason(`YouTube ${r.status}: ${String(j?.error?.message ?? "").slice(0, 160)}`, "YouTube") };
       const item = j?.items?.[0];
       if (!item) return { ok: false, error: REASONS.videoNotFound };
       status = String(item.processingDetails?.processingStatus ?? "succeeded");
@@ -82,7 +84,8 @@ export async function setYouTubeThumbnail(tenantId: string, videoId: string, ima
     const j = await up.json().catch(() => null);
     if (!up.ok) {
       const reason = String(j?.error?.errors?.[0]?.reason ?? "");
-      return { ok: false, error: REASONS[reason] ?? `YouTube ${up.status}: ${String(j?.error?.message ?? reason).slice(0, 200)}` };
+      console.warn(`youtube thumbnail refused: ${up.status} ${reason || "no reason"}`);
+      return { ok: false, error: REASONS[reason] ?? plainReason(`YouTube ${up.status}: ${String(j?.error?.message ?? reason).slice(0, 200)}`, "YouTube") };
     }
     const thumbs = j?.items?.[0] as Record<string, { url?: string }> | undefined;
     return { ok: true, units: THUMBNAIL_QUOTA_UNITS, url: thumbs?.maxres?.url ?? thumbs?.high?.url ?? thumbs?.medium?.url ?? thumbs?.default?.url };

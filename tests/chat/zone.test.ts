@@ -3,7 +3,7 @@ import { z } from "zod";
 
 // The chat and /mcp on the workspace's clock. Outside withZone, and for a workspace on Baghdad time, every text is what it was.
 
-const db = vi.hoisted(() => ({ scheduledPost: { findMany: vi.fn() }, membership: { findFirst: vi.fn() }, mcpApiKey: { findUnique: vi.fn(), update: vi.fn(async () => ({})) } }));
+const db = vi.hoisted(() => ({ scheduledPost: { findMany: vi.fn(), count: vi.fn(async () => 1) }, membership: { findFirst: vi.fn() }, mcpApiKey: { findUnique: vi.fn(), update: vi.fn(async () => ({})) } }));
 const currentWorkspace = vi.hoisted(() => vi.fn());
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1" } }) }));
 vi.mock("@/lib/db", () => ({ db }));

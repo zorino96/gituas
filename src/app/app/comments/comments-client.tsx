@@ -6,7 +6,11 @@ import { useRouter } from "next/navigation";
 import { EyeOff, Eye, RefreshCw, Reply, Trash2, ExternalLink, MessageCircle } from "lucide-react";
 
 import type { CommentState, MComment, MPost, Platform } from "@/lib/merchant/types";
-import { commentState, countStates } from "@/lib/merchant/state";
+import { commentState, countStates, followUp } from "@/lib/merchant/state";
+import { problemKind } from "@/lib/merchant/types";
+import { COMMENTS_MORE_WORDS } from "@/lib/i18n/comments-more-words";
+import type { PostsResult } from "../data";
+import { olderCommentsAction } from "./older-action";
 import { needsYou } from "@/lib/shop/forms";
 import { useLang, useT } from "@/lib/i18n/client";
 import { privateReplyCopy } from "@/lib/i18n/private-reply";
@@ -52,6 +56,7 @@ export function CommentsClient({
   whatsappPath,
   connected,
   accounts,
+  coverage,
 }: {
   initialPosts: MPost[];
   errors: { platform: Platform; message: string }[];
@@ -60,6 +65,8 @@ export function CommentsClient({
   connected: Record<Platform, boolean>;
   /** The Page / Instagram account shown, so replies go out as that account. */
   accounts?: Partial<Record<Platform, string | undefined>>;
+  /** How far the posts and comments were read. */
+  coverage?: PostsResult["coverage"];
 }) {
   const router = useRouter();
   const t = useT();
@@ -70,11 +77,41 @@ export function CommentsClient({
   const [waUrl, setWaUrl] = useState<string | null>(null);
 
   useEffect(() => setPosts(initialPosts), [initialPosts]);
+  // Older posts, brought by the button: where each platform goes on, what could not be read, and what the automation did with them.
+  const more = COMMENTS_MORE_WORDS[useLang()];
+  const [read, setRead] = useState(() => readState(coverage));
+  const [olderOutcomes, setOlderOutcomes] = useState<Outcomes>({});
+  const [olderFailed, setOlderFailed] = useState(false);
+  const [loadingOlder, startOlder] = useTransition();
+  useEffect(() => {
+    setRead(readState(coverage));
+    setOlderOutcomes({});
+    setOlderFailed(false);
+  }, [coverage]);
+  const allOutcomes = useMemo(() => ({ ...olderOutcomes, ...outcomes }), [olderOutcomes, outcomes]);
+  const hasOlder = Object.keys(read.next).length > 0;
+  const incomplete = errors.length > 0 || Object.keys(read.unread).length > 0;
+
+  function bringOlder() {
+    setOlderFailed(false);
+    startOlder(async () => {
+      const r = await olderCommentsAction(read.next, accounts ?? {}).catch(() => ({ ok: false }) as const);
+      if (!r.ok) return setOlderFailed(true);
+      setPosts((prev) => {
+        const have = new Set(prev.map((p) => `${p.platform}-${p.id}`));
+        return [...prev, ...r.posts.filter((p) => !have.has(`${p.platform}-${p.id}`))];
+      });
+      setOlderOutcomes((prev) => ({ ...prev, ...r.outcomes }));
+      // A platform that failed keeps its place, so the button asks for it again.
+      setRead((prev) => addRead(prev, r.coverage));
+      if (r.errors.length) setOlderFailed(true);
+    });
+  }
   useEffect(() => setWaUrl(whatsappPath ? `${window.location.origin}${whatsappPath}` : null), [whatsappPath]);
 
   const total = counts.unanswered + counts.answered + counts.hidden;
   // A comment waits for the merchant when the automation flagged it, or flagged a reply under it.
-  const flagged = (c: MComment) => needsYou(outcomes[c.id]?.reason ?? null) || c.replies.some((r) => needsYou(outcomes[r.id]?.reason ?? null));
+  const flagged = (c: MComment) => needsYou(allOutcomes[c.id]?.reason ?? null) || c.replies.some((r) => needsYou(allOutcomes[r.id]?.reason ?? null));
   const needsCount = posts.reduce((n, p) => n + p.comments.filter(flagged).length, 0);
   const matches = (c: MComment) => filter === "all" || (filter === "needs" ? flagged(c) : commentState(c) === filter);
   const visible = posts
@@ -127,9 +164,23 @@ export function CommentsClient({
       )}
       {errors.map((e) => (
         <p key={e.platform} className="gm-note warn" style={{ marginBottom: 12 }}>
-          {t.platform[e.platform]}: {friendlyError(e.message, t)}
+          {more.problem[problemKind(e.message)](t.platform[e.platform])}
         </p>
       ))}
+
+      {(["FB", "IG"] as const).map((p) =>
+        read.unread[p] ? (
+          <p key={p} className="gm-note warn" style={{ marginBottom: 12 }}>
+            {more.unread(t.platform[p], t.fmt.num(read.unread[p]))}
+          </p>
+        ) : null,
+      )}
+      {read.cut && <p className="gm-note" style={{ marginBottom: 12 }}>{more.cut}</p>}
+      {hasOlder && (
+        <p className="gm-note" style={{ marginBottom: 12 }}>
+          {more.readSoFar(t.fmt.num(Math.max(...(["FB", "IG"] as const).map((p) => posts.filter((x) => x.platform === p).length))))}
+        </p>
+      )}
 
       <div className="gm-chips" role="group" aria-label={t.comments.filterLabel} style={{ marginBottom: 14 }}>
         {FILTER_KEYS.map((key) => (
@@ -147,8 +198,9 @@ export function CommentsClient({
 
       {visible.length === 0 ? (
         <div className="gm-empty">
-          <b className="kufi">{filter === "unanswered" ? t.comments.emptyAllAnswered : t.comments.emptyNone}</b>
-          {filter === "unanswered" ? t.comments.nothingWaitingShop : <Link href={`/app/publish`} className="gm-link">{t.comments.newPost}</Link>}
+          {/* "All answered" and "no comments" are said only when everything was read. */}
+          <b className="kufi">{incomplete ? more.notAllRead : hasOlder ? (filter === "unanswered" ? more.noneWaitingRead : more.noneRead) : filter === "unanswered" ? t.comments.emptyAllAnswered : t.comments.emptyNone}</b>
+          {incomplete || hasOlder ? null : filter === "unanswered" ? t.comments.nothingWaitingShop : <Link href={`/app/publish`} className="gm-link">{t.comments.newPost}</Link>}
         </div>
       ) : (
         <div className="gm-stack">
@@ -180,7 +232,7 @@ export function CommentsClient({
                   key={c.id}
                   comment={c}
                   accounts={accounts}
-                  outcomes={outcomes}
+                  outcomes={allOutcomes}
                   waUrl={waUrl}
                   onReplied={(text) =>
                     patchComment(c.platform, c.id, (x) => ({
@@ -196,8 +248,37 @@ export function CommentsClient({
           ))}
         </div>
       )}
+
+      {hasOlder && (
+        <div style={{ marginTop: 14, textAlign: "center" }}>
+          <button type="button" className="gm-btn quiet" onClick={bringOlder} disabled={loadingOlder}>
+            {loadingOlder ? more.loading : more.showOlder}
+          </button>
+        </div>
+      )}
+      {olderFailed && <p className="gm-err">{more.olderFailed}</p>}
     </div>
   );
+}
+
+/** What the screen keeps of a read: where each platform's older posts start, the posts not read, and whether a post was cut. */
+function readState(coverage: PostsResult["coverage"]) {
+  return addRead({ next: {}, unread: {}, cut: false }, coverage);
+}
+
+function addRead(prev: { next: Partial<Record<Platform, string>>; unread: Partial<Record<Platform, number>>; cut: boolean }, coverage: PostsResult["coverage"]) {
+  const next = { ...prev.next };
+  const unread = { ...prev.unread };
+  let cut = prev.cut;
+  for (const p of ["FB", "IG"] as const) {
+    const c = coverage?.[p];
+    if (!c) continue;
+    if (c.next) next[p] = c.next;
+    else delete next[p];
+    if (c.unread) unread[p] = (unread[p] ?? 0) + c.unread;
+    cut ||= c.cut > 0;
+  }
+  return { next, unread, cut };
 }
 
 function CommentItem({
@@ -313,7 +394,7 @@ function CommentItem({
 
       {replying && (
         <ReplyComposer
-          incoming={c.text}
+          incoming={(followUp(c) ?? c).text}
           kind="comment"
           waUrl={waUrl}
           maxLength={c.platform === "IG" ? 2200 : 8000}

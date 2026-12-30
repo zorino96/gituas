@@ -9,7 +9,9 @@ const h = vi.hoisted(() => ({
   batches: [] as Any[],
   usage: [] as Any[],
   audits: [] as Any[],
+  pushes: [] as unknown[][],
 }));
+vi.mock("@/lib/push/send", () => ({ sendPush: async (...a: unknown[]) => (h.pushes.push(a), 1) }));
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -272,6 +274,21 @@ describe("the clock's pass over stored batches", () => {
 
   const queue = async (items: BatchItem[], over: Partial<Parameters<typeof enqueueCommentBatch>[0]> = {}) =>
     enqueueCommentBatch({ tenantId: "t1", userId: "u1", threadId: "th1", source: "chat", platform: "IG", lang: "en", accountId: "ig1", items, meter: { day: "2026-12-07", actions: 2 }, ...over });
+
+  it("tells the owner when replies queued by an AI app did not go (W3), and says nothing when all went", async () => {
+    const f = fakeDeps({ priv: () => ({ ok: false, error: 'IG private reply 400: {"message":"outside of allowed window","error_subcode":2534022}' }) });
+    await queue([item("c1")], { source: "mcp", threadId: null });
+    h.pushes = [];
+    await runCommentBatches({ deadline: f.time() + 120_000, deps: f.deps });
+    expect(h.pushes).toHaveLength(1);
+    expect(h.pushes[0][0]).toBe("u1");
+    h.batches = [];
+    h.pushes = [];
+    await queue([item("c2")], { source: "mcp", threadId: null });
+    const ok = fakeDeps();
+    await runCommentBatches({ deadline: ok.time() + 120_000, deps: ok.deps });
+    expect(h.pushes).toEqual([]);
+  });
 
   it("stores the whole batch as one row", async () => {
     const q = await queue([item("c1"), item("c2")]);

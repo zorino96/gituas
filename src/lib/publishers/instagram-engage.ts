@@ -20,7 +20,8 @@ import { getIgCred, V, type IgCred } from "./instagram";
 import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
 import { buildPrivateReply } from "./private-reply";
 import { dmMediaBody, igMediaShareBody, isWindowError, type DmMediaKind } from "./dm-media";
-import { chatMiss, inTurn, isRateLimit, MESSAGE_CALL_MS, nextCursor, type ChatMiss } from "@/lib/merchant/types";
+import { chatMiss, commentMiss, inTurn, isRateLimit, MESSAGE_CALL_MS, nextCursor, type ChatMiss, type CommentMiss } from "@/lib/merchant/types";
+import { markQuery, olderMark, restOfList, type GraphList } from "@/lib/merchant/graph-pages";
 
 export interface IgResult<T = unknown> {
   ok: boolean;
@@ -62,16 +63,18 @@ export interface IgMedia {
   like_count?: number;
 }
 
-/** Recent media on the account (used to surface comments + per-post insights). */
-export async function fetchMedia(tenantId: string, limit = 6): Promise<IgResult<IgMedia[]>> {
-  return withCred(tenantId, async (cred) => {
+/** Recent media on the account (used to surface comments + per-post insights). `after` (a `next` given before) reads the older ones. */
+export async function fetchMedia(tenantId: string, limit = 6, after?: string): Promise<IgResult<IgMedia[]> & { next?: string }> {
+  return withCred<IgMedia[]>(tenantId, async (cred) => {
     const fields = "id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,comments_count,like_count";
+    const mark = markQuery(after);
     const r = await fetch(
-      `${V}/${cred.igUserId}/media?fields=${fields}&limit=${limit}&access_token=${encodeURIComponent(cred.token)}`,
+      `${V}/${cred.igUserId}/media?fields=${fields}&limit=${limit}${mark ? `&${mark}` : ""}&access_token=${encodeURIComponent(cred.token)}`,
     );
     const j = await r.json();
     if (!r.ok) return fail("IG media", r.status, j);
-    return { ok: true, data: (j?.data ?? []) as IgMedia[] };
+    const next = olderMark(j);
+    return { ok: true, data: (j?.data ?? []) as IgMedia[], ...(next ? { next } : {}) };
   });
 }
 
@@ -87,21 +90,73 @@ export interface IgComment {
   /** Who wrote it. The id is what identifies the account's own comments reliably. */
   from?: { id?: string; username?: string };
   /** Threaded replies, including the account's own — used to tell answered from unanswered. */
-  replies?: { id: string; text?: string; username?: string; from?: { id?: string; username?: string }; timestamp?: string }[];
+  replies?: { id: string; text?: string; username?: string; from?: { id?: string; username?: string }; timestamp?: string; hidden?: boolean }[];
 }
 
-/** Read the comments on one of the account's own media items. */
-export async function fetchComments(tenantId: string, mediaId: string): Promise<IgResult<IgComment[]>> {
-  return withCred(tenantId, async (cred) => {
+const COMMENT_FIELDS = "id,text,username,from{id,username},timestamp,hidden,replies{id,text,username,from{id,username},timestamp,hidden}";
+type IgReply = NonNullable<IgComment["replies"]>[number];
+type RawComment = Omit<IgComment, "replies"> & { replies?: GraphList<IgReply> };
+/** The most replies of one comment that are followed past Instagram's first page of them. */
+const REPLIES_MAX = 100;
+
+/** A comments read that also says when rows exist that it does not hold, and when Instagram asked to slow down. */
+export type IgCommentsResult = IgResult<IgComment[]> & { more?: boolean; rateLimited?: boolean };
+
+/**
+ * Read the comments on one of the account's own media items. With `max`, Instagram's next pages (of comments, and of the replies under
+ * one) are followed up to that many comments or the deadline; without it, only the first page is read.
+ */
+export async function fetchComments(tenantId: string, mediaId: string, opts: { max?: number; deadline?: number } = {}): Promise<IgCommentsResult> {
+  return withCred<IgComment[]>(tenantId, async (cred) => {
     const r = await fetch(
-      `${V}/${mediaId}/comments?fields=id,text,username,from{id,username},timestamp,hidden,replies{id,text,username,from{id,username},timestamp}&access_token=${encodeURIComponent(cred.token)}`,
+      `${V}/${mediaId}/comments?fields=${COMMENT_FIELDS}${opts.max ? "&limit=50" : ""}&access_token=${encodeURIComponent(cred.token)}`,
     );
     const j = await r.json();
-    if (!r.ok) return fail("IG comments", r.status, j);
-    type Raw = Omit<IgComment, "replies"> & { replies?: { data?: IgComment["replies"] } };
-    const data = ((j?.data ?? []) as Raw[]).map((c) => ({ ...c, replies: c.replies?.data ?? [] }));
-    return { ok: true, data };
+    if (!r.ok) return { ...fail("IG comments", r.status, j), ...(isRateLimit(r.status, j) ? { rateLimited: true } : {}) };
+    const list = opts.max ? await restOfList<RawComment>(j, V, opts.max, opts.deadline) : { rows: (j?.data ?? []) as RawComment[], more: !!j?.paging?.next, rateLimited: false };
+    let { rateLimited } = list;
+    const data: IgComment[] = [];
+    for (const c of list.rows) {
+      let replies = c.replies?.data ?? [];
+      // The buyer's last word may be past the first page of replies.
+      if (opts.max && !rateLimited && c.replies?.paging?.next) {
+        const rest = await restOfList<IgReply>(c.replies, V, REPLIES_MAX, opts.deadline);
+        replies = rest.rows;
+        rateLimited = rest.rateLimited;
+      }
+      data.push({ ...c, replies });
+    }
+    return { ok: true, data, ...(list.more ? { more: true } : {}), ...(rateLimited ? { rateLimited: true } : {}) };
   });
+}
+
+/**
+ * One comment opened by its id, with the post it is on. It is handed back only when that post is this account's own: the token alone
+ * does not prove it. `username` is the account's own name, one of the two ways Instagram names a post's owner.
+ */
+export async function fetchCommentById(
+  tenantId: string,
+  commentId: string,
+  username?: string,
+): Promise<{ ok: true; comment: IgComment; media: IgMedia } | { ok: false; miss: CommentMiss }> {
+  const cred = await getIgCred(tenantId);
+  if (!cred) return { ok: false, miss: "expired" };
+  const tok = `access_token=${encodeURIComponent(cred.token)}`;
+  try {
+    const r = await fetch(`${V}/${encodeURIComponent(commentId)}?fields=${COMMENT_FIELDS},media{id}&${tok}`, { signal: AbortSignal.timeout(MESSAGE_CALL_MS) });
+    const j = (await r.json()) as RawComment & { media?: { id?: string } };
+    if (!r.ok) return { ok: false, miss: commentMiss(r.status, j) };
+    if (!j?.id || !j.media?.id) return { ok: false, miss: "gone" };
+    const m = await fetch(`${V}/${encodeURIComponent(j.media.id)}?fields=id,caption,permalink,timestamp,owner,username&${tok}`, { signal: AbortSignal.timeout(MESSAGE_CALL_MS) });
+    const media = (await m.json()) as IgMedia & { owner?: { id?: string }; username?: string };
+    if (!m.ok) return { ok: false, miss: commentMiss(m.status, media) };
+    const name = (x?: string) => x?.replace(/^@/, "").toLowerCase();
+    const own = media.owner?.id === cred.igUserId || (!!username && name(media.username) === name(username));
+    if (!own) return { ok: false, miss: "gone" };
+    return { ok: true, comment: { ...j, replies: j.replies?.data ?? [] }, media };
+  } catch {
+    return { ok: false, miss: "failed" };
+  }
 }
 
 /** Reply to a comment (creates a threaded reply under it). */
@@ -179,6 +234,8 @@ export interface IgConversation {
   withinWindow: boolean;
   /** ISO time of the person's most recent inbound message (drives withinWindow). */
   lastInboundAt?: string;
+  /** The thread has older messages than these. */
+  olderExist?: boolean;
 }
 
 const REPLY_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -195,7 +252,7 @@ type IgMessageRow = { id: string; message?: string; from?: { id: string; usernam
 const igMessage = (x: IgMessageRow, igUserId: string): IgConversation["messages"][number] => ({ id: x.id, text: x.message, fromBusiness: x.from?.id === igUserId, createdTime: x.created_time });
 
 /** A thread's newest messages (newest first), or why there are none. */
-async function igRows(cred: IgCred, id: string, limit: number, ms: number): Promise<{ rows: IgMessageRow[] } | { miss: ChatMiss }> {
+async function igRows(cred: IgCred, id: string, limit: number, ms: number): Promise<{ rows: IgMessageRow[]; older: boolean } | { miss: ChatMiss }> {
   try {
     const r = await fetch(`${V}/${encodeURIComponent(id)}/messages?fields=id,message,from{id,username},created_time&limit=${limit}&access_token=${encodeURIComponent(cred.token)}`, {
       signal: AbortSignal.timeout(ms),
@@ -203,7 +260,9 @@ async function igRows(cred: IgCred, id: string, limit: number, ms: number): Prom
     const body = await r.json();
     if (!r.ok) return { miss: chatMiss(r.status, body) };
     // A message Instagram only names (no sender, no time) is one it no longer gives.
-    return { rows: ((body?.data ?? []) as IgMessageRow[]).filter((x) => x.from || x.created_time) };
+    const all = (body?.data ?? []) as IgMessageRow[];
+    // A full page counts as "there may be more": Instagram does not always name a next one.
+    return { rows: all.filter((x) => x.from || x.created_time), older: !!body?.paging?.next || all.length >= limit };
   } catch {
     return { miss: "failed" };
   }
@@ -224,7 +283,7 @@ async function igThread(cred: IgCred, chat: { id: string; updatedTime?: string }
   // The reply window is measured from the person's most recent inbound message; a business reply older than 24h is rejected by Meta.
   const lastInboundAt = [...messages].reverse().find((m) => !m.fromBusiness)?.createdTime;
   const withinWindow = lastInboundAt ? Date.now() - new Date(lastInboundAt).getTime() < REPLY_WINDOW_MS : false;
-  return { chat: { id: chat.id, updatedTime: chat.updatedTime ?? read.rows[0]?.created_time, participantId: other?.id, participantName: other?.username, messages, withinWindow, lastInboundAt } };
+  return { chat: { id: chat.id, updatedTime: chat.updatedTime ?? read.rows[0]?.created_time, participantId: other?.id, participantName: other?.username, messages, withinWindow, lastInboundAt, olderExist: read.older } };
 }
 
 /** One entry of the conversation list: no messages. */

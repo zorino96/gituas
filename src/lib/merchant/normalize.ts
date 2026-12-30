@@ -23,7 +23,7 @@ export interface IgCommentIn {
   from?: IgAuthor;
   timestamp?: string;
   hidden?: boolean;
-  replies?: { id: string; text?: string; username?: string; from?: IgAuthor; timestamp?: string }[];
+  replies?: { id: string; text?: string; username?: string; from?: IgAuthor; timestamp?: string; hidden?: boolean }[];
 }
 export interface FbPostIn {
   id: string;
@@ -40,7 +40,7 @@ export interface FbCommentIn {
   timestamp?: string;
   authorId?: string;
   hidden?: boolean;
-  replies?: { id: string; message?: string; authorId?: string; authorName?: string; created_time?: string }[];
+  replies?: { id: string; message?: string; authorId?: string; authorName?: string; created_time?: string; hidden?: boolean }[];
 }
 
 /** The connected Instagram account. The id is authoritative; the username is
@@ -98,6 +98,7 @@ export function fromIg(media: IgMediaIn[], comments: Record<string, IgCommentIn[
               text: r.text ?? "",
               createdAt: r.timestamp,
               fromUs: isSelf(who),
+              ...(r.hidden || twin?.hidden ? { hidden: true } : {}),
             };
           }),
         })),
@@ -131,6 +132,7 @@ export function fromFb(posts: FbPostIn[], comments: Record<string, FbCommentIn[]
         text: r.message ?? "",
         createdAt: r.created_time,
         fromUs: !!pageId && r.authorId === pageId,
+        ...(r.hidden ? { hidden: true } : {}),
       })),
     })),
   }));

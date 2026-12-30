@@ -14,6 +14,9 @@ import { withAccounts } from "@/lib/oauth/account-scope";
 import { chosenAccounts } from "@/lib/tools/accounts-arg";
 import { confirmTokenArg, requireConfirm } from "./confirm-token";
 import { refuseSeveral } from "./one-account";
+import { eachAccount, severalAccounts } from "./each-account";
+import { plainReason } from "@/lib/plain-reason";
+import { CUT_TEXT, looksCut, whole } from "../wrap";
 import { defineRead, defineWrite, ToolRefusal, type Card, type ReadResult, type ReadTool, type ToolCtx, type WriteResult, type WriteTool } from "../types";
 
 const words = (ckb: string, ar: string, en: string): Record<Lang, string> => ({ ckb, ar, en });
@@ -143,7 +146,7 @@ export const reactToMessage = defineWrite({
     try {
       found = await customerMessage(ctx, args.platform, args.conversation);
     } catch (e) {
-      if (e instanceof ToolRefusal) return fail(s("stale", ctx));
+      if (e instanceof ToolRefusal) return fail(ctx.threadId === "mcp" ? e.message : s("stale", ctx));
       throw e;
     }
     if (!found.last) return fail(s("noCustomerMessage", ctx));
@@ -151,7 +154,7 @@ export const reactToMessage = defineWrite({
     const { last, recipient } = found;
     // From the account the chat belongs to, and no other.
     const r = await withAccounts(ownerOf(args.platform, found.accountId), () => sendSenderAction(ctx.tenantId, args.platform, recipient, args.remove ? "unreact" : "react", { messageId: last.id, reaction: args.reaction }));
-    return r.ok ? ok(args.remove ? s("unreacted", ctx) : s("reacted", ctx), { platform: args.platform }) : fail(r.error);
+    return r.ok ? ok(args.remove ? s("unreacted", ctx) : s("reacted", ctx), { platform: args.platform }) : fail(plainReason(r.error, args.platform === "IG" ? "Instagram" : "Facebook"));
   },
 });
 
@@ -178,22 +181,34 @@ export const sendTypingOrSeen = defineWrite({
     try {
       found = await customerMessage(ctx, args.platform, args.conversation);
     } catch (e) {
-      if (e instanceof ToolRefusal) return fail(s("stale", ctx));
+      if (e instanceof ToolRefusal) return fail(ctx.threadId === "mcp" ? e.message : s("stale", ctx));
       throw e;
     }
     const { sendSenderAction } = await import("@/lib/publishers/message-signals");
     const { recipient } = found;
     const r = await withAccounts(ownerOf(args.platform, found.accountId), () => sendSenderAction(ctx.tenantId, args.platform, recipient, args.action === "seen" ? "mark_seen" : args.action));
-    return r.ok ? ok(s("signalDone", ctx), { platform: args.platform, action: args.action }) : fail(r.error);
+    return r.ok ? ok(s("signalDone", ctx), { platform: args.platform, action: args.action }) : fail(plainReason(r.error, args.platform === "IG" ? "Instagram" : "Facebook"));
   },
 });
 
 // --- G-48: edit and delete a published post ------------------------------------------------------------------------------------
 
+/** With several Pages and none chosen: the Page the post's id begins with, never the newest one by default. An id that names none is asked about. */
+async function asPostOwner<R>(ctx: ToolCtx, post: string, body: () => Promise<R>): Promise<R> {
+  const pages = await severalAccounts(ctx.tenantId, "META_FACEBOOK");
+  if (!pages) return body();
+  const owner = pages.find((p) => post.startsWith(`${p.id}_`));
+  if (!owner) {
+    await refuseSeveral(ctx, "META_FACEBOOK");
+    return body();
+  }
+  return withAccounts({ META_FACEBOOK: owner.id }, body);
+}
+
 async function postOrRefuse(ctx: ToolCtx, id: string) {
   const { fetchPagePost } = await import("@/lib/publishers/facebook-engage");
   const r = await fetchPagePost(ctx.tenantId, id);
-  if (!r.ok || !r.data) return refuse(r.error?.includes("not this Page") ? "That post is not on the connected Facebook Page. Use an id from list_facebook_posts." : `Facebook did not return that post: ${clip(r.error ?? "", 200)}`);
+  if (!r.ok || !r.data) return refuse(r.error?.includes("not this Page") ? "That post is not on the connected Facebook Page. Use an id from list_facebook_posts." : `Facebook did not return that post: ${clip(plainReason(r.error, "Facebook"), 250)}`);
   return r.data;
 }
 
@@ -209,7 +224,9 @@ export const editFacebookPost = defineWrite({
   textFields: ["text"],
   label: (lang) => T.working[lang],
   async card(ctx, args) {
-    const p = await postOrRefuse(ctx, args.post);
+    const p = await asPostOwner(ctx, args.post, () => postOrRefuse(ctx, args.post));
+    // Writing a cut text back would delete the rest of the post for everyone.
+    if (looksCut(args.text) && !looksCut(p.message ?? "")) refuse(CUT_TEXT);
     needConfirm(ctx, "edit_facebook_post", args, `the post "${clip(p.message ?? "", 120)}" would become "${clip(args.text, 200)}".`);
     return card(t("editTitle", ctx), [
       [t("now", ctx), clip(p.message ?? "—", 200)],
@@ -219,8 +236,8 @@ export const editFacebookPost = defineWrite({
   },
   async execute(ctx, args) {
     const { editPagePost } = await import("@/lib/publishers/facebook-manage");
-    const r = await editPagePost(ctx.tenantId, args.post, args.text);
-    return r.ok ? ok(s("edited", ctx), { post: args.post }) : fail(r.error ?? "Facebook refused.");
+    const r = await asPostOwner(ctx, args.post, () => editPagePost(ctx.tenantId, args.post, args.text));
+    return r.ok ? ok(s("edited", ctx), { post: args.post }) : fail(plainReason(r.error, "Facebook") || "Facebook refused.");
   },
 });
 
@@ -234,7 +251,7 @@ export const deleteFacebookPost = defineWrite({
   risk: "destructive",
   label: (lang) => T.working[lang],
   async card(ctx, args) {
-    const p = await postOrRefuse(ctx, args.post);
+    const p = await asPostOwner(ctx, args.post, () => postOrRefuse(ctx, args.post));
     needConfirm(ctx, "delete_facebook_post", args, `the post "${clip(p.message ?? "", 160)}" (${p.comments_count ?? 0} comments, ${p.likes_count ?? 0} likes) would be deleted for good.`);
     return card(t("deleteTitle", ctx), [
       [t("post", ctx), clip(p.message ?? p.permalink_url ?? args.post, 240)],
@@ -243,8 +260,8 @@ export const deleteFacebookPost = defineWrite({
   },
   async execute(ctx, args) {
     const { deletePagePost } = await import("@/lib/publishers/facebook-manage");
-    const r = await deletePagePost(ctx.tenantId, args.post);
-    return r.ok ? ok(s("deleted", ctx), { post: args.post }) : fail(r.error ?? "Facebook refused.");
+    const r = await asPostOwner(ctx, args.post, () => deletePagePost(ctx.tenantId, args.post));
+    return r.ok ? ok(s("deleted", ctx), { post: args.post }) : fail(plainReason(r.error, "Facebook") || "Facebook refused.");
   },
 });
 
@@ -290,7 +307,7 @@ export const setMessengerProfile = defineWrite({
     const [{ saveMessengerProfile }, { payloadFor }] = await Promise.all([import("@/lib/publishers/messenger-profile"), import("@/lib/shop/quick-replies")]);
     const getStarted = args.get_started ? (args.get_started.enabled ? args.get_started.payload || payloadFor("order", ctx.lang) : "") : undefined;
     const r = await saveMessengerProfile(ctx.tenantId, { getStarted, greeting: args.greeting, iceBreakers: args.ice_breakers, persistentMenu: args.persistent_menu });
-    return r.ok ? ok(s("profileSaved", ctx), r.data as Record<string, unknown>) : fail(r.error);
+    return r.ok ? ok(s("profileSaved", ctx), r.data as Record<string, unknown>) : fail(plainReason(r.error, "Facebook"));
   },
 });
 
@@ -324,6 +341,7 @@ export const updatePageInfo = defineWrite({
     const { pageInfoFields } = await import("@/lib/publishers/facebook-manage");
     const built = pageInfoFields(args);
     if (!built.ok) return refuse(built.error);
+    if ([args.about, args.description].some((x) => !!x && looksCut(x))) refuse(CUT_TEXT);
     const lines: [string, string][] = [];
     if (args.about !== undefined) lines.push([t("about", ctx), clip(args.about, 255)]);
     if (args.description !== undefined) lines.push([t("description", ctx), clip(args.description, 300)]);
@@ -339,36 +357,45 @@ export const updatePageInfo = defineWrite({
     await refuseSeveral(ctx, "META_FACEBOOK");
     const { updatePageInfo: save } = await import("@/lib/publishers/facebook-manage");
     const r = await save(ctx.tenantId, args);
-    return r.ok ? ok(s("infoSaved", ctx), { changed: r.data?.changed }) : fail(r.error ?? "Facebook refused.");
+    return r.ok ? ok(s("infoSaved", ctx), { changed: r.data?.changed }) : fail(plainReason(r.error, "Facebook") || "Facebook refused.");
   },
 });
 
 // --- G-52: block, like, edit a comment, a post for chosen countries -----------------------------------------------------------------
 
-async function facebookConversation(ctx: ToolCtx, id: string) {
-  const [{ loadChat, loadConnections }, { chatMissText }, { withinDeadline }] = await Promise.all([import("@/app/app/data"), import("@/lib/chat/tools/writes-new"), import("@/lib/chat/tools/reads-shared")]);
-  const conns = await loadConnections(ctx.tenantId);
+async function facebookConversation(ctx: ToolCtx, id: string): Promise<{ participantId?: string; participantName?: string; page?: string }> {
+  const [data, { chatMissText }, { withinDeadline }] = await Promise.all([import("@/app/app/data"), import("@/lib/chat/tools/writes-new"), import("@/lib/chat/tools/reads-shared")]);
+  const conns = await data.loadConnections(ctx.tenantId);
   if (!conns.META_FACEBOOK.connected) return refuse("Facebook is not connected. Ask for a connect link.");
-  // The Page in use only: the block is made on it.
-  const live = await withinDeadline(ctx.deadline, () => loadChat(ctx.tenantId, "FB", id));
+  // The Page in use, or with several and none chosen the Page the chat belongs to: the block is made on it.
+  const several = await severalAccounts(ctx.tenantId, "META_FACEBOOK");
+  const live = await withinDeadline(ctx.deadline, () => (several ? data.findChat : data.loadChat)(ctx.tenantId, "FB", id));
   if (!live.ok) return refuse(chatMissText(ctx, "FB", id, "failed"));
   if (!live.value.ok) return refuse(chatMissText(ctx, "FB", id, live.value.miss));
   const conv = live.value.chat;
   if (!conv.participantId) return refuse(chatMissText(ctx, "FB", id, "gone"));
-  return conv;
+  return { participantId: conv.participantId, participantName: conv.participantName, page: live.value.account?.id };
+}
+
+/** With several Pages and none chosen: the Page that owns the comment (opened to find out), never the newest one by default. */
+async function commentPage(ctx: ToolCtx, comment: string): Promise<{ META_FACEBOOK?: string }> {
+  if (!(await severalAccounts(ctx.tenantId, "META_FACEBOOK"))) return {};
+  const { findComment } = await import("@/lib/chat/tools/writes-new");
+  return { META_FACEBOOK: (await findComment(ctx, "FB", comment)).accountId };
 }
 
 /** Who is meant: the author of a comment, or the person of a Messenger conversation. */
-async function whoToBlock(ctx: ToolCtx, args: { comment?: string; conversation?: string }): Promise<{ id: string; name?: string }> {
+async function whoToBlock(ctx: ToolCtx, args: { comment?: string; conversation?: string }): Promise<{ id: string; name?: string; page?: string }> {
   if (!!args.comment === !!args.conversation) return refuse("Give exactly one of comment (a Facebook comment id from list_comments) or conversation (a Messenger conversation id from list_conversations).");
   if (args.conversation) {
     const conv = await facebookConversation(ctx, args.conversation);
-    return { id: conv.participantId!, name: conv.participantName };
+    return { id: conv.participantId!, name: conv.participantName, page: conv.page };
   }
   const { commentAuthor } = await import("@/lib/publishers/facebook-manage");
-  const r = await commentAuthor(ctx.tenantId, args.comment!);
-  if (!r.ok || !r.data) return refuse(`Could not find who wrote that comment: ${clip(r.error ?? "", 200)}`);
-  return r.data;
+  const owner = await commentPage(ctx, args.comment!);
+  const r = await withAccounts(owner, () => commentAuthor(ctx.tenantId, args.comment!));
+  if (!r.ok || !r.data) return refuse(`Could not find who wrote that comment: ${clip(plainReason(r.error, "Facebook"), 200)}`);
+  return { ...r.data, page: owner.META_FACEBOOK };
 }
 
 export const blockPageUser = defineWrite({
@@ -394,12 +421,12 @@ export const blockPageUser = defineWrite({
     try {
       who = await whoToBlock(ctx, args);
     } catch (e) {
-      if (e instanceof ToolRefusal) return fail(s("stale", ctx));
+      if (e instanceof ToolRefusal) return fail(ctx.threadId === "mcp" ? e.message : s("stale", ctx));
       throw e;
     }
     const { setPageBlock } = await import("@/lib/publishers/facebook-manage");
-    const r = await setPageBlock(ctx.tenantId, who.id, !args.unblock);
-    return r.ok ? ok(args.unblock ? s("unblocked", ctx) : s("blocked", ctx), { person: who.name }) : fail(r.error ?? "Facebook refused.");
+    const r = await withAccounts({ META_FACEBOOK: who.page }, () => setPageBlock(ctx.tenantId, who.id, !args.unblock));
+    return r.ok ? ok(args.unblock ? s("unblocked", ctx) : s("blocked", ctx), { person: who.name }) : fail(plainReason(r.error, "Facebook") || "Facebook refused.");
   },
 });
 
@@ -417,8 +444,15 @@ export const likePageComment = defineWrite({
   },
   async execute(ctx, args) {
     const { likePageComment: like } = await import("@/lib/publishers/facebook-manage");
-    const r = await like(ctx.tenantId, args.comment);
-    return r.ok ? ok(s("liked", ctx)) : fail(r.error ?? "Facebook refused.");
+    let owner;
+    try {
+      owner = await commentPage(ctx, args.comment);
+    } catch (e) {
+      if (e instanceof ToolRefusal) return fail(e.message);
+      throw e;
+    }
+    const r = await withAccounts(owner, () => like(ctx.tenantId, args.comment));
+    return r.ok ? ok(s("liked", ctx)) : fail(plainReason(r.error, "Facebook") || "Facebook refused.");
   },
 });
 
@@ -433,6 +467,7 @@ export const editPageComment = defineWrite({
   textFields: ["text"],
   label: (lang) => T.working[lang],
   async card(ctx, args) {
+    if (looksCut(args.text)) refuse(CUT_TEXT);
     return card(t("editCommentTitle", ctx), [
       [t("comment", ctx), args.comment],
       [t("newText", ctx), clip(args.text, 400)],
@@ -440,8 +475,15 @@ export const editPageComment = defineWrite({
   },
   async execute(ctx, args) {
     const { editPageComment: edit } = await import("@/lib/publishers/facebook-manage");
-    const r = await edit(ctx.tenantId, args.comment, args.text);
-    return r.ok ? ok(s("commentEdited", ctx)) : fail(r.error ?? "Facebook refused.");
+    let owner;
+    try {
+      owner = await commentPage(ctx, args.comment);
+    } catch (e) {
+      if (e instanceof ToolRefusal) return fail(e.message);
+      throw e;
+    }
+    const r = await withAccounts(owner, () => edit(ctx.tenantId, args.comment, args.text));
+    return r.ok ? ok(s("commentEdited", ctx)) : fail(plainReason(r.error, "Facebook") || "Facebook refused.");
   },
 });
 
@@ -471,7 +513,7 @@ export const postFacebookGeo = defineWrite({
     await refuseSeveral(ctx, "META_FACEBOOK");
     const { publishGeoPost } = await import("@/lib/publishers/facebook-manage");
     const r = await publishGeoPost(ctx.tenantId, { message: args.text, link: args.link, countries: args.countries });
-    return r.ok ? ok(s("geoPosted", ctx), { posts: [{ platform: "facebook", id: r.data?.id, countries: args.countries.map((c) => c.toUpperCase()) }] }) : fail(r.error ?? "Facebook refused.");
+    return r.ok ? ok(s("geoPosted", ctx), { posts: [{ platform: "facebook", id: r.data?.id, countries: args.countries.map((c) => c.toUpperCase()) }] }) : fail(plainReason(r.error, "Facebook") || "Facebook refused.");
   },
 });
 
@@ -492,6 +534,29 @@ async function guarded(ctx: ToolCtx, args: Record<string, unknown>, body: () => 
 }
 const notConnected = "No Facebook Page is connected to this workspace. Ask for a connect link.";
 
+/** With several Pages and none named or chosen: the same read on each of them, every part under its Page's name. */
+async function everyPage<T extends object>(ctx: ToolCtx, one: () => Promise<T>): Promise<({ page: string; id: string } & Partial<T> & { problem?: string })[] | null> {
+  const pages = await severalAccounts(ctx.tenantId, "META_FACEBOOK");
+  if (!pages) return null;
+  const read = await eachAccount(pages, "META_FACEBOOK", ctx.deadline, async (): Promise<Partial<T> & { problem?: string }> => {
+    try {
+      return await one();
+    } catch (e) {
+      if (e instanceof ToolRefusal) return { problem: e.message } as Partial<T> & { problem: string };
+      throw e;
+    }
+  });
+  return read.map(({ account, live }) => ({
+    page: account.name,
+    id: account.id,
+    ...(live.ok ? live.value : ({ problem: "This Page could not be read in time. Call again with facebook_account set to its id." } as Partial<T> & { problem: string })),
+  }));
+}
+const unreadPages = (pages: { page: string; problem?: string }[]): string => {
+  const bad = pages.filter((p) => p.problem).map((p) => p.page);
+  return bad.length ? ` Not read: ${bad.join(", ")} (see problem), so do not say anything about ${bad.length === 1 ? "it" : "them"}.` : "";
+};
+
 export const listFacebookPosts: ReadTool = defineRead({
   name: "list_facebook_posts",
   description:
@@ -504,10 +569,23 @@ export const listFacebookPosts: ReadTool = defineRead({
   run: (ctx, args) =>
     guarded(ctx, args, async () => {
       const { fetchPagePosts } = await import("@/lib/publishers/facebook-engage");
-      const r = await fetchPagePosts(ctx.tenantId, args.limit ?? 8);
-      if (!r.ok || !r.data) return refuse(r.error?.includes("not connected") ? notConnected : `Facebook did not answer: ${clip(r.error ?? "", 200)}`);
-      const posts = r.data.map((p) => ({ id: p.id, text: clip(p.message ?? "", 300), link: p.permalink_url, at: p.created_time, comments: p.comments_count, likes: p.likes_count }));
-      return { data: { posts }, note: `${posts.length} post${posts.length === 1 ? "" : "s"}.` };
+      const one = async () => {
+        const r = await fetchPagePosts(ctx.tenantId, args.limit ?? 8);
+        if (!r.ok || !r.data) return refuse(r.error?.includes("not connected") ? notConnected : `Facebook did not answer: ${clip(plainReason(r.error, "Facebook"), 250)}`);
+        // Each text whole, with its line breaks: an edit writes the complete text back.
+        return { posts: r.data.map((p) => ({ id: p.id, text: whole(p.message), link: p.permalink_url, at: p.created_time, comments: p.comments_count, likes: p.likes_count })) };
+      };
+      const pages = await everyPage(ctx, one);
+      if (pages) {
+        const all = pages.flatMap((p) => (p.posts ?? []).map((x) => ({ page: p.page, ...x }))).sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? "")));
+        return {
+          data: { posts: all, pages: pages.map((p) => ({ page: p.page, id: p.id, read: p.posts?.length, problem: p.problem })) },
+          note: `${all.length} post${all.length === 1 ? "" : "s"} from ${pages.length} Pages, each with its Page's name: the newest ${args.limit ?? 8} of each at most; older posts are not listed (a larger limit, up to 25, shows more).${unreadPages(pages)}`,
+        };
+      }
+      const { posts } = await one();
+      const older = posts.length < (args.limit ?? 8) ? "" : posts.length >= 25 ? " These are the newest 25, the most this tool reads; older posts are not listed." : " These are the newest ones; a larger limit (up to 25) shows older posts.";
+      return { data: { posts }, note: `${posts.length} post${posts.length === 1 ? "" : "s"}.${older}` };
     }),
 });
 
@@ -522,10 +600,15 @@ export const getPageInfo: ReadTool = defineRead({
   run: (ctx, args) =>
     guarded(ctx, args, async () => {
       const { fetchPageInfo } = await import("@/lib/publishers/facebook-manage");
-      const r = await fetchPageInfo(ctx.tenantId);
-      if (!r.ok || !r.data) return refuse(r.error?.includes("not connected") ? notConnected : `Facebook did not answer: ${clip(r.error ?? "", 200)}`);
-      const { name, about, description, phone, website, emails, address, hours } = r.data;
-      return { data: { name, about, description: description ? clip(description, 600) : undefined, phone, website, emails, address, hours }, note: "A missing field is empty on the Page." };
+      const one = async () => {
+        const r = await fetchPageInfo(ctx.tenantId);
+        if (!r.ok || !r.data) return refuse(r.error?.includes("not connected") ? notConnected : `Facebook did not answer: ${clip(plainReason(r.error, "Facebook"), 250)}`);
+        const { name, about, description, phone, website, emails, address, hours } = r.data;
+        return { name, about, description: description ? whole(description) : undefined, phone, website, emails, address, hours };
+      };
+      const pages = await everyPage(ctx, one);
+      if (pages) return { data: { pages }, note: `${pages.length} Pages. A missing field is empty on that Page. To change one, pass facebook_account with its id.${unreadPages(pages)}` };
+      return { data: await one(), note: "A missing field is empty on the Page." };
     }),
 });
 
@@ -540,9 +623,14 @@ export const getMessengerProfile: ReadTool = defineRead({
   run: (ctx, args) =>
     guarded(ctx, args, async () => {
       const { loadMessengerProfile } = await import("@/lib/publishers/messenger-profile");
-      const r = await loadMessengerProfile(ctx.tenantId);
-      if (!r.ok) return refuse(r.error.includes("not connected") ? notConnected : `Facebook did not answer: ${clip(r.error, 200)}`);
-      return { data: { get_started: r.data.getStarted, greeting: r.data.greeting, ice_breakers: r.data.iceBreakers, persistent_menu: r.data.persistentMenu }, note: "An empty part is not set." };
+      const one = async () => {
+        const r = await loadMessengerProfile(ctx.tenantId);
+        if (!r.ok) return refuse(r.error.includes("not connected") ? notConnected : `Facebook did not answer: ${clip(plainReason(r.error, "Facebook"), 250)}`);
+        return { get_started: r.data.getStarted, greeting: r.data.greeting, ice_breakers: r.data.iceBreakers, persistent_menu: r.data.persistentMenu };
+      };
+      const pages = await everyPage(ctx, one);
+      if (pages) return { data: { pages }, note: `${pages.length} Pages. An empty part is not set. To change one, pass facebook_account with its id.${unreadPages(pages)}` };
+      return { data: await one(), note: "An empty part is not set." };
     }),
 });
 
@@ -560,7 +648,7 @@ export const getPageSignals: ReadTool = defineRead({
   async run(ctx, args) {
     const { recentSignals } = await import("@/lib/shop/webhook-signals");
     const rows = await recentSignals(ctx.tenantId, args.days ?? 30, args.limit ?? 25);
-    return { data: { events: rows.map((r) => ({ at: r.at, ...r.signal })) }, note: rows.length ? `${rows.length} event${rows.length === 1 ? "" : "s"}.` : "No events yet. Facebook sends them only for the fields the Page is subscribed to." };
+    return { data: { events: rows.map((r) => ({ at: r.at, ...r.signal })) }, note: rows.length ? `${rows.length} event${rows.length === 1 ? "" : "s"}.${rows.length >= (args.limit ?? 25) ? " These are the newest ones; older events are not listed." : ""}` : "No events yet. Facebook sends them only for the fields the Page is subscribed to." };
   },
 });
 

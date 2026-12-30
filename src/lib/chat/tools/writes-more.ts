@@ -16,6 +16,8 @@ import { mcpWords } from "@/lib/i18n/mcp-words";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { confirmTokenArg, requireConfirm } from "./confirm-token";
 import { refuseSeveral } from "./one-account";
+import { severalAccounts } from "./each-account";
+import { CUT_TEXT, looksCut } from "../wrap";
 import { defineWrite, ToolRefusal, type Card, type ToolCtx, type WriteResult, type WriteTool } from "../types";
 
 /** Kept local: writes-common pulls in the session code, and the tool list must stay light. */
@@ -129,7 +131,18 @@ export const privateReply = defineWrite({
     const [{ sendPrivateReply }, { privateReplyCopy }, { db }] = await Promise.all([import("@/lib/publishers/private-reply-send"), import("@/lib/i18n/private-reply"), import("@/lib/db")]);
     const copy = privateReplyCopy(ctx.lang);
     const { PRIVATE_REPLY_MAX_CHARS } = await import("@/lib/publishers/private-reply");
-    const accountId = scopedAccount(args.platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK");
+    const provider = args.platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK";
+    let accountId = scopedAccount(provider);
+    // With several accounts and none chosen: from the one that owns the comment, never the newest one by default.
+    if (!accountId && (await severalAccounts(ctx.tenantId, provider))) {
+      const { findComment } = await import("./writes-new");
+      try {
+        accountId = (await findComment(ctx, args.platform, args.comment)).accountId;
+      } catch (e) {
+        if (e instanceof ToolRefusal) return fail(e.message);
+        throw e;
+      }
+    }
     const r = await sendPrivateReply({ tenantId: ctx.tenantId, platform: args.platform, commentId: args.comment, text: args.text, ...(accountId ? { accountId } : {}) });
     if (!r.ok) {
       const own: Record<string, string> = {
@@ -138,6 +151,9 @@ export const privateReply = defineWrite({
         too_long: copy.tooLong(PRIVATE_REPLY_MAX_CHARS[args.platform]),
         duplicate: copy.duplicate,
         window: copy.window,
+        reconnect: copy.reconnect,
+        unreachable: copy.unreachable,
+        refused: copy.refused,
       };
       return fail(own[r.reason] ?? copy.failed);
     }
@@ -336,6 +352,7 @@ export const editWhatsappTemplate = defineWrite({
   textFields: ["header_text", "body", "footer"],
   label: (lang) => LABEL[lang],
   async card(ctx, args) {
+    if (looksCut(args.body)) refuse(CUT_TEXT);
     return card(t("tplEditTitle", ctx), [[t("template", ctx), args.template_id], ...richCardLines(ctx, args), [t("note", ctx), t("tplEditNote", ctx)]]);
   },
   async execute(ctx, args) {

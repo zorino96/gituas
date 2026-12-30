@@ -53,11 +53,11 @@ export async function connected(tenantId: string) {
 }
 
 /** The shop's templates with their status, variables and whether they can be sent from here. Used by the chat and MCP list. */
-export async function listWaTemplatesFor(tenantId: string): Promise<{ ok: true; templates: WaTemplate[] } | { ok: false; reason: "not_connected" | "list_failed"; error?: string }> {
+export async function listWaTemplatesFor(tenantId: string): Promise<{ ok: true; templates: WaTemplate[]; more?: boolean } | { ok: false; reason: "not_connected" | "list_failed"; error?: string }> {
   const c = await connected(tenantId);
   if (!c) return { ok: false, reason: "not_connected" };
   const r = await listTemplates(c.wabaId, c.acc.token);
-  return r.ok ? { ok: true, templates: r.templates } : { ok: false, reason: "list_failed", error: r.error };
+  return r.ok ? { ok: true, templates: r.templates, ...(r.more ? { more: true } : {}) } : { ok: false, reason: "list_failed", error: r.error };
 }
 
 function shapeOf(t: WaTemplate): WaTemplateShape {

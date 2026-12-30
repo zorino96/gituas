@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const db = vi.hoisted(() => ({
   order: { findMany: vi.fn(), findFirst: vi.fn(), count: vi.fn() },
   product: { findMany: vi.fn(), count: vi.fn() },
-  scheduledPost: { findMany: vi.fn() },
+  scheduledPost: { findMany: vi.fn(), count: vi.fn(async () => 0) },
   adVideo: { findMany: vi.fn() },
   // findFirst: the WhatsApp number's store (list_conversations looks for WhatsApp chats next to Meta's); no WhatsApp number here, so it answers nothing.
   store: { findMany: vi.fn(), findFirst: vi.fn() },

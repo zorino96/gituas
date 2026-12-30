@@ -9,6 +9,9 @@ import { z } from "zod";
 import { readVoiceNotes, voiceText } from "@/lib/chat/voice-read";
 
 import { friendlyError, kuDate } from "@/app/app/format";
+import type { PostsResult } from "@/app/app/data";
+import { COMMENTS_MORE_WORDS } from "@/lib/i18n/comments-more-words";
+import { problemKind } from "@/lib/merchant/types";
 import { loadConnections } from "@/app/app/data";
 import { adVideoEnabled } from "@/lib/advideo/enabled";
 import { ownerJobError } from "@/lib/advideo/job-error";
@@ -35,8 +38,9 @@ import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx, 
 import { AUDIENCE_MIN_FOLLOWERS, fetchIgDemographics, type IgBreakdown } from "@/lib/publishers/instagram-audience";
 import { parsePostRef } from "@/lib/publishers/post-comments";
 import { byNewest, heldBack, nextPages } from "@/lib/merchant/chat-pages";
+import { withAccounts } from "@/lib/oauth/account-scope";
 import type { MConversation, Platform } from "@/lib/merchant/types";
-import { readComments, readConversations, readInsights, readOlderConversations, readOneConversation, readPostComments, type Unreadable } from "./reads-live";
+import { readComments, readConversations, readInsights, readOlderConversations, readOneConversation, readPostComments, type CommentSource, type OtherAccount, type Unreadable } from "./reads-live";
 import { isWaRef, readWhatsApp, readWhatsAppChat, type WaUnreadable } from "./reads-wa-live";
 import { waConversationView, waItems, waMessagesForModel } from "./reads-wa-shape";
 import {
@@ -62,6 +66,7 @@ import {
   conversationsView,
   conversationView,
   messagesForModel,
+  OPENED_MESSAGES,
   orderDetailForModel,
   orderForModel,
   ordersView,
@@ -84,6 +89,7 @@ import {
 } from "./reads-shape";
 import { get_tiktok_boost_brief } from "./reads-tiktok-ads";
 import { words } from "./reads-words";
+import { scheduledPostList } from "./reads-more";
 import { DEFAULT_ZONE } from "@/lib/time-zone";
 import { currentZone } from "@/lib/zone-scope";
 
@@ -317,7 +323,8 @@ const list_comments = defineRead({
   label: labelOf("list_comments"),
   async run(ctx, args) {
     if (args.post !== undefined) return postComments(ctx, args as { platform?: "FB" | "IG"; unanswered: boolean; limit: number; post: string });
-    const read = await readComments(ctx.tenantId, ctx.deadline);
+    // An AI app has no way to choose an account here: every connected one is read. In the chat the person chooses.
+    const read = await readComments(ctx.tenantId, ctx.deadline, ctx.threadId === "mcp");
     if (!read.ok) return unreadable(read.reason, ctx.lang);
     const t = dict(ctx.lang);
     const en = dict("en");
@@ -325,24 +332,85 @@ const list_comments = defineRead({
     const waiting = byPlatform.filter((c) => c.state === "unanswered");
     const matching = args.unanswered ? waiting : byPlatform;
     const shown = cap(matching.slice(0, args.limit), args.limit);
+    const notRead = read.notRead.filter((n) => !args.platform || n.platform === args.platform);
+    const gaps = commentGaps(read.sources, read.errors, args.platform, notRead);
+    const more = COMMENTS_MORE_WORDS[ctx.lang];
     // Which Page or account was read comes first: with several, an empty list is the answer for that one only.
-    const view = [...accountNotes(read.accounts, "comments", args.platform, ctx.lang, t, ctx.kind), ...commentsView(shown.slice(0, MODEL_ITEMS_MAX), matching.length, args.unanswered, ctx.lang, t, ctx.kind)];
-    for (const e of read.errors) view.push({ kind: "note", tone: "warn", text: `${t.platform[e.platform]}: ${friendlyError(e.message, t)}` });
+    const view = [...accountNotes(read.accounts, "comments", args.platform, ctx.lang, t, ctx.kind), ...commentsView(shown.slice(0, MODEL_ITEMS_MAX), matching.length, args.unanswered, ctx.lang, t, ctx.kind, gaps.failed ? "unread" : gaps.older.length || gaps.cut.length ? "older" : undefined)];
+    if (gaps.older.length) view.push({ kind: "note", text: more.readSoFar(t.fmt.num(Math.max(...gaps.older.map((x) => x.c.posts)))) });
+    if (gaps.cut.length) view.push({ kind: "note", text: more.cut });
+    for (const x of gaps.unread) view.push({ kind: "note", tone: "warn", text: more.unread(t.platform[x.platform], t.fmt.num(x.c.unread)) });
+    for (const e of read.errors) view.push({ kind: "note", tone: "warn", text: more.problem[problemKind(e.message)](t.platform[e.platform]) });
     // A long list is read in its short form (what is needed to choose and to reply) and given the longer room that a document gets.
     const long = args.limit > MODEL_ITEMS_MAX;
+    const followUps = shown.some((c) => c.followUp);
+    const problems = [
+      ...read.errors.map((e) => ({ platform: e.platform, account: e.account, problem: COMMENTS_MORE_WORDS.en.problem[problemKind(e.message)](en.platform[e.platform]) })),
+      ...gaps.unread.map(({ platform: p, account, c }) => ({ platform: p, account, problem: `The comments of ${c.unread} post(s) could not be read, so they are not counted here. ${c.late ? "There was no time left: try again." : COMMENTS_MORE_WORDS.en.problem[c.slow ? "slow" : problemKind(c.reason)](en.platform[p])}` })),
+      ...notRead.map((n) => ({ platform: n.platform, account: n.account, problem: "This account could not be read in time, so nothing of it is here. Try again in a moment." })),
+    ];
+    const covered = coveredForModel(read.covered, notRead, args.platform);
+    const note = commentsNote(matching.length, gaps, followUps, !!covered);
     return {
       data: compact({
         ...counts(matching.length, shown.length),
         waitingForReply: waiting.length,
-        accounts: accountsForModel(read.accounts, args.platform),
+        accounts: covered ? { ...accountsForModel(read.accounts, args.platform), ...covered } : accountsForModel(read.accounts, args.platform),
+        ...gaps.data,
+        problems: problems.length ? problems : undefined,
         comments: shown.map((c) => commentForModel(c, long ? { state: !args.unanswered, platform: true } : undefined)),
-        problems: read.errors.length ? read.errors.map((e) => ({ platform: e.platform, problem: friendlyError(e.message, en) })) : undefined,
       }),
       view,
-      ...(long ? { document: true } : {}),
+      ...(note ? { note } : {}),
+      ...(long || followUps ? { document: true } : {}),
     };
   },
 });
+
+/** The accounts that were each read, for a result that covered several: their names and the ids the account arguments take. */
+function coveredForModel(covered: Partial<Record<Platform, { id: string; name: string }[]>>, notRead: { platform: Platform; account: string }[], only?: Platform) {
+  const rows = (["FB", "IG"] as const).flatMap((p) => {
+    const list = !only || only === p ? covered[p] : undefined;
+    return list ? [[p, { accountsRead: list.filter((a) => !notRead.some((n) => n.platform === p && n.account === a.name)).map((a) => ({ account: clip(a.name, 60), id: a.id })) }] as const] : [];
+  });
+  return rows.length ? Object.fromEntries(rows) : undefined;
+}
+
+/** What a latest-posts read did not reach, for the platforms asked about. All empty when everything there is was read. */
+function commentGaps(sources: CommentSource[], errors: { platform: Platform }[], only?: Platform, notRead: unknown[] = []) {
+  // One entry per account read: keyed by the platform, and by the account's name too where several were read.
+  const rows = sources.filter((x) => !only || only === x.platform).map((x) => ({ key: x.account ? `${x.platform} (${clip(x.account, 40)})` : x.platform, platform: x.platform, account: x.account, c: x.coverage }));
+  const older = rows.filter((x) => x.c.next);
+  const unread = rows.filter((x) => x.c.unread);
+  const cut = rows.filter((x) => x.c.cut);
+  const each = <V>(list: typeof rows, value: (c: CommentSource["coverage"]) => V) => (list.length ? Object.fromEntries(list.map((x) => [x.key, value(x.c)])) : undefined);
+  return {
+    older,
+    unread,
+    cut,
+    failed: unread.length > 0 || notRead.length > 0 || errors.some((e) => !only || e.platform === only),
+    data: {
+      postsRead: each(older.length || unread.length || cut.length ? rows : [], (c) => c.posts),
+      readBackTo: each(older, (c) => localIso(c.oldest)?.slice(0, 10)),
+      olderPostsNotRead: older.length ? true : undefined,
+      postsWithMoreComments: each(cut, (c) => c.cut),
+    },
+  };
+}
+
+/** The sentence that goes with a list that is not the whole of it; undefined when it is. */
+function commentsNote(found: number, gaps: ReturnType<typeof commentGaps>, followUps: boolean, several = false): string | undefined {
+  const parts: string[] = [];
+  if (gaps.older.length) {
+    const read = gaps.older.map(({ platform: p, account, c }) => `${c.posts} newest ${p === "FB" ? "Facebook" : "Instagram"} posts${account ? ` of ${clip(account, 40)}` : ""}${c.oldest ? ` (back to ${localIso(c.oldest)?.slice(0, 10)})` : ""}`).join(" and ");
+    parts.push(`Only the ${read} were read; older posts are not counted. For an older post call list_comments with post=<its link>.`);
+  }
+  if (gaps.cut.length) parts.push("Some posts have more comments than were read: call list_comments with post=<link> to read one of them whole.");
+  if (gaps.failed) parts.push("Some comments could not be read (see problems), so do not say there are none.");
+  if (followUps) parts.push("followUp is what the buyer wrote after your reply: answer each with reply_to_comment on the comment's id, not with reply_to_comments (that thread already has your public reply).");
+  if (several) parts.push("Several accounts were read and each comment names its account: reply_to_comment and hide_comment find it by themselves; reply_to_comments and private_reply take facebook_account or instagram_account, with that account's id from accounts.");
+  return parts.length ? `${found} comment(s) found in what was read. ${parts.join(" ")}` : undefined;
+}
 
 /** list_comments with `post`: every comment of ONE post (its link or id), read live, in the short form. */
 async function postComments(ctx: ToolCtx, args: { platform?: "FB" | "IG"; unanswered: boolean; limit: number; post: string }): Promise<ReadResult> {
@@ -351,7 +419,7 @@ async function postComments(ctx: ToolCtx, args: { platform?: "FB" | "IG"; unansw
   if (ref.platform && args.platform && ref.platform !== args.platform) throw new ToolRefusal(`That link is a ${ref.platform === "IG" ? "Instagram" : "Facebook"} link, but platform says ${args.platform}. Leave platform out or make it match.`);
   const platform = ref.platform ?? args.platform;
   if (!platform) throw new ToolRefusal("post is a bare id, so platform (FB or IG) is needed to know where to look.");
-  const read = await readPostComments(ctx.tenantId, ctx.deadline, platform, ref, POST_READ_MAX);
+  const read = await readPostComments(ctx.tenantId, ctx.deadline, platform, ref, POST_READ_MAX, true);
   if (!read.ok && read.reason === "not_found") {
     const t = dict(ctx.lang);
     return {
@@ -364,8 +432,10 @@ async function postComments(ctx: ToolCtx, args: { platform?: "FB" | "IG"; unansw
   const waiting = read.items.filter((c) => c.state === "unanswered");
   const matching = args.unanswered ? waiting : read.items;
   const shown = matching.slice(0, args.limit);
-  const view = [...accountNotes(read.accounts, "comments", platform, ctx.lang, t, ctx.kind), ...commentsView(shown.slice(0, MODEL_ITEMS_MAX), matching.length, args.unanswered, ctx.lang, t, ctx.kind)];
+  const view = [...accountNotes(read.accounts, "comments", platform, ctx.lang, t, ctx.kind), ...commentsView(shown.slice(0, MODEL_ITEMS_MAX), matching.length, args.unanswered, ctx.lang, t, ctx.kind, read.more ? "older" : undefined)];
+  if (read.more) view.push({ kind: "note", text: COMMENTS_MORE_WORDS[ctx.lang].cut });
   return {
+    ...(read.more ? { note: `Only ${read.read} comments of this post were read and it has more, so the counts leave the rest out. They cannot be read through Gituas: the person sees them on ${platform === "IG" ? "Instagram" : "Facebook"}.` } : {}),
     data: compact({
       post: compact({ platform, id: read.post.id, link: read.post.permalink, caption: read.post.caption ? clip(read.post.caption, 80) : undefined }),
       commentsOnPost: read.read,
@@ -397,22 +467,34 @@ const list_conversations = defineRead({
     // Messenger and Instagram unless WhatsApp alone was asked for; WhatsApp for a shop that asked for it or for everything.
     // A place far down one platform's list (/mcp, next_page): that platform's chats from there on.
     const at = ctx.chatPages?.at;
-    const wantMeta = !!at || args.platform !== "WA";
-    const wantWa = !at && (args.platform === undefined || args.platform === "WA");
-    const byPlatform = at?.platform ?? (args.platform === "FB" || args.platform === "IG" ? args.platform : undefined);
+    const waFrom = at?.platform === "WA" ? at.from : undefined;
+    const metaAt = at && at.platform !== "WA" ? { platform: at.platform, from: at.from, account: at.account } : undefined;
+    const wantMeta = !!metaAt || (!at && args.platform !== "WA");
+    const wantWa = !!waFrom || (!at && (args.platform === undefined || args.platform === "WA"));
+    const byPlatform = metaAt?.platform ?? (args.platform === "FB" || args.platform === "IG" ? args.platform : undefined);
     // The newest page may hold too few chats of the kind asked for: older pages are read until there are `limit`.
     const matches = (found: MConversation[]) => conversationItems(found, {}, new Set()).filter((c) => (!byPlatform || c.platform === byPlatform) && (!args.unanswered || c.unanswered)).length;
     const enough = (found: MConversation[]) => matches(found) >= args.limit;
     // How many more chats a read further back takes at a time: exactly what is missing, or a batch when only the waiting ones count.
     const missing = (found: MConversation[]) => (enough(found) ? 0 : args.unanswered ? args.limit * 2 : args.limit - matches(found));
-    const [read, wa] = await Promise.all([
-      !wantMeta ? null : at ? readOlderConversations(ctx.tenantId, at.platform, at.from, missing, ctx.deadline) : readConversations(ctx.tenantId, ctx.deadline, { until: enough, only: byPlatform }),
-      wantWa ? readWhatsApp(ctx.tenantId, ctx.deadline) : null,
+    // An AI app has no way to choose an account here: every connected one is read. In the chat the person chooses.
+    const [read, waFirst] = await Promise.all([
+      !wantMeta ? null : metaAt ? readOlderConversations(ctx.tenantId, metaAt.platform, metaAt.from, missing, ctx.deadline, metaAt.account) : readConversations(ctx.tenantId, ctx.deadline, { until: enough, only: byPlatform }, ctx.threadId === "mcp"),
+      wantWa ? readWhatsApp(ctx.tenantId, ctx.deadline, waFrom) : null,
     ]);
+    if (read && !read.ok && read.reason === "no_account") throw new ToolRefusal("That next_page value belongs to an account that is no longer connected. Leave id out to start from the newest chats.");
+    // A later WhatsApp page with too few chats of the kind asked for reads further back, a few times at most.
+    let wa = waFirst;
+    for (let i = 0; waFrom && i < 4 && wa?.state === "ok" && wa.older && wa.end; i++) {
+      if (wa.chats.length && waItems(wa.chats, wa.orderBuyers, Date.now(), dict("en")).filter((c) => !args.unanswered || c.unanswered).length >= args.limit) break;
+      const further = await readWhatsApp(ctx.tenantId, ctx.deadline, wa.end);
+      if (further.state !== "ok") break;
+      wa = { state: "ok", chats: [...wa.chats, ...further.chats], orderBuyers: new Set([...wa.orderBuyers, ...further.orderBuyers]), older: further.older, end: further.end };
+    }
     const waOk = wa?.state === "ok" ? wa : null;
     // Nothing to show from any side: say why, as each side does on its own.
     if (args.platform === "WA" && !waOk) return unreadableWa(wa?.state === "failed" ? wa.reason : "not_connected", ctx.lang);
-    if (read && !read.ok && !waOk) {
+    if (read && !read.ok && read.reason !== "no_account" && !waOk) {
       if (wa?.state === "failed" && read.reason === "not_connected") return unreadableWa(wa.reason, ctx.lang);
       return unreadable(read.reason, ctx.lang);
     }
@@ -427,25 +509,50 @@ const list_conversations = defineRead({
     const waList = waOk ? waItems(waOk.chats, waOk.orderBuyers, now, t) : [];
     // Several sources: the newest chat first, whichever app it came from.
     const time = (c: { at?: string }) => Date.parse(c.at ?? "") || 0;
-    const items = waList.length ? [...metaItems, ...waList].sort((a, b) => time(b) - time(a)) : metaItems;
-    const held = new Set(meta && ctx.chatPages && !at ? [...heldBack(found, meta.older)].map((c) => `${c.platform}:${c.id}`) : []);
+    // A later WhatsApp page keeps the order its next_page is cut in.
+    const items = !waList.length ? metaItems : waFrom ? waList : [...metaItems, ...waList].sort((a, b) => time(b) - time(a));
+    // Each account's list is paged by itself.
+    const sources = (meta?.sources ?? []).filter((x) => !byPlatform || x.platform === byPlatform);
+    const chatsOf = (x: (typeof sources)[number]) => found.filter((c) => c.platform === x.platform && (c.account?.id ?? x.account?.id) === x.account?.id);
+    const held = new Set(meta && ctx.chatPages && !at ? sources.flatMap((x) => [...heldBack(chatsOf(x), x.older ? [x.platform] : [])]).map((c) => `${c.platform}:${c.id}`) : []);
     const matching = (args.unanswered ? items.filter((c) => c.unanswered) : items).filter((c) => !held.has(`${c.platform}:${c.id}`));
     let shown = cap(matching.slice(0, args.limit));
     // Where pages are named, nothing may be cut off after the page value is made (a result that is too long loses half of its list).
     while (ctx.chatPages && shown.length > 1 && JSON.stringify(shown.map((c) => conversationForModel(c, ctx.kind))).length > PAGE_CHARS) shown = shown.slice(0, -1);
     const handed = new Set(shown.map((c) => `${c.platform}:${c.id}`));
-    const next =
-      meta && ctx.chatPages
-        ? nextPages({
-            platforms: byPlatform ? [byPlatform] : (["IG", "FB"] satisfies Platform[]),
-            chats: found,
-            unshown: (c) => !handed.has(`${c.platform}:${c.id}`) && (!args.unanswered || c.messages.at(-1)?.fromUs === false),
-            older: meta.older,
-            end: meta.pageEnd,
-            unreadFrom: meta.unreadFrom,
-          })
-        : {};
+    const next: Record<string, string> = {};
+    if (ctx.chatPages) {
+      // Instagram first, as before, then Messenger.
+      for (const x of [...sources].sort((a, b) => b.platform.localeCompare(a.platform))) {
+        const value = nextPages({
+          platforms: [x.platform],
+          chats: chatsOf(x),
+          unshown: (c) => !handed.has(`${c.platform}:${c.id}`) && (!args.unanswered || c.messages.at(-1)?.fromUs === false),
+          older: x.older ? [x.platform] : [],
+          end: x.end ? { [x.platform]: x.end } : undefined,
+          unreadFrom: x.unreadFrom ? { [x.platform]: x.unreadFrom } : undefined,
+        })[x.platform];
+        if (value) next[x.account ? `${x.platform} (${clip(x.account.name, 40)})` : x.platform] = x.account ? `${value}@${x.account.id}` : value;
+      }
+      if (waOk) {
+        const waiting = new Set(matching.filter((c) => c.platform === "WA").map((c) => c.id));
+        const value = nextPages({
+          platforms: ["WA"],
+          chats: waOk.chats.map((c) => ({ id: c.ref, platform: "WA" as const, updatedAt: c.rowAt })),
+          unshown: (c) => waiting.has(c.id) && !handed.has(`WA:${c.id}`),
+          older: waOk.older ? ["WA"] : [],
+          end: waOk.end ? { WA: waOk.end } : undefined,
+          unreadFrom: waOk.leftOut ? { WA: waOk.leftOut } : undefined,
+        }).WA;
+        if (value) next.WA = value;
+      }
+    }
     const pages = Object.values(next);
+    // Without next_page (the chat in the app), what WhatsApp left out is said in words.
+    const waCut = !ctx.chatPages && waOk?.older ? waOk.chats : undefined;
+    const waBackTo = waCut?.length ? localIso(waCut.map((c) => c.rowAt ?? "").filter(Boolean).sort()[0])?.slice(0, 10) : undefined;
+    const covered = meta ? coveredForModel(meta.covered, meta.notRead, byPlatform) : undefined;
+    const notRead = (meta?.notRead ?? []).filter((n) => !byPlatform || n.platform === byPlatform);
     const view = [
       ...(meta ? accountNotes(meta.accounts, "messages", byPlatform, ctx.lang, t, ctx.kind) : []),
       ...conversationsView(shown, matching.length, args.unanswered, ctx.lang, t, ctx.kind),
@@ -453,18 +560,22 @@ const list_conversations = defineRead({
     if (meta && meta.unreadable > 0) view.push({ kind: "note", text: w.someOldChatsHidden(t.fmt.num(meta.unreadable)) });
     for (const e of meta?.errors ?? []) view.push({ kind: "note", tone: "warn", text: `${t.platform[e.platform]}: ${friendlyError(e.message, t)}` });
     // One side could not be read while the other could: the person and the model both hear it, so an empty list is not mistaken for an answer.
-    const problems: { platform: string; problem: string }[] = (meta?.errors ?? []).map((e) => ({ platform: e.platform, problem: friendlyError(e.message, en) }));
-    if (read && !read.ok && read.reason !== "not_connected") {
+    const problems: { platform: string; account?: string; problem: string }[] = (meta?.errors ?? []).map((e) => ({ platform: e.platform, account: e.account, problem: friendlyError(e.message, en) }));
+    for (const n of notRead) {
+      problems.push({ platform: n.platform, account: n.account, problem: "This account could not be read in time, so none of its chats are here. Try again in a moment." });
+      view.push({ kind: "note", tone: "warn", text: `${t.platform[n.platform]} · ${n.account}: ${w.metaTooSlow}` });
+    }
+    if (read && !read.ok && read.reason !== "not_connected" && read.reason !== "no_account") {
       problems.push({ platform: "FB_IG", problem: (unreadable(read.reason, "en").data as { note: string }).note });
       view.push({ kind: "note", tone: "warn", text: read.reason === "failed" ? w.metaFailed : w.metaTooSlow });
     }
     // A rate limit on single threads leaves no error behind: say so, or the chats not read would look like none.
-    for (const p of meta?.rateLimited ?? []) {
-      if (meta?.errors.some((e) => e.platform === p)) continue;
-      problems.push({ platform: p, problem: en.errors.rateLimit });
+    for (const { platform: p, account } of meta?.rateLimited ?? []) {
+      if (meta?.errors.some((e) => e.platform === p && e.account === account)) continue;
+      problems.push({ platform: p, account, problem: en.errors.rateLimit });
       view.push({ kind: "note", tone: "warn", text: `${t.platform[p]}: ${t.errors.rateLimit}` });
     }
-    if (meta?.late) problems.push({ platform: at!.platform, problem: "Not everything was read in time. Go on with next_page." });
+    if (meta?.late) problems.push({ platform: metaAt!.platform, problem: "Not everything was read in time. Go on with next_page." });
     if (wa?.state === "failed") {
       problems.push({ platform: "WA", problem: (unreadableWa(wa.reason, "en").data as { note: string }).note });
       view.push({ kind: "note", tone: "warn", text: wa.reason === "failed" ? w.waFailed : w.waTooSlow });
@@ -475,11 +586,12 @@ const list_conversations = defineRead({
         // Only a chat Meta still lets the account answer is "waiting": the Messages screen counts the same way. The closed ones are counted apart.
         waitingForReply: items.filter((c) => c.unanswered && c.canReply).length,
         olderUnanswered: items.filter((c) => c.unanswered && !c.canReply).length || undefined,
-        accounts: meta ? accountsForModel(meta.accounts, byPlatform) : undefined,
+        accounts: meta ? (covered ? { ...accountsForModel(meta.accounts, byPlatform), ...covered } : accountsForModel(meta.accounts, byPlatform)) : undefined,
         conversations: shown.map((c) => conversationForModel(c, ctx.kind)),
         olderChatsNotReadable: meta?.unreadable || undefined,
         chatsLooked: meta ? items.length : undefined,
-        olderChatsExist: meta ? (ctx.chatPages ? pages.length > 0 : meta.older.some((p) => !byPlatform || p === byPlatform)) : undefined,
+        olderChatsExist: ctx.chatPages ? (meta || pages.length ? pages.length > 0 : undefined) : meta ? sources.some((x) => x.older) || !!waCut : waCut ? true : undefined,
+        whatsappNotAll: waCut ? `Only the ${waCut.length} newest WhatsApp chats were read${waBackTo ? ` (back to ${waBackTo})` : ""}. Older ones are not counted here and not listed: the owner finds them on the shop's phone. Do not say there are none.` : undefined,
         // One value, or one per platform when both go further back.
         next_page: pages.length > 1 ? next : pages[0],
         problems: problems.length ? problems : undefined,
@@ -488,6 +600,12 @@ const list_conversations = defineRead({
     };
   },
 });
+
+/** What an opened chat says when it is not the whole chat. */
+function olderMessagesNote(messages: Record<string, unknown>[], where: string): string {
+  const first = messages.find((m) => typeof m.at === "string")?.at as string | undefined;
+  return `Only the newest ${messages.length} messages are here${first ? `, back to ${first.slice(0, 10)}` : ""}. There are older ones that are not read here: the owner sees them ${where}. So never say that something was not said.`;
+}
 
 const get_conversation = defineRead({
   name: "get_conversation",
@@ -511,7 +629,13 @@ const get_conversation = defineRead({
       const t = dict(ctx.lang);
       const now = Date.now();
       const item = { ...waItems([one.chat], new Set(one.orderOpen ? [one.chat.buyerId] : []), now, t)[0], id: args.id };
-      return { data: { ...conversationForModel(item, ctx.kind), messages: waMessagesForModel(one.chat, 12, ctx.mediaLinks !== false) }, view: waConversationView(one.chat, now, t, ctx.lang) };
+      const messages = waMessagesForModel(one.chat, OPENED_MESSAGES, ctx.mediaLinks !== false);
+      const older = one.olderExist || one.chat.lines.length > messages.length;
+      return {
+        data: compact({ ...conversationForModel(item, ctx.kind), messages, olderMessages: older ? olderMessagesNote(messages, "on the shop's phone, in WhatsApp") : undefined }),
+        view: waConversationView(one.chat, now, t, ctx.lang),
+        document: true,
+      };
     }
     // Opened straight by its id: however far down the list it is, and only with this workspace's own accounts and tokens.
     const read = await readOneConversation(ctx.tenantId, args.id, args.platform === "FB" || args.platform === "IG" ? args.platform : undefined, ctx.deadline);
@@ -530,13 +654,21 @@ const get_conversation = defineRead({
     }
     const found = read.conversation;
     // Meta returns a voice note as an empty message: put its words (transcribed now if needed, unless this caller hears nothing) in its place.
-    const empty = found.messages.filter((m) => !m.fromUs && !m.text.trim()).map((m) => m.id);
+    const empty = found.messages.slice(-OPENED_MESSAGES).filter((m) => !m.fromUs && !m.text.trim()).map((m) => m.id);
     const voice = await readVoiceNotes(ctx.tenantId, empty, ctx.deadline, ctx.hearVoice !== false);
     const c = voice.size ? { ...found, messages: found.messages.map((m) => (voice.has(m.id) ? { ...m, text: voiceText(voice.get(m.id)!) } : m)) } : found;
     const item = conversationItems([c], read.flags, read.orderBuyers)[0];
+    const messages = messagesForModel(c, OPENED_MESSAGES, ctx.kind);
+    const older = c.olderExist || c.messages.length > messages.length;
     return {
-      data: { ...conversationForModel(item, ctx.kind), messages: messagesForModel(c, 12, ctx.kind) },
+      data: compact({
+        ...conversationForModel(item, ctx.kind),
+        messages,
+        olderMessages: older ? olderMessagesNote(messages, c.platform === "IG" ? "in the Instagram app" : "in Messenger or on the Messages screen of Gituas") : undefined,
+      }),
       view: conversationView(c, ctx.lang, dict(ctx.lang), ctx.kind),
+      // Thirty messages need the longer room a document gets.
+      document: true,
     };
   },
 });
@@ -555,17 +687,13 @@ const list_scheduled_posts = defineRead({
 
   label: labelOf("list_scheduled_posts"),
   async run(ctx) {
-    const rows = await db.scheduledPost.findMany({
-      where: {
-        tenantId: ctx.tenantId,
-        OR: [{ status: { in: ["PENDING", "RUNNING"] } }, { status: "FAILED", runAt: { gt: new Date(Date.now() - 14 * DAY) } }],
-      },
-      orderBy: { runAt: "asc" },
-      take: 25,
-      select: { id: true, runAt: true, input: true, status: true, lastError: true },
-    });
+    const { rows, total } = await scheduledPostList(ctx.tenantId);
     const zone = currentZone();
-    return { data: { ...counts(rows.length, rows.length), ...(zone === DEFAULT_ZONE ? {} : { timeZone: zone }), posts: rows.map(scheduledForModel) }, view: scheduledView(rows, ctx.lang, dict(ctx.lang), ctx.kind) };
+    return {
+      data: { ...counts(total, rows.length), ...(zone === DEFAULT_ZONE ? {} : { timeZone: zone }), posts: rows.map(scheduledForModel) },
+      view: scheduledView(rows, ctx.lang, dict(ctx.lang), ctx.kind),
+      ...(total > rows.length ? { note: `${rows.length} of ${total} posts are listed (those still to go out first, then the failed ones): the others are on the Publish page of the app, so do not say these are all.` } : {}),
+    };
   },
 });
 
@@ -601,6 +729,27 @@ export function audienceForModel(d: { followers: IgBreakdown | null; engaged: Ig
   });
 }
 
+/** One of the other accounts in get_insights: its own numbers under its name; what did not come is said, never left to read as zero. */
+async function otherAccountForModel(ctx: ToolCtx, o: OtherAccount): Promise<Record<string, unknown>> {
+  const who = { platform: o.platform, account: o.account.name, id: o.account.id };
+  const late = { ...who, problem: "These numbers could not be read in time. Try again in a moment." };
+  if (o.platform === "YT") {
+    const yt = o.youtube?.ok ? o.youtube.value : null;
+    return yt && !yt.error ? { ...who, youtube: Object.fromEntries(yt.tiles.filter((x) => (YT_KEYS as readonly string[]).includes(x.key)).map((x) => [x.key, x.value])) } : late;
+  }
+  if (!o.numbers?.ok) return late;
+  const n = o.numbers.value;
+  const refused = (n.notes ?? []).map((x) => COMMENTS_MORE_WORDS.en.problem[problemKind(x)](o.platform === "IG" ? "Instagram" : "Facebook"));
+  const problem = refused.length ? [...new Set(refused)].join(" ") : undefined;
+  if (o.platform === "FB") {
+    const page = n.fbPage?.status === "ok" ? n.fbPage : null;
+    return compact({ ...who, followers: n.fbFollowers, facebook: page ? Object.fromEntries(page.metrics.map((m) => [FB_PAGE_KEYS[m.name as keyof typeof FB_PAGE_KEYS] ?? m.name, m.value])) : undefined, problem });
+  }
+  const demo = await withinDeadline(ctx.deadline, () => withAccounts({ META_INSTAGRAM: o.account.id }, () => fetchIgDemographics(ctx.tenantId)));
+  const followers = n.igMetrics.find((m) => m.name === "followers")?.value;
+  return compact({ ...who, instagram: n.igMetrics.length ? Object.fromEntries(n.igMetrics.map((m) => [m.name, m.value])) : undefined, audience: demo.ok ? audienceForModel(demo.value, followers) : undefined, problem });
+}
+
 const get_insights = defineRead({
   name: "get_insights",
   description:
@@ -616,7 +765,8 @@ const get_insights = defineRead({
     const t = dict(ctx.lang);
     const w = words(ctx.lang);
     const days = w.days(args.days);
-    const r = await readInsights(ctx.tenantId, ctx.deadline, args.days);
+    // An AI app has no way to choose an account here: every connected one is read.
+    const r = await readInsights(ctx.tenantId, ctx.deadline, args.days, ctx.threadId === "mcp");
     const igMetric = (name: string) => (r.account.ok ? r.account.value.igMetrics.find((m) => m.name === name)?.value : undefined);
     // Who follows the Instagram account and who engaged this month (G-11). Only when Instagram is connected; a miss never fails the tool.
     const demo = r.connections.IG ? await withinDeadline(ctx.deadline, () => fetchIgDemographics(ctx.tenantId)) : null;
@@ -626,17 +776,46 @@ const get_insights = defineRead({
     const fbPage = r.account.ok ? r.account.value.fbPage : undefined;
     const fbNumbers = fbPage?.status === "ok" ? fbPage : null;
     const fbPageMetric = (name: string) => fbNumbers?.metrics.find((m) => m.name === name)?.value;
-    const topPosts = r.posts.ok
-      ? [...r.posts.value]
-          .filter((p) => p.commentCount > 0)
-          .sort((a, b) => b.commentCount - a.commentCount || (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
-          .slice(0, 5)
-      : [];
+    const read = r.posts.ok ? r.posts.value : null;
+    // Every account's posts together, each under its account's name where there are several.
+    const postsOf = [
+      { names: { FB: r.names.facebookPage, IG: r.names.instagram }, value: read },
+      ...r.others.flatMap((o) => (o.platform === "YT" || !o.posts ? [] : [{ names: { FB: o.account.name, IG: o.account.name }, value: o.posts.ok ? o.posts.value : null }])),
+    ];
+    const since = Date.now() - args.days * DAY;
+    // Only posts of the days asked about. A post with no date is kept: it cannot be called older.
+    const topPosts = postsOf
+      .flatMap(({ names, value }) => (value?.posts ?? []).map((p) => ({ ...p, account: names[p.platform] })))
+      .filter((p) => p.commentCount > 0 && !(Date.parse(p.createdAt ?? "") < since))
+      .sort((a, b) => b.commentCount - a.commentCount || (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+      .slice(0, 5);
+    // The period goes further back than the posts read, on these platforms.
+    const short = postsOf.flatMap(({ names, value }) =>
+      (["FB", "IG"] as const).flatMap((p) => {
+        const c = value?.coverage?.[p];
+        return c?.next && !(Date.parse(c.oldest ?? "") < since) ? [`${p === "FB" ? "Facebook" : "Instagram"}${names[p] ? ` (${clip(names[p]!, 40)})` : ""}: only the ${c.posts} newest posts were read${c.oldest ? ` (back to ${localIso(c.oldest)?.slice(0, 10)})` : ""}`] : [];
+      }),
+    );
+    // Numbers Meta refused: each is named, so a key that is not there is never read as zero.
+    const refused = r.account.ok ? (r.account.value.notes ?? []) : [];
+    const problems = [
+      ...refused.flatMap((n) => {
+        const platform = n.startsWith("IG:") ? ("IG" as const) : n.startsWith("FB:") ? ("FB" as const) : null;
+        return platform ? [{ platform, about: platform === "IG" ? "account numbers" : "Page followers", problem: COMMENTS_MORE_WORDS.en.problem[problemKind(n)](platform === "IG" ? "Instagram" : "Facebook") }] : [];
+      }),
+      ...postsOf.flatMap(({ names, value }) =>
+        (value?.errors ?? []).map((e) => ({ platform: e.platform, about: "posts", ...(names[e.platform] ? { account: names[e.platform] } : {}), problem: COMMENTS_MORE_WORDS.en.problem[problemKind(e.message)](e.platform === "IG" ? "Instagram" : "Facebook") })),
+      ),
+    ];
+    const noTop = postsOf.some(({ value }) => !value || value.errors.length > 0);
+    const otherAccounts = await Promise.all(r.others.map((o) => otherAccountForModel(ctx, o)));
     // What was asked for but did not come back (a connected account whose platform failed or ran out of time).
     const meta = r.connections.FB || r.connections.IG;
     const missing = [
       ...(meta && !r.account.ok ? ["facebook_and_instagram_numbers"] : []),
-      ...(meta && !r.posts.ok ? ["top_posts"] : []),
+      ...(meta && noTop ? ["top_posts"] : []),
+      ...(refused.some((n) => n.startsWith("IG:")) ? ["instagram_numbers"] : []),
+      ...(refused.some((n) => n.startsWith("FB:")) ? ["facebook_followers"] : []),
       ...(fbPage?.status === "error" ? ["facebook_page_stats"] : []),
       ...(r.connections.YT && (!r.youtube.ok || yt?.error) ? ["youtube_numbers"] : []),
     ];
@@ -689,6 +868,14 @@ const get_insights = defineRead({
       data: compact({
         days: args.days,
         shop: { buyerMessages: r.own.dms, comments: r.own.comments, orders: r.own.orders },
+        // Whose the numbers below are, and the other accounts each by itself.
+        account: Object.keys(compact(r.names)).length ? compact(r.names) : undefined,
+        otherAccounts: otherAccounts.length ? otherAccounts : undefined,
+        accountsNote: Object.keys(compact(r.names)).length
+          ? otherAccounts.length
+            ? "shop counts cover all accounts together; the other numbers at the top are of the accounts in account, and each other account is in otherAccounts."
+            : "shop counts cover all accounts together; the other numbers are of the accounts in account only."
+          : undefined,
         whatsappTapsLast7Days: r.waTaps7d,
         facebookFollowers: r.account.ok ? r.account.value.fbFollowers : undefined,
         facebook: fbNumbers
@@ -705,7 +892,9 @@ const get_insights = defineRead({
         instagram: r.account.ok && r.account.value.igMetrics.length ? Object.fromEntries(r.account.value.igMetrics.map((m) => [m.name, m.value])) : undefined,
         audience,
         youtube: yt && !yt.error ? { ...Object.fromEntries(yt.tiles.filter((x) => (YT_KEYS as readonly string[]).includes(x.key)).map((x) => [x.key, x.value])), topVideos: yt.top.map((v) => ({ title: clip(v.title, 80), views: v.views })) } : undefined,
-        topPostsByComments: topPosts.map((p) => ({ platform: p.platform, caption: clip(p.caption, 60), comments: p.commentCount, at: localIso(p.createdAt) })),
+        topPostsByComments: noTop && !topPosts.length ? undefined : topPosts.map((p) => compact({ platform: p.platform, account: p.account, caption: clip(p.caption, 60), comments: p.commentCount, at: localIso(p.createdAt) })),
+        topPostsScope: short.length ? `${short.join("; ")}. Older posts of this period are not ranked.` : undefined,
+        problems: problems.length ? problems : undefined,
         productInterest: r.market.products.slice(0, 5).map((p) => ({ product: clip(p.name, 60), asks: p.asks, orders: p.orders, haggles: p.haggles })),
         advice: r.market.advice.map((a) => (a.kind === "topIntent" ? { kind: a.kind, about: a.intent, percentOfQuestions: a.pct } : a.kind === "priceHigh" ? { kind: a.kind, product: clip(a.name, 60), percentWhoHaggle: a.pct } : { kind: a.kind, product: clip(a.name, 60), asks: a.asks, orders: a.orders })),
         notAvailable: missing.length ? missing : undefined,

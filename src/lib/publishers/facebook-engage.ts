@@ -17,7 +17,8 @@ import { FB_V, loadFbCred, type FbCred } from "./facebook";
 import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
 import { buildPrivateReply, type PrivateReplyInput } from "./private-reply";
 import { dmMediaBody, isWindowError, type DmMediaKind } from "./dm-media";
-import { chatMiss, inTurn, isRateLimit, MESSAGE_CALL_MS, nextCursor, type ChatMiss } from "@/lib/merchant/types";
+import { chatMiss, commentMiss, inTurn, isRateLimit, MESSAGE_CALL_MS, nextCursor, type ChatMiss, type CommentMiss } from "@/lib/merchant/types";
+import { markQuery, olderMark, restOfList, type GraphList } from "@/lib/merchant/graph-pages";
 import type { ChatRef } from "./instagram-engage";
 
 export interface FbResult<T = unknown> {
@@ -61,9 +62,9 @@ export interface FbPost {
 
 /** Recent posts on the Page, with their engagement counts. This is the content
  *  pages_read_engagement is defined by — "content posted by the Page" — so the
- *  full list is returned and rendered, not just the posts that drew comments. */
-export async function fetchPagePosts(tenantId: string, limit = 6): Promise<FbResult<FbPost[]>> {
-  return withCred(tenantId, async (cred) => {
+ *  full list is returned and rendered, not just the posts that drew comments. `after` (a `next` given before) reads the older ones. */
+export async function fetchPagePosts(tenantId: string, limit = 6, after?: string): Promise<FbResult<FbPost[]> & { next?: string }> {
+  return withCred<FbPost[]>(tenantId, async (cred) => {
     const fields = [
       "id",
       "message",
@@ -73,8 +74,9 @@ export async function fetchPagePosts(tenantId: string, limit = 6): Promise<FbRes
       "comments.summary(true).limit(0)",
       "likes.summary(true).limit(0)",
     ].join(",");
+    const mark = markQuery(after);
     const r = await fetch(
-      `${FB_V}/${cred.pageId}/feed?fields=${fields}&limit=${limit}&access_token=${encodeURIComponent(cred.token)}`,
+      `${FB_V}/${cred.pageId}/feed?fields=${fields}&limit=${limit}${mark ? `&${mark}` : ""}&access_token=${encodeURIComponent(cred.token)}`,
     );
     const j = await r.json();
     if (!r.ok) return fail("FB posts", r.status, j);
@@ -88,7 +90,9 @@ export async function fetchPagePosts(tenantId: string, limit = 6): Promise<FbRes
       comments_count: total(p.comments),
       likes_count: total(p.likes),
     }));
-    return { ok: true, data: posts };
+    // A Page feed names a next page even after its last post: a page less than half full is taken for the end.
+    const next = posts.length * 2 >= limit ? olderMark(j) : undefined;
+    return { ok: true, data: posts, ...(next ? { next } : {}) };
   });
 }
 
@@ -121,40 +125,87 @@ export interface FbCommentThread {
   authorId?: string;
   timestamp?: string;
   hidden: boolean;
-  replies: { id: string; message?: string; authorId?: string; authorName?: string; created_time?: string }[];
+  replies: { id: string; message?: string; authorId?: string; authorName?: string; created_time?: string; hidden?: boolean }[];
 }
+
+const THREAD_FIELDS = "id,message,from{id,name},created_time,is_hidden,comments.limit(25){id,message,from{id,name},created_time,is_hidden}";
+type From = { id?: string; name?: string };
+type RawReply = { id: string; message?: string; from?: From; created_time?: string; is_hidden?: boolean };
+type RawThread = RawReply & { comments?: GraphList<RawReply> };
+/** The most replies of one comment that are followed past Facebook's first page of them. */
+const REPLIES_MAX = 100;
+
+const commentThread = (c: RawThread, replies: RawReply[]): FbCommentThread => ({
+  id: c.id,
+  message: c.message,
+  username: c.from?.name,
+  authorId: c.from?.id,
+  timestamp: c.created_time,
+  hidden: !!c.is_hidden,
+  replies: replies.map((r) => ({
+    id: r.id, message: r.message, authorId: r.from?.id, authorName: r.from?.name, created_time: r.created_time, ...(r.is_hidden ? { hidden: true } : {}),
+  })),
+});
+
+/** A comments read that also says when rows exist that it does not hold, and when Facebook asked to slow down. */
+export type FbThreadsResult = FbResult<FbCommentThread[]> & { more?: boolean; rateLimited?: boolean };
 
 /**
  * Top-level comments with their replies nested and the hidden flag — what the
  * merchant app needs to tell answered from unanswered. Kept separate from
  * fetchPageComments, whose flat `filter=stream` listing the dashboard relies on.
+ * With `max`, Facebook's next pages (of comments, and of the replies under one)
+ * are followed up to that many comments or the deadline.
  */
-export async function fetchPageCommentThreads(tenantId: string, postId: string): Promise<FbResult<FbCommentThread[]>> {
-  return withCred(tenantId, async (cred) => {
-    const fields = "id,message,from{id,name},created_time,is_hidden,comments.limit(25){id,message,from{id,name},created_time}";
+export async function fetchPageCommentThreads(tenantId: string, postId: string, opts: { max?: number; deadline?: number } = {}): Promise<FbThreadsResult> {
+  return withCred<FbCommentThread[]>(tenantId, async (cred) => {
     const r = await fetch(
-      `${FB_V}/${postId}/comments?fields=${fields}&filter=toplevel&order=reverse_chronological&limit=50&access_token=${encodeURIComponent(cred.token)}`,
+      `${FB_V}/${postId}/comments?fields=${THREAD_FIELDS}&filter=toplevel&order=reverse_chronological&limit=50&access_token=${encodeURIComponent(cred.token)}`,
     );
     const j = await r.json();
-    if (!r.ok) return fail("FB comments", r.status, j);
-    type From = { id?: string; name?: string };
-    type Raw = {
-      id: string; message?: string; from?: From; created_time?: string; is_hidden?: boolean;
-      comments?: { data?: { id: string; message?: string; from?: From; created_time?: string }[] };
-    };
-    const rows = ((j?.data ?? []) as Raw[]).map((c) => ({
-      id: c.id,
-      message: c.message,
-      username: c.from?.name,
-      authorId: c.from?.id,
-      timestamp: c.created_time,
-      hidden: !!c.is_hidden,
-      replies: (c.comments?.data ?? []).map((r) => ({
-        id: r.id, message: r.message, authorId: r.from?.id, authorName: r.from?.name, created_time: r.created_time,
-      })),
-    }));
-    return { ok: true, data: rows };
+    if (!r.ok) return { ...fail("FB comments", r.status, j), ...(isRateLimit(r.status, j) ? { rateLimited: true } : {}) };
+    const list = opts.max ? await restOfList<RawThread>(j, FB_V, opts.max, opts.deadline) : { rows: (j?.data ?? []) as RawThread[], more: !!j?.paging?.next, rateLimited: false };
+    let { rateLimited } = list;
+    const rows: FbCommentThread[] = [];
+    for (const c of list.rows) {
+      let replies = c.comments?.data ?? [];
+      // Replies come oldest first: the buyer's last word may be past the first page.
+      if (opts.max && !rateLimited && c.comments?.paging?.next) {
+        const rest = await restOfList<RawReply>(c.comments, FB_V, REPLIES_MAX, opts.deadline);
+        replies = rest.rows;
+        rateLimited = rest.rateLimited;
+      }
+      rows.push(commentThread(c, replies));
+    }
+    return { ok: true, data: rows, ...(list.more ? { more: true } : {}), ...(rateLimited ? { rateLimited: true } : {}) };
   });
+}
+
+/**
+ * One comment opened by its id. It is handed back only when it is on this Page's own content: a Page token can also read public
+ * comments elsewhere, and answering one of those would be writing from the wrong account.
+ */
+export async function fetchPageCommentById(tenantId: string, commentId: string): Promise<{ ok: true; thread: FbCommentThread; pageId: string } | { ok: false; miss: CommentMiss }> {
+  const cred = await loadFbCred(tenantId);
+  if (!cred) return { ok: false, miss: "expired" };
+  const tok = `access_token=${encodeURIComponent(cred.token)}`;
+  try {
+    const r = await fetch(`${FB_V}/${encodeURIComponent(commentId)}?fields=${THREAD_FIELDS},can_hide,permalink_url&${tok}`, { signal: AbortSignal.timeout(MESSAGE_CALL_MS) });
+    const j = (await r.json()) as RawThread & { can_hide?: boolean; permalink_url?: string };
+    if (!r.ok) return { ok: false, miss: commentMiss(r.status, j) };
+    if (!j?.id) return { ok: false, miss: "gone" };
+    // Only the owner of the post may hide its comments. A hidden one, or the Page's own, may say no: then the post itself is asked for.
+    let own = j.can_hide === true || (j.permalink_url ?? "").includes(cred.pageId);
+    if (!own && commentId.includes("_")) {
+      const post = `${cred.pageId}_${commentId.split("_")[0]}`;
+      const p = await fetch(`${FB_V}/${encodeURIComponent(post)}?fields=id&${tok}`, { signal: AbortSignal.timeout(MESSAGE_CALL_MS) });
+      own = p.ok && ((await p.json()) as { id?: string }).id === post;
+    }
+    if (!own) return { ok: false, miss: "gone" };
+    return { ok: true, thread: commentThread(j, j.comments?.data ?? []), pageId: cred.pageId };
+  } catch {
+    return { ok: false, miss: "failed" };
+  }
 }
 
 /** Delete a comment on the Page's posts. Permanent — the caller confirms first. */
@@ -224,6 +275,8 @@ export interface FbConversation {
   participantName?: string;
   messages: { id: string; text?: string; fromPage: boolean; createdTime?: string }[];
   withinWindow: boolean;
+  /** The thread has older messages than these. */
+  olderExist?: boolean;
 }
 
 /** One page of Messenger threads. */
@@ -258,7 +311,8 @@ async function fbThread(cred: FbCred, chat: { id: string; updatedTime?: string }
   if ("miss" in first) return first;
   const rows = [...first.rows];
   const theirs = () => rows.find((x) => x.from?.id && x.from.id !== cred.pageId);
-  for (let i = 0, next = first.next; i < 3 && next && !theirs(); i++) {
+  let next = first.next;
+  for (let i = 0; i < 3 && next && !theirs(); i++) {
     const more = await fbRows(cred, chat.id, 20, ms, next);
     // A rate limit here leaves the whole thread for later: without the person's message its window would read as closed.
     if ("miss" in more) {
@@ -272,7 +326,7 @@ async function fbThread(cred: FbCred, chat: { id: string; updatedTime?: string }
   const other = theirs()?.from;
   const lastInbound = [...messages].reverse().find((m) => !m.fromPage);
   const withinWindow = lastInbound?.createdTime ? Date.now() - new Date(lastInbound.createdTime).getTime() < REPLY_WINDOW_MS : false;
-  return { chat: { id: chat.id, updatedTime: chat.updatedTime ?? rows[0]?.created_time, participantId: other?.id, participantName: other?.name, messages, withinWindow } };
+  return { chat: { id: chat.id, updatedTime: chat.updatedTime ?? rows[0]?.created_time, participantId: other?.id, participantName: other?.name, messages, withinWindow, olderExist: !!next } };
 }
 
 /** The list alone, newest first, 50 a page and no message call (see fetchConversationIndex for Instagram). */

@@ -1,6 +1,7 @@
 // What an AI app reads where a shared chat tool speaks to the chat's own screen. The chat tools are written for the in-app chat: they name
 // chat-only tools (show_accounts, set_shop_options, get_plan_usage) and its Connect button, which /mcp does not have. Here those sentences are
 // said as what an AI app can really do, for every app: a thrown refusal (mcpSentence) and a sentence inside a result (appWords, appData).
+import { Whole } from "@/lib/chat/wrap";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 
 const w = mcpWords("en");
@@ -41,6 +42,8 @@ export const appWords = (text: string): string => CHAT_ONLY.reduce((t, [from, to
 /** `words` on every string of a result's data, BEFORE it is wrapped (wrapping cuts a long string, and a cut sentence no longer matches). */
 export function appData(data: unknown, words: (text: string) => string = appWords): unknown {
   if (typeof data === "string") return words(data);
+  // A text marked to be read whole is the person's own or a customer's: it is passed on as it is.
+  if (data instanceof Whole) return data;
   if (Array.isArray(data)) return data.map((v) => appData(v, words));
   if (data && typeof data === "object" && !(data instanceof Date)) return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, appData(v, words)]));
   return data;

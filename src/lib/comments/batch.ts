@@ -8,10 +8,11 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { Lang } from "@/lib/i18n/lang";
+import type { CommentMiss } from "@/lib/merchant/types";
 import { withAccounts } from "@/lib/oauth/account-scope";
-import { replyToPageComment, privateReplyToPageComment } from "@/lib/publishers/facebook-engage";
+import { replyToPageComment, privateReplyToPageComment, fetchPageCommentById } from "@/lib/publishers/facebook-engage";
 import { likePageComment } from "@/lib/publishers/facebook-manage";
-import { replyToComment, privateReplyToComment } from "@/lib/publishers/instagram-engage";
+import { replyToComment, privateReplyToComment, fetchCommentById } from "@/lib/publishers/instagram-engage";
 import { PRIVATE_REPLY_MAX_CHARS } from "@/lib/publishers/private-reply";
 import { pauseThread } from "@/lib/shop/pause";
 import { classifyMetaError, type MetaFailure } from "@/lib/shop/meta-errors";
@@ -31,6 +32,8 @@ export const PACE_MS = 2_000;
 const CALL_MS = 9_000;
 /** A call is not started with less than this left of the clock call. */
 const MIN_LEFT_MS = CALL_MS + 2_000;
+/** The longest the platform is asked whose a comment is, before a reply or a like goes to it. */
+const LOOK_MS = 4_000;
 /** How long a batch that is being worked on is kept from the next clock call (a clock call that dies frees it after this). */
 const LEASE_MS = 90_000;
 /** After this many rate limits the rest of the batch is given up on (the backoff has grown to 15 minutes by then). */
@@ -127,6 +130,9 @@ export const backoffFor = (hits: number): number => Math.min(15 * 60_000, 60_000
 
 export type CallResult = { ok: true } | { ok: false; error: string };
 
+/** Whether a comment may be answered from the batch's account: "other" = it is not on that account. */
+export type Look = "send" | "other" | "rate" | "token" | "unknown";
+
 export interface BatchDeps {
   now: () => number;
   sleep: (ms: number) => Promise<void>;
@@ -137,7 +143,11 @@ export interface BatchDeps {
   sendPublic: (a: { tenantId: string; platform: BatchPlatform; accountId?: string; comment: string; text: string }) => Promise<CallResult>;
   sendPrivate: (a: { tenantId: string; platform: BatchPlatform; accountId?: string; comment: string; text: string }) => Promise<CallResult>;
   like: (a: { tenantId: string; accountId?: string; comment: string }) => Promise<CallResult>;
+  look?: (t: Target, comment: string) => Promise<Look>;
 }
+
+/** With several accounts, a comment that cannot be proved to be the batch account's own is not answered from it. */
+const UNPROVED: Record<CommentMiss, Look> = { gone: "other", slow: "rate", expired: "token", refused: "unknown", failed: "unknown" };
 
 const fail = (e: unknown): CallResult => ({ ok: false, error: e instanceof Error ? e.message : "request failed" });
 
@@ -191,6 +201,24 @@ export const realDeps: BatchDeps = {
       return fail(e);
     }
   },
+  /**
+   * With several accounts connected, nothing public goes to a comment that cannot be shown to be on the batch's own account (a Page
+   * token can also comment on another Page's content). With one account there is nothing to mix up, and the platform is not asked.
+   */
+  async look({ tenantId, platform, accountId }, comment) {
+    const provider = platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK";
+    try {
+      const accounts = await db.oAuthCredential.findMany({ where: { tenantId, provider }, select: { providerAccountId: true, providerAccountName: true } });
+      if (accounts.length < 2) return "send";
+      const name = accounts.find((a) => a.providerAccountId === accountId)?.providerAccountName ?? undefined;
+      return await withAccounts({ [provider]: accountId }, async (): Promise<Look> => {
+        const r = platform === "FB" ? await fetchPageCommentById(tenantId, comment) : await fetchCommentById(tenantId, comment, name);
+        return r.ok ? "send" : UNPROVED[r.miss];
+      });
+    } catch {
+      return "unknown";
+    }
+  },
 };
 
 /** A call that is not waited for longer than CALL_MS: its outcome is then unknown and it is never sent again. */
@@ -207,12 +235,23 @@ export interface Target {
   accountId?: string;
 }
 
+/** Why a public reply or a like must not go to this comment, or null when it may. A private message is refused by Meta itself. */
+async function lookFirst(item: BatchItem, t: Target, deps: BatchDeps): Promise<PartResult | "rate" | null> {
+  if (!deps.look) return null;
+  const seen = await bounded(deps.look(t, item.comment), LOOK_MS);
+  if (seen === "timeout" || seen === "unknown") return "failed";
+  if (seen === "other") return "other_account";
+  return seen === "rate" || seen === "token" ? seen : null;
+}
+
 /** What one part came to: its result, or "rate" (Meta said slow down: the batch waits), or "token" for the whole batch. */
 async function runPart(part: "pub" | "priv" | "like", item: BatchItem, t: Target, deps: BatchDeps): Promise<PartResult | "rate"> {
   if (part === "pub") {
     const text = item.publicText ?? "";
     if (Array.from(text).length > REPLY_MAX[t.platform]) return "too_long";
     if (await deps.publicHandled(t.tenantId, t.platform, item.comment)) return "already_replied";
+    const no = await lookFirst(item, t, deps);
+    if (no) return no;
     const r = await bounded(deps.sendPublic({ ...t, comment: item.comment, text }), CALL_MS);
     if (r === "timeout") return "timeout";
     return r.ok ? "sent" : FAILURE[classifyError(r.error)];
@@ -230,6 +269,8 @@ async function runPart(part: "pub" | "priv" | "like", item: BatchItem, t: Target
     return FAILURE[classifyError(r.error)];
   }
   if (t.platform !== "FB") return "no_like";
+  const no = await lookFirst(item, t, deps);
+  if (no) return no;
   const r = await bounded(deps.like({ tenantId: t.tenantId, accountId: t.accountId, comment: item.comment }), CALL_MS);
   if (r === "timeout") return "timeout";
   return r.ok ? "sent" : FAILURE[classifyError(r.error)];
@@ -256,7 +297,7 @@ export async function runItems(items: BatchItem[], t: Target, o: { deadline: num
         (item.result ??= {})[part] = "rate_limit";
         continue;
       }
-      if (deps.now() + MIN_LEFT_MS > o.deadline) break outer;
+      if (deps.now() + MIN_LEFT_MS + (deps.look ? LOOK_MS : 0) > o.deadline) break outer;
       if (calls > 0) await deps.sleep(PACE_MS);
       const r = await runPart(part, item, t, deps);
       calls++;
@@ -407,6 +448,11 @@ export async function runCommentBatches(o: { deadline: number; deps?: BatchDeps 
             .create({ data: { tenantId: row.tenantId, actor: row.source === "mcp" ? "AI_CLAUDE" : "USER", action: "app.comment_batch", reasoning: `Replied to ${summary.answered} of ${summary.total} ${row.platform} comments in a batch.`, metadata: { batchId: row.id, source: row.source, ...summary } as unknown as Prisma.InputJsonValue } })
             .catch(() => undefined);
           noteBatchFaults(items, row.tenantId);
+          // An AI app is never told how its batch ended: when replies did not go, the owner is (on the devices with notifications on).
+          if (row.source === "mcp" && Object.keys(summary.problems).length) {
+            const { sendPush } = await import("@/lib/push/send");
+            await sendPush(row.userId, { title: "Gituas", body: bulkMessage(summary, row.lang as Lang).text, url: "/app/comments", tag: row.id }, { tenantId: row.tenantId });
+          }
           report.finished++;
         } else {
           // Left for the next minute; after a rate limit, for later.

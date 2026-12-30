@@ -63,7 +63,8 @@ export default async function AutomationPage({ searchParams }: { searchParams: P
   const { store } = state;
   // A rules-only shop whose rules are all paused or deleted answers nothing. A count that cannot be read says nothing.
   const rulesIdle = !!store.rulesOnly && (await db.shopRule.count({ where: { storeId: store.id, status: "ACTIVE" } }).catch(() => 1)) === 0;
-  const { posts: fetched, errors } = await loadPosts(ws.id, conns, 8);
+  // The posts alone (no comment is read), so one call a platform offers the switches for the newest 25.
+  const { posts: fetched, errors } = await loadPosts(ws.id, conns, 25, { threads: false });
   // Only this store's posts: a Facebook post id starts with its Page id; Instagram posts belong to the connected account.
   const posts = fetched.filter((p) =>
     p.platform === "FB"

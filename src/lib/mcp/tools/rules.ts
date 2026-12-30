@@ -29,6 +29,7 @@ import { withActor } from "@/lib/mcp/actor";
 import { giveBackSlots, takeRead, takeSlots, type Taken } from "@/lib/mcp/limits";
 import { hasScope, sha256hex } from "@/lib/mcp/tokens";
 import { READ_ONLY, runChat, shapeOf } from "@/lib/mcp/tools/reads";
+import { isStaleWords, NOT_CHECKED, refusalOf } from "@/lib/mcp/tools/stale";
 import { CONFIRM_TOKEN_TEXT, REQUEST_ID_TEXT, toolText } from "@/lib/mcp/tools/text";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 import { audit, earlierResult, IN_DOUBT_SENTENCE, inFlight } from "@/lib/mcp/tools/write-support";
@@ -324,7 +325,8 @@ async function saveRule(tool: WriteTool, face: WriteFace, data: Record<string, u
   if (!result.ok) {
     await giveBackSlots(auth.tenantId, slots.taken);
     await audit(c, tool.name, face.risk, false, { rid, reason: "failed" });
-    return refuse(`${result.text}\nNothing was changed.`);
+    const why = isStaleWords(result.text) ? ((await refusalOf(() => withActor({ userId: auth.userId, tenantId: auth.tenantId }, () => tool.card(ctxOf(c, "en"), data)))) ?? NOT_CHECKED) : result.text;
+    return refuse(`${why}\nNothing was changed.`);
   }
   const detail = result.data && typeof result.data === "object" && !Array.isArray(result.data) ? { result: result.data } : {};
   const runs = tool.name === "create_rule" || tool.name === "resume_rule" ? "\nThe rule now runs on Gituas's servers around the clock; the user's phone, computer and this app do not need to stay open. pause_rule stops it at any time." : "";

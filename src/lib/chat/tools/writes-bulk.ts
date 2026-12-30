@@ -15,6 +15,7 @@ import { PRIVATE_REPLY_MAX_CHARS } from "@/lib/publishers/private-reply";
 import { parsePostRef } from "@/lib/publishers/post-comments";
 import { ACTIONS_PER_DAY } from "../budget";
 import { linkChatJob } from "../jobs";
+import { refuseSeveral } from "./one-account";
 import { defineWrite, ToolRefusal, type WriteResult } from "../types";
 import { readPostComments } from "./reads-live";
 import { clip, platformName, refuse } from "./writes-common";
@@ -58,6 +59,8 @@ export const replyToComments = defineWrite({
   textFields: ["publicText", "privateText", "items.*.text"],
   label: (lang) => BULK.label[lang],
   async card(ctx, args) {
+    // An AI app reads the comments of every account at once, and a batch goes out from one: with several it says which.
+    if (ctx.threadId === "mcp") await refuseSeveral(ctx, args.platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK");
     const { accountName } = await onePlatform(ctx, args.platform);
     if (args.like && args.platform === "IG") refuse("Instagram has no like for comments through its API. Leave like out (it works on Facebook only).");
     if (args.publicText && Array.from(args.publicText).length > REPLY_LIMIT[args.platform]) refuse(`publicText is longer than the ${REPLY_LIMIT[args.platform]} characters ${platformName(args.platform)} allows.`);
@@ -74,8 +77,10 @@ export const replyToComments = defineWrite({
       if (ref.platform && ref.platform !== args.platform) refuse(`That link is a ${platformName(ref.platform)} link but platform is ${args.platform}.`);
       const read = await readPostComments(ctx.tenantId, Math.min(ctx.deadline, Date.now() + 8_000), args.platform, ref, 500);
       if (!read.ok) refuse(read.reason === "not_found" ? "That post was not found among the connected account's own posts. Check the link." : "Could not read that post's comments right now. Ask the person to try again.");
-      const waiting = read.items.filter((c) => c.state === "unanswered");
-      if (!waiting.length) refuse("That post has no comment waiting for a reply.");
+      // A thread the shop already answered, where the buyer wrote again, is not answered in bulk: it would get the same reply twice.
+      const open = read.items.filter((c) => c.state === "unanswered");
+      const waiting = open.filter((c) => !c.followUp);
+      if (!waiting.length) refuse(open.length ? `That post has no comment waiting for a first reply: every one already has yours. ${open.length} buyer(s) wrote again under it: answer each with reply_to_comment on the comment's id.` : "That post has no comment waiting for a reply.");
       // The pinned list must pass the schema again (`from` is at most 60 UTF-16 units; clip counts characters and adds "…").
       list = waiting.slice(0, BATCH_MAX).map((c) => ({ comment: c.id, from: fitName(c.author) }));
       more = waiting.length - list.length;
@@ -145,7 +150,9 @@ export const replyToComments = defineWrite({
     const n = items.filter((i) => partsOf(i).length > 0).length;
     if (queued) {
       if (!viaMcp) await linkChatJob({ tenantId: ctx.tenantId, userId: ctx.userId, threadId: ctx.threadId, kind: "comments", jobId: queued.id, lang: ctx.lang });
-      return { ok: true, text: BULK.queued[ctx.lang](n), data: { queued: n, notQueuedForTheDaysLimit: items.length - n || undefined, batch: queued.id, platform: args.platform } };
+      // An AI app has no chat that gets the closing message, so none is promised to it.
+      const said = viaMcp ? BULK.queuedMcp(n) : BULK.queued[ctx.lang](n);
+      return { ok: true, text: said, data: { queued: n, notQueuedForTheDaysLimit: items.length - n || undefined, batch: queued.id, platform: args.platform } };
     }
 
     // The queue could not be written (its table is not there yet): what fits in this request is sent now, paced; the rest is reported.

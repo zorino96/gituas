@@ -11,7 +11,10 @@ import type { Lang } from "@/lib/i18n/lang";
 import { db } from "@/lib/db";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { chosenAccounts } from "@/lib/tools/accounts-arg";
+import { eachAccount, severalAccounts } from "./each-account";
 import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx } from "../types";
+import { whole } from "../wrap";
+import { plainReason } from "@/lib/plain-reason";
 
 /** Kept local: writes-common pulls in the session code, and the tool list must stay light. */
 const words = (ckb: string, ar: string, en: string): Record<Lang, string> => ({ ckb, ar, en });
@@ -76,9 +79,7 @@ const get_post_insights = defineRead({
         if (!(await loadAccountLists(ctx.tenantId)).META_INSTAGRAM.length) return refuse("Instagram is not connected to this workspace. Ask for a connect link.");
         const { fetchPostPerformance } = await import("@/lib/publishers/instagram-post-insights");
         const limit = typeof args.limit === "number" ? args.limit : 8;
-        const r = await fetchPostPerformance(ctx.tenantId, limit);
-        if (!r.ok) return refuse(TRY_LATER);
-        const posts = (r.data ?? []).map((p) =>
+        const shape = (p: NonNullable<Awaited<ReturnType<typeof fetchPostPerformance>>["data"]>[number]) =>
           defined({
             id: p.id,
             kind: p.kind,
@@ -95,8 +96,25 @@ const get_post_insights = defineRead({
             follows: p.metrics.follows,
             profile_visits: p.metrics.profile_visits,
             avg_watch_seconds: p.metrics.avg_watch_seconds,
-          }),
-        );
+          });
+        const one = async () => {
+          const r = await fetchPostPerformance(ctx.tenantId, limit);
+          return r.ok ? (r.data ?? []).map(shape) : null;
+        };
+        const several = await severalAccounts(ctx.tenantId, "META_INSTAGRAM");
+        if (several) {
+          const read = await eachAccount(several, "META_INSTAGRAM", ctx.deadline, one);
+          const posts = read.flatMap(({ account, live }) => (live.ok && live.value ? live.value.map((p): Record<string, unknown> => ({ account: account.name, ...p })) : []));
+          posts.sort((a, b) => String(b.published ?? "").localeCompare(String(a.published ?? "")));
+          const bad = read.filter(({ live }) => !live.ok || !live.value).map(({ account }) => account.name);
+          if (bad.length === read.length) return refuse(TRY_LATER);
+          return res(
+            { count: posts.length, posts, accounts: read.map(({ account }) => ({ account: account.name, id: account.id })), notRead: bad.length ? bad : undefined },
+            `${plural(posts.length, "Instagram post")} from ${read.length} accounts, each with its account: the newest ${limit} of each at most. A missing number means Instagram sent none, not zero.${bad.length ? ` Not read: ${bad.join(", ")}.` : ""}`,
+          );
+        }
+        const posts = await one();
+        if (!posts) return refuse(TRY_LATER);
         return res({ count: posts.length, posts }, `${plural(posts.length, "Instagram post")}. A missing number means Instagram sent none, not zero.`);
       },
       true,
@@ -104,6 +122,8 @@ const get_post_insights = defineRead({
 });
 
 // --- TikTok: the creator's rules and a post's status (G-14) ----------------------------------------------------------------------------
+
+const TRY_LATER_TIKTOK = "TikTok did not answer in time. Try again in a moment.";
 
 const get_tiktok_creator_info = defineRead({
   name: "get_tiktok_creator_info",
@@ -118,12 +138,23 @@ const get_tiktok_creator_info = defineRead({
   run: (ctx, args) =>
     guarded(ctx, args, async () => {
       const [{ getTikTokPostContext }, { summarizeCreatorInfo }] = await Promise.all([import("@/lib/publishers/tiktok"), import("@/lib/publishers/tiktok-status")]);
-      const info = await getTikTokPostContext(ctx.tenantId);
-      if ("error" in info) return refuse(info.error);
-      const rules = summarizeCreatorInfo(info);
-      const only = rules.privacyOptions.length === 1 && rules.privacyOptions[0] === "SELF_ONLY";
+      const one = async () => {
+        const info = await getTikTokPostContext(ctx.tenantId);
+        if ("error" in info) return { problem: info.error };
+        const rules = summarizeCreatorInfo(info);
+        return { privacy_options: rules.privacyOptions, max_duration_seconds: rules.maxDurationSec, comments_off: rules.commentDisabled, duets_off: rules.duetDisabled, stitches_off: rules.stitchDisabled, username: rules.username };
+      };
+      const several = await severalAccounts(ctx.tenantId, "TIKTOK");
+      if (several) {
+        const read = await eachAccount(several, "TIKTOK", ctx.deadline, one);
+        const accounts = read.map(({ account, live }) => ({ account: account.name, id: account.id, ...(live.ok ? live.value : { problem: TRY_LATER_TIKTOK }) }));
+        return res({ accounts }, `TikTok rules of ${accounts.length} accounts, each under its name. They can differ: use the rules of the account the post goes to.`);
+      }
+      const rules = await one();
+      if ("problem" in rules) return refuse(rules.problem as string);
+      const only = rules.privacy_options.length === 1 && rules.privacy_options[0] === "SELF_ONLY";
       return res(
-        { privacy_options: rules.privacyOptions, max_duration_seconds: rules.maxDurationSec, comments_off: rules.commentDisabled, duets_off: rules.duetDisabled, stitches_off: rules.stitchDisabled, username: rules.username },
+        rules,
         only ? "TikTok rules read. Only SELF_ONLY is allowed: the account is not yet audited for public posts, so posts are visible to the creator only." : "TikTok rules read.",
       );
     }),
@@ -195,7 +226,18 @@ const get_ice_breakers = defineRead({
         const { loadAccountLists } = await import("@/app/app/data");
         if (!(await loadAccountLists(ctx.tenantId)).META_INSTAGRAM.length) return refuse("Instagram is not connected to this workspace. Ask for a connect link.");
         const { loadIceBreakers, loadPersistentMenu } = await import("@/lib/publishers/instagram-profile");
-        const [a, m] = await Promise.all([loadIceBreakers(ctx.tenantId), loadPersistentMenu(ctx.tenantId)]);
+        const both = () => Promise.all([loadIceBreakers(ctx.tenantId), loadPersistentMenu(ctx.tenantId)]);
+        const several = await severalAccounts(ctx.tenantId, "META_INSTAGRAM");
+        if (several) {
+          const read = await eachAccount(several, "META_INSTAGRAM", ctx.deadline, both);
+          const accounts = read.map(({ account, live }) => {
+            const who = { account: account.name, id: account.id };
+            if (!live.ok || !live.value[0].ok || !live.value[1].ok) return { ...who, problem: TRY_LATER };
+            return { ...who, ice_breakers: live.value[0].data, persistent_menu: live.value[1].data };
+          });
+          return res({ accounts }, `${accounts.length} Instagram accounts, each under its name. To change one, pass instagram_account with its id.`);
+        }
+        const [a, m] = await both();
         if (!a.ok) return refuse(`Instagram did not answer: ${clip(a.error, 200)}`);
         if (!m.ok) return refuse(`Instagram did not answer: ${clip(m.error, 200)}`);
         return res({ ice_breakers: a.data, persistent_menu: m.data }, `${plural(a.data.length, "quick question")} and ${plural(m.data.length, "menu item")}.`);
@@ -275,7 +317,8 @@ const list_whatsapp_templates = defineRead({
           language: t.language,
           category: t.category,
           status: t.status,
-          text: clip(t.body, 600),
+          // Whole: edit_whatsapp_template writes the complete body back.
+          text: whole(t.body),
           values: t.vars,
           named_variables: t.named || undefined,
           can_send_here: t.status === "APPROVED" && t.sendable,
@@ -285,7 +328,7 @@ const list_whatsapp_templates = defineRead({
           editable,
         });
       });
-      return res({ count: templates.length, templates }, `${plural(templates.length, "template")}.`);
+      return res({ count: templates.length, ...(found.more ? { more_exist: true } : {}), templates }, `${plural(templates.length, "template")}.${found.more ? " These are the first ones; this account has more, which are managed in WhatsApp Manager." : ""}`);
     }),
 });
 
@@ -353,10 +396,36 @@ const list_whatsapp_phone_contacts = defineRead({
         importSummary(store.id),
       ]);
       const contacts = list.contacts.map((x) => defined({ name: x.name ? clip(x.name, 80) : undefined, phone_ends: maskPhone(x.phone), has_username: x.username ? true : undefined, wrote_to_shop: x.wroteToShop }));
-      return res({ imported, total: list.total, contacts }, `${plural(list.total, "contact")}. A phone contact is not consent to message.`);
+      const part = list.total > contacts.length ? ` Only ${contacts.length} are listed here; use query to find a person by name.` : "";
+      return res({ imported, total: list.total, contacts }, `${plural(list.total, "contact")}.${part} A phone contact is not consent to message.`);
     }),
 });
 
+
+const SCHEDULED_SHOWN = 25;
+
+/**
+ * What list_scheduled_posts reads: the posts still to go out first (soonest first), then those of the last two weeks that failed in
+ * whole or in part (newest first), and how many there are in all, so that a cut list is never taken for the whole one.
+ */
+export async function scheduledPostList(tenantId: string) {
+  const since = new Date(Date.now() - 14 * 86_400_000);
+  const live = { tenantId, status: { in: ["PENDING" as const, "RUNNING" as const] } };
+  const ended = { tenantId, runAt: { gt: since }, OR: [{ status: "FAILED" as const }, { status: "DONE" as const, lastError: { not: null } }] };
+  const select = { id: true, runAt: true, input: true, status: true, lastError: true } as const;
+  const [first, then, liveCount, endedCount] = await Promise.all([
+    db.scheduledPost.findMany({ where: live, orderBy: { runAt: "asc" }, take: SCHEDULED_SHOWN, select }),
+    db.scheduledPost.findMany({ where: ended, orderBy: { runAt: "desc" }, take: SCHEDULED_SHOWN, select }),
+    db.scheduledPost.count({ where: live }),
+    db.scheduledPost.count({ where: ended }),
+  ]);
+  const rows = [...first, ...then].slice(0, SCHEDULED_SHOWN).map((r) => {
+    if (!r.lastError) return r;
+    const reason = r.lastError.split(" | ").map((line) => plainReason(line)).join(" | ");
+    return { ...r, lastError: r.status === "DONE" ? `Partly failed: ${reason}` : reason };
+  });
+  return { rows, total: liveCount + endedCount };
+}
 
 export const MORE_READ_TOOLS: ReadTool[] = [
   get_post_insights,

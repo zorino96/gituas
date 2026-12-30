@@ -13,6 +13,8 @@
 // and made-for-kids answers the AI app must get from the user, kept private while public uploads are coming soon.
 import { z } from "zod";
 import { cleanOutbound, ownerCorpus } from "@/lib/chat/guard";
+import { CUT_TEXT, looksCut } from "@/lib/chat/wrap";
+import { isStaleWords, NOT_CHECKED, refusalOf } from "@/lib/mcp/tools/stale";
 import { ToolRefusal, type ChatAttachment, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { WRITE_TOOLS } from "@/lib/chat/tools/writes";
 import { wrapForModel } from "@/lib/chat/wrap";
@@ -130,6 +132,25 @@ function removedNote(pieces: string[], sent = true): string {
   const { list, one, pages } = namedPieces(pieces);
   const how = pages ? ` If ${one ? "it is" : "they are"} the owner's own, the user can save ${one ? "it" : "them"} here for next time:\n${pages}\n${RULE_HINT}` : "";
   return `\nNot saved as the owner's own, so removed: ${list}.${how}${sent ? "\nDo not post or send this again unless the user asks." : ""}`;
+}
+
+/** A batch of comment replies without its private message: the comments that still get a public reply. null = nothing is left to send. */
+function withoutPrivate(data: Record<string, unknown>): { nothingFor: string[] } | null {
+  const items = Array.isArray(data.items) ? (data.items as { comment: string; from?: string; text?: string }[]) : null;
+  const keep = data.publicText ? items : (items?.filter((i) => i.text) ?? null);
+  if (items ? !keep?.length : !data.publicText) return null;
+  const nothingFor = items && keep ? items.filter((i) => !keep.includes(i)).map((i) => i.from || i.comment) : [];
+  delete data.privateText;
+  if (keep) data.items = keep;
+  return { nothingFor };
+}
+
+/** What the AI app reads when the public replies go out and the private message does not. */
+function privateLeftNote(pieces: string[], nothingFor: string[]): string {
+  const { list, one, pages } = namedPieces(pieces);
+  const save = pages ? ` If ${one ? "it is" : "they are"} the owner's own, the user can save ${one ? "it" : "them"} here first:\n${pages}\n` : " ";
+  const none = nothingFor.length ? ` Nothing at all goes to these, which had no public reply of their own: ${nothingFor.slice(0, 20).join(", ")}${nothingFor.length > 20 ? ` and ${nothingFor.length - 20} more` : ""}.` : "";
+  return `\nThe private message was NOT sent to anyone: ${list} ${one ? "is" : "are"} not saved as the owner's own, and a private message is never sent with a part cut out. Only the public replies go out.${none}${save}To send the private message, call reply_to_comments again with the comments (items: comment and from) and privateText only, with no publicText, no item text and a new request_id, so no public reply is repeated. If a public reply speaks of a private message, tell the owner it has not been sent yet.`;
 }
 
 // --- media --------------------------------------------------------------------------------------------------------------------
@@ -494,7 +515,13 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   // Only YouTube (and maybe the TikTok link) is left: the chat's tool, which knows Facebook and Instagram, is not used.
   const viaChat = !(youtube && (args.platforms as string[]).length === 0);
   let chatRun: { ctx: ToolCtx; data: unknown } | null = null;
-  let stripped = youtube?.stripped ?? false;
+  // Said only when a piece was really taken out: a text that lost nothing but hidden characters lost no link.
+  let stripped = !!youtube?.stripped && removed.length > 0;
+  // What went wrong with the Facebook / Instagram part says which of the other parts were therefore never tried.
+  const others = [...(youtube ? ["youtube"] : []), ...(tiktok ? ["tiktok"] : [])];
+  const skipped = !viaChat || !others.length ? "" : `\n${[youtube ? "The YouTube upload was not tried." : "", tiktok ? "No TikTok link was made." : ""].filter(Boolean).join(" ")} To do ${others.length > 1 ? "them" : "it"} anyway, call ${spec.name} again with platforms ${JSON.stringify(others)} only and a new request_id.`;
+  // A private message left out of a batch of comment replies, said with the result.
+  let privateLeft = "";
   if (viaChat) {
     const parsed = spec.chat.schema.safeParse(spec.toChat(args, media.att));
     if (!parsed.success) return refuse("Those arguments do not fit this tool. Check the argument names and values and try again.");
@@ -503,6 +530,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     const data = { ...(parsed.data as Record<string, unknown>) };
     // For a setting an empty text means "clear it", so one that held only such words must not arrive empty.
     let emptied = false;
+    let changed = false;
     for (const f of spec.chat.textFields ?? []) {
       const before = data[f];
       // A message to one customer, or the private message of a batch of comment replies.
@@ -512,7 +540,8 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
         const after = cleanOutbound(text, corpus, gone);
         removed.push(...gone);
         if (isPrivate) cut.push(...gone);
-        if (after.replace(/\s+/g, " ") !== text.trim().replace(/\s+/g, " ")) stripped = true;
+        if (after.replace(/\s+/g, " ") !== text.trim().replace(/\s+/g, " ")) changed = true;
+        if (gone.length) stripped = true;
         if (text.trim() && !after.trim()) emptied = true;
         return after;
       };
@@ -525,8 +554,21 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
       else if (Array.isArray(before) && before.every((x) => typeof x === "string")) data[f] = (before as string[]).map(cleaned);
     }
     // Refused before a place is taken, and never replayed: the same request_id works once the owner has saved the address.
-    if (cut.length) return done(false, notSentSentence(cut), "refused");
-    const clean = stripped ? spec.chat.schema.safeParse(data) : parsed;
+    if (cut.length) {
+      // A batch of comment replies still sends its public replies; only the private message is held back, and named.
+      const rest = spec.name === "reply_to_comments" ? withoutPrivate(data) : null;
+      if (!rest) return done(false, notSentSentence(cut), "refused");
+      privateLeft = privateLeftNote(cut, rest.nothingFor);
+      for (const piece of cut) {
+        const at = removed.indexOf(piece);
+        if (at >= 0) removed.splice(at, 1);
+      }
+      stripped = removed.length > 0;
+      changed = true;
+    }
+    // An edit of a waiting post must not write back a caption that was only read in part.
+    if (spec.chat.name === "update_scheduled_post" && typeof data.caption === "string" && looksCut(data.caption)) return done(false, CUT_TEXT, "refused");
+    const clean = changed ? spec.chat.schema.safeParse(data) : parsed;
     if (!clean.success || (emptied && spec.kind === "change")) return refuse(`Nothing was left of the text after links, phone numbers and @handles were removed. Write it without them.${removedNote(removed, false)}`);
     // Safety net: if the chat tool's schema drops the list, the post must not go out with only the first file.
     if (carousel) {
@@ -555,8 +597,8 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     try {
       await withActor(actor, () => spec.chat.card(ctx, clean.data));
     } catch (e) {
-      if (e instanceof ToolRefusal) return done(false, await refusedSentence(e.message), "refused");
-      return done(false, w.refuse.internal, "error");
+      if (e instanceof ToolRefusal) return done(false, (await refusedSentence(e.message)) + skipped, "refused");
+      return done(false, w.refuse.internal + skipped, "error");
     }
     chatRun = { ctx, data: clean.data };
   }
@@ -583,19 +625,21 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     } catch (e) {
       if (e instanceof ToolRefusal) {
         await giveBackSlots(auth.tenantId, slots.taken);
-        return done(false, await refusedSentence(e.message), "refused");
+        return done(false, (await refusedSentence(e.message)) + skipped, "refused");
       }
       // The wait ended while the work may still go on (a post being published): the places stay taken and nobody should repeat it blindly.
-      if (e instanceof Error && e.name === "TimeoutError") return done(false, "It took too long and may still have gone through. Check Facebook or Instagram before trying again.", "unknown");
+      if (e instanceof Error && e.name === "TimeoutError") return done(false, "It took too long and may still have gone through. Check Facebook or Instagram before trying again." + skipped, "unknown");
       console.error("[mcp] write failed:", spec.name, e instanceof Error ? e.name : "unknown");
       await giveBackSlots(auth.tenantId, slots.taken);
-      return done(false, w.refuse.internal, "error");
+      return done(false, w.refuse.internal + skipped, "error");
     }
     if (!result.ok) {
       // A Facebook call that was cut off may still have posted: the places stay taken and the same request_id will not run again.
-      if (doubt.inDoubt) return done(false, "It took too long and may still have gone through. Check Facebook or Instagram before trying again.", "unknown");
+      if (doubt.inDoubt) return done(false, "It took too long and may still have gone through. Check Facebook or Instagram before trying again." + skipped, "unknown");
       await giveBackSlots(auth.tenantId, slots.taken);
-      return done(false, await refusedSentence(result.text), "failed");
+      // No card exists here: a sentence about one is replaced by what was really in the way.
+      const why = isStaleWords(result.text) ? ((await refusalOf(() => withActor(actor, () => spec.chat.card(run.ctx, run.data)))) ?? NOT_CHECKED) : result.text;
+      return done(false, (await refusedSentence(why)) + skipped, "failed");
     }
     resultText = result.text;
     posts = (result.data as { posts?: unknown } | undefined)?.posts;
@@ -632,7 +676,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   const reelNote = Array.isArray(posts) && posts.some((x) => (x as { reel?: boolean })?.reel) ? "\nThe Facebook video was published as a Facebook Reel (reel: true). Call it a Reel; it can take a minute to show on the Page." : "";
   const ttNote = made ? (made.ok ? "\nTikTok was not posted: the user must open the personal link and press Post." : `\nThe TikTok link could not be made: ${made.sentence}`) : "";
   // The pieces and the page's address are for the AI app only: the audit log keeps no link of a post.
-  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${storyNote}${carouselNote}${processingNote}${reelNote}${warnNote}${note}${ttNote}`, undefined, `${removedNote(removed)}${made?.ok ? `\n${made.text}` : ""}`);
+  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${privateLeft}${storyNote}${carouselNote}${processingNote}${reelNote}${warnNote}${note}${ttNote}`, undefined, `${removedNote(removed)}${made?.ok ? `\n${made.text}` : ""}`);
 }
 
 export function toolFor(spec: Spec): McpToolDef {

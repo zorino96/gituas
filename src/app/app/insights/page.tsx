@@ -6,6 +6,7 @@ import { adLibraryUrl, marketSignals } from "@/lib/orders/market";
 import { AccountSwitcher } from "../account-switcher";
 import { accountChoiceFrom, currentWorkspace, loadConnections, loadInsights, loadPosts, loadYouTube, requireWorkspace } from "../data";
 import { rankPosts } from "@/lib/merchant/state";
+import { COMMENTS_MORE_WORDS } from "@/lib/i18n/comments-more-words";
 import { dict, getLang } from "@/lib/i18n";
 import { words } from "@/lib/chat/tools/reads-words";
 import { fetchIgDemographics } from "@/lib/publishers/instagram-audience";
@@ -58,19 +59,23 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   const t = dict(lang);
   const ws = await requireWorkspace();
   const { choice, lists } = await accountChoiceFrom(ws.id, await searchParams);
-  const { conns, insights, posts, youtube, audience, igPosts } = await withAccounts(choice, async () => {
+  const { conns, insights, posts, postsRead, youtube, audience, igPosts } = await withAccounts(choice, async () => {
     const conns = await loadConnections(ws.id);
-    const [insights, { posts }, youtube, audience, igPosts] = await Promise.all([
+    const [insights, postsRead, youtube, audience, igPosts] = await Promise.all([
       loadInsights(ws.id, conns, FB_PAGE_DAYS),
-      loadPosts(ws.id, conns),
+      // The comment counts alone, so one call a platform reaches the newest 50.
+      loadPosts(ws.id, conns, 50, { threads: false }),
       loadYouTube(ws.id, conns),
       conns.META_INSTAGRAM.connected ? fetchIgDemographics(ws.id) : Promise.resolve(null),
       conns.META_INSTAGRAM.connected ? fetchPostPerformance(ws.id) : Promise.resolve(null),
     ]);
-    return { conns, insights, posts, youtube, audience, igPosts };
+    return { conns, insights, posts: postsRead.posts, postsRead, youtube, audience, igPosts };
   });
   const igFollowers = insights.igMetrics.find((m) => m.name === "followers")?.value;
   const top = rankPosts(posts, 5).filter((p) => p.commentCount > 0);
+  const moreWords = COMMENTS_MORE_WORDS[lang];
+  // How many newest posts the list is chosen from, when there are older ones it does not look at.
+  const olderThan = Math.max(0, ...Object.values(postsRead.coverage ?? {}).map((c) => (c.next ? c.posts : 0)));
   const [market, own] = ws.kind === "MERCHANT" ? await Promise.all([loadMarket(ws.id), loadOwnNumbers(ws.id)]) : [null, null];
   const mk = t.insights.market;
   const pick = (list: { name: string; value: number }[], keys: string[], labels: Record<string, string>) =>
@@ -170,10 +175,11 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
       {igPosts && <PostsCard data={igPosts.ok ? (igPosts.data ?? []) : null} t={t} />}
 
       <p className="gm-sec">{t.insights.topSec}</p>
+      {top.length > 0 && olderThan > 0 && <p className="gm-sub" style={{ marginTop: 0 }}>{moreWords.fromNewest(t.fmt.num(olderThan))}</p>}
       <div className="gm-card">
         {top.length === 0 ? (
           <p className="gm-sub" style={{ margin: 0 }}>
-            {t.insights.topEmpty} <Link href={`/app/publish`} className="gm-link">{t.insights.topPublish}</Link>
+            {postsRead.errors.length ? moreWords.notAllRead : olderThan ? moreWords.noneOnNewest(t.fmt.num(olderThan)) : t.insights.topEmpty} <Link href={`/app/publish`} className="gm-link">{t.insights.topPublish}</Link>
           </p>
         ) : (
           top.map((p) => (

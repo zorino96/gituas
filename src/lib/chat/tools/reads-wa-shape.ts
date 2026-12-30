@@ -9,8 +9,8 @@ import { isBsuid } from "@/lib/whatsapp/ids";
 import { isStopWord, mediaToken } from "@/lib/whatsapp/webhook";
 import { baseOf } from "../kinds";
 import type { ViewBlock } from "../types";
-import { localIso, clip, compact, isolateLtr, modelText, VIEW_TEXT_MAX } from "./reads-shared";
-import type { ConversationItem } from "./reads-shape";
+import { localIso, clip, compact, isolateLtr, VIEW_TEXT_MAX } from "./reads-shared";
+import { fitMessages, openedText, type ConversationItem } from "./reads-shape";
 import type { WaChat, WaLine } from "./reads-wa-live";
 import { words } from "./reads-words";
 
@@ -96,8 +96,10 @@ export function waFileId(l: Pick<WaLine, "id" | "from" | "text">): string | unde
 
 /** The last messages of one WhatsApp chat for the model: who said it, what, when. The owner's own and Gituas' automatic ones are both "shop". `links` false leaves out the address of a file, not its type or fileId. */
 export function waMessagesForModel(chat: Pick<WaChat, "lines">, max = 12, links = true): Record<string, unknown>[] {
-  return chat.lines.slice(-max).map((l) =>
-    compact({ from: l.from === "them" ? "buyer" : "shop", automatic: l.from === "bot" || undefined, text: modelText(waPlain(l)), media: l.media && !links ? { type: l.media.type } : l.media, at: localIso(l.at), fileId: waFileId(l) }),
+  return fitMessages(
+    chat.lines.slice(-max).map((l) =>
+      compact({ from: l.from === "them" ? "buyer" : "shop", automatic: l.from === "bot" || undefined, text: openedText(waPlain(l)), media: l.media && !links ? { type: l.media.type } : l.media, at: localIso(l.at), fileId: waFileId(l) }),
+    ),
   );
 }
 

@@ -7,7 +7,7 @@ import { ago, kuDateTime } from "@/app/app/format";
 import { planLabel } from "@/lib/billing/prices";
 import type { Dict } from "@/lib/i18n/ckb";
 import type { Lang } from "@/lib/i18n/lang";
-import { commentState } from "@/lib/merchant/state";
+import { commentState, followUp } from "@/lib/merchant/state";
 import type { CommentState, MConversation, MPost, Platform } from "@/lib/merchant/types";
 import { cityLabel } from "@/lib/orders/cities";
 import { shownPhone } from "@/lib/orders/phone-shown";
@@ -18,8 +18,10 @@ import { needsYou } from "@/lib/shop/forms";
 import { formatMoney } from "@/lib/shop/money";
 import { baseOf } from "../kinds";
 import type { ChatKind, ViewBlock } from "../types";
-import { localIso, clip, compact, countBy, isolateLtr, majorUnits, modelText, VIEW_TEXT_MAX } from "./reads-shared";
+import { localIso, clip, compact, countBy, isolateLtr, majorUnits, modelText, MODEL_TEXT_MAX, VIEW_TEXT_MAX } from "./reads-shared";
+import { whole, type Whole } from "../wrap";
 import { words } from "./reads-words";
+import { COMMENTS_MORE_WORDS } from "@/lib/i18n/comments-more-words";
 import { currentZone } from "@/lib/zone-scope";
 import { DEFAULT_ZONE } from "@/lib/time-zone";
 
@@ -301,14 +303,16 @@ export function scheduledForModel(row: ScheduledRow): Record<string, unknown> {
     hasMedia: p.hasMedia,
     // Only a carousel carries it: one post with this many pictures or videos.
     carouselItems: p.items || undefined,
-    error: row.lastError ? clip(row.lastError, 160) : undefined,
+    // Room for one plain sentence with its next step on each platform that failed.
+    error: row.lastError ? clip(row.lastError, 400) : undefined,
   });
 }
 
 export function scheduledView(rows: ScheduledRow[], lang: Lang, t: Dict, kind: ChatKind = "shop"): ViewBlock[] {
   const w = words(lang);
   if (!rows.length) return [{ kind: "note", text: w.noScheduled }];
-  const badge: Record<string, string> = { PENDING: w.pending, RUNNING: w.running, FAILED: w.failed };
+  // A DONE row is listed only when a part of it failed.
+  const badge: Record<string, string> = { PENDING: w.pending, RUNNING: w.running, FAILED: w.failed, DONE: w.failed };
   return [
     {
       kind: "list",
@@ -396,7 +400,14 @@ export interface CommentItem {
   /** Why the automation left it for the person (outcomeReason), when it did. */
   reason: string | null;
   autoReplied: boolean;
+  /** The account's name, where the read covered several. */
+  account?: string;
+  /** What the buyer wrote under the shop's last reply: the thread waits on this. */
+  followUp?: { id: string; author: string; text: string; createdAt?: string; yourReply: string };
 }
+
+/** The last thing that happened on a comment a buyer waits under, for the order of the list. */
+const lastAt = (c: CommentItem) => Date.parse(c.followUp?.createdAt ?? c.createdAt ?? "") || 0;
 
 /** The customers' comments of the loaded posts, newest first. The shop's own comments are not a customer waiting, so they are left out. */
 export function commentItems(posts: MPost[], outcomes: Record<string, { outcome: string | null; reason: string | null }>): CommentItem[] {
@@ -405,6 +416,8 @@ export function commentItems(posts: MPost[], outcomes: Record<string, { outcome:
     for (const c of p.comments) {
       if (c.fromUs) continue;
       const o = outcomes[c.id];
+      const more = followUp(c);
+      const reason = [o, more && outcomes[more.id]].map((x) => x?.reason).find((r) => r && needsYou(r));
       out.push({
         id: c.id,
         platform: c.platform,
@@ -414,12 +427,14 @@ export function commentItems(posts: MPost[], outcomes: Record<string, { outcome:
         state: commentState(c),
         replies: c.replies.length,
         postCaption: p.caption,
-        reason: o?.reason && needsYou(o.reason) ? o.reason : null,
+        reason: reason ?? null,
         autoReplied: o?.outcome === "AUTO_REPLIED",
+        ...(p.account ? { account: p.account } : {}),
+        ...(more ? { followUp: { id: more.id, author: more.author, text: more.text, createdAt: more.createdAt, yourReply: c.replies.filter((r) => r.fromUs).at(-1)?.text ?? "" } } : {}),
       });
     }
   }
-  return out.sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+  return out.sort((a, b) => lastAt(b) - lastAt(a));
 }
 
 /**
@@ -431,16 +446,19 @@ export function commentForModel(c: CommentItem, brief?: { state: boolean; platfo
     return compact({
       id: c.id,
       platform: brief.platform ? c.platform : undefined,
+      account: c.account ? clip(c.account, 40) : undefined,
       from: modelText(c.author, 40),
       text: modelText(c.text, 160),
       day: localIso(c.createdAt)?.slice(0, 10),
       state: brief.state ? c.state : undefined,
       autoReplied: c.autoReplied || undefined,
+      followUp: c.followUp ? compact({ id: c.followUp.id, from: modelText(c.followUp.author, 40), text: modelText(c.followUp.text, 120) }) : undefined,
     });
   }
   return compact({
     id: c.id,
     platform: c.platform,
+    account: c.account ? clip(c.account, 60) : undefined,
     from: modelText(c.author, 60),
     text: modelText(c.text),
     at: localIso(c.createdAt),
@@ -449,20 +467,29 @@ export function commentForModel(c: CommentItem, brief?: { state: boolean; platfo
     onPost: c.postCaption ? clip(c.postCaption, 60) : undefined,
     needsYou: c.reason ?? undefined,
     autoReplied: c.autoReplied || undefined,
+    yourReply: c.followUp ? modelText(c.followUp.yourReply, 120) || undefined : undefined,
+    followUp: c.followUp ? compact({ id: c.followUp.id, from: modelText(c.followUp.author, 60), text: modelText(c.followUp.text, 200), at: localIso(c.followUp.createdAt) }) : undefined,
   });
 }
 
-export function commentsView(rows: CommentItem[], total: number, onlyWaiting: boolean, lang: Lang, t: Dict, kind: ChatKind = "shop"): ViewBlock[] {
+export function commentsView(rows: CommentItem[], total: number, onlyWaiting: boolean, lang: Lang, t: Dict, kind: ChatKind = "shop", partial?: "unread" | "older"): ViewBlock[] {
   const w = words(lang);
-  if (!rows.length) return [{ kind: "note", text: onlyWaiting ? w.noCommentsWaiting : w.noComments }];
+  const m = COMMENTS_MORE_WORDS[lang];
+  if (!rows.length) {
+    // "None" is only said about what was read.
+    if (partial === "unread") return [{ kind: "note", tone: "warn", text: m.notAllRead }];
+    if (partial === "older") return [{ kind: "note", text: onlyWaiting ? m.noneWaitingRead : m.noneRead }];
+    return [{ kind: "note", text: onlyWaiting ? w.noCommentsWaiting : w.noComments }];
+  }
   const badge: Record<CommentState, string> = { unanswered: t.comments.badgeUnanswered, answered: t.comments.badgeAnswered, hidden: t.comments.badgeHidden };
   return [
     {
       kind: "list",
       title: t.comments.title,
       items: rows.map((c) => ({
-        title: clip(c.text, VIEW_TEXT_MAX) || t.common.noText,
-        sub: [platformName(t, c.platform), c.author, ago(c.createdAt, t), c.replies ? w.repliesCount(t.fmt.num(c.replies)) : ""].filter(Boolean).join(" · "),
+        // A follow-up is what waits, so it is the line; the comment it sits under is named after it.
+        title: clip((c.followUp ?? c).text, VIEW_TEXT_MAX) || t.common.noText,
+        sub: [platformName(t, c.platform), (c.followUp ?? c).author, ago((c.followUp ?? c).createdAt, t), c.replies ? w.repliesCount(t.fmt.num(c.replies)) : "", c.followUp ? m.followUpTo(clip(c.text, 60)) : ""].filter(Boolean).join(" · "),
         badge: [badge[c.state], c.reason ? (t.comments.reasons as Record<string, string>)[c.reason] : ""].filter(Boolean).join(" · "),
       })),
       more: total > rows.length ? total - rows.length : undefined,
@@ -509,6 +536,8 @@ export function accountsForModel(accounts: AccountsRead, only: "FB" | "IG" | und
 // Conversations
 
 export interface ConversationItem {
+  /** The account's name, where the read covered several. */
+  account?: string;
   /** For WhatsApp an opaque reference ("wa_..."), never the buyer's number. */
   id: string;
   /** "WA" is WhatsApp (reads-wa-shape.ts). */
@@ -547,6 +576,7 @@ export function conversationItems(convs: MConversation[], flags: Record<string, 
     return {
       id: c.id,
       platform: c.platform,
+      ...(c.account ? { account: c.account.name } : {}),
       name: c.participantName ?? "",
       lastText: last?.text ?? "",
       lastFromUs: !!last?.fromUs,
@@ -567,6 +597,7 @@ export function conversationForModel(c: ConversationItem, kind: ChatKind = "shop
   return compact({
     id: c.id,
     platform: c.platform,
+    account: c.account ? clip(c.account, 60) : undefined,
     with: modelText(c.name, 60),
     lastFrom: c.lastFromUs ? sides(kind).us : sides(kind).them,
     last: modelText(c.lastText),
@@ -620,10 +651,29 @@ export function metaFileId(m: Pick<MConversation["messages"][number], "id" | "fr
   return !t || t.startsWith("[voice note") || t.startsWith("\u{1F3A4}") ? m.id : undefined;
 }
 
+/** The most messages of one opened chat, how many of them are always kept, the longest one message, and the room for all of them. */
+export const OPENED_MESSAGES = 30;
+const OPENED_MIN = 12;
+const OPENED_TEXT_MAX = 2_000;
+const OPENED_CHARS = 16_000;
+
+/** A message of an opened chat: whole up to 2000 characters (a list's line is cut at 300), phone numbers taken out as everywhere. */
+export function openedText(text: string): string | Whole {
+  const t = modelText(text, OPENED_TEXT_MAX);
+  return t.length > MODEL_TEXT_MAX ? whole(t) : t;
+}
+
+/** The newest messages that fit: the oldest go first, and the result says that older ones exist. */
+export function fitMessages<M>(messages: M[]): M[] {
+  let out = messages;
+  while (out.length > OPENED_MIN && JSON.stringify(out).length > OPENED_CHARS) out = out.slice(1);
+  return out;
+}
+
 /** The last messages of one conversation: who said it, what, when. */
 export function messagesForModel(c: MConversation, max = 12, kind: ChatKind = "shop"): Record<string, unknown>[] {
   const side = sides(kind);
-  return c.messages.slice(-max).map((m) => compact({ from: m.fromUs ? side.us : side.them, text: modelText(m.text), at: localIso(m.createdAt), fileId: metaFileId(m) }));
+  return fitMessages(c.messages.slice(-max).map((m) => compact({ from: m.fromUs ? side.us : side.them, text: openedText(m.text), at: localIso(m.createdAt), fileId: metaFileId(m) })));
 }
 
 export function conversationView(c: MConversation, lang: Lang, t: Dict, kind: ChatKind = "shop"): ViewBlock[] {

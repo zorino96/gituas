@@ -10,6 +10,8 @@ export interface MReply {
   createdAt?: string;
   /** Written by the merchant's own Page or account. */
   fromUs: boolean;
+  /** Hidden by the owner: a hidden word waits for no answer. */
+  hidden?: boolean;
 }
 
 export interface MComment {
@@ -34,6 +36,8 @@ export interface MPost {
   createdAt?: string;
   commentCount: number;
   comments: MComment[];
+  /** The account's name, set when a read covered several accounts of the platform. */
+  account?: string;
 }
 
 export interface MMessage {
@@ -52,6 +56,10 @@ export interface MConversation {
   /** Meta only lets a business answer within 24 hours of the customer's last message. */
   withinWindow: boolean;
   updatedAt?: string;
+  /** The account the chat belongs to, set when a read covered several accounts of the platform. */
+  account?: { id: string; name: string };
+  /** The thread has older messages than the ones here. */
+  olderExist?: boolean;
 }
 
 // ---------- reading conversations page by page (Messenger and Instagram) ----------
@@ -92,6 +100,24 @@ export function chatMiss(status: number, body: unknown): ChatMiss {
   if (isRateLimit(status, body)) return "slow";
   if ((body as { error?: { code?: unknown } } | null)?.error?.code === 190) return "expired";
   return status >= 400 && status < 500 ? "gone" : "failed";
+}
+
+/** Why one comment could not be read by its id: the chat reasons, or Meta does not allow this connection to see it. */
+export type CommentMiss = ChatMiss | "refused";
+
+export function commentMiss(status: number, body: unknown): CommentMiss {
+  const code = (body as { error?: { code?: unknown } } | null)?.error?.code;
+  if (code === 10 || (typeof code === "number" && code >= 200 && code <= 299)) return "refused";
+  return chatMiss(status, body);
+}
+
+/** What a refusal of Meta's list reads comes to, from our own error line (which is never shown). */
+export function problemKind(raw: string | undefined): "slow" | "expired" | "refused" | "failed" {
+  const s = raw ?? "";
+  if (/"code":(4|17|32|613|80001|80002|80006)\b|\(#(4|17|32|613)\)|rate limit|request limit|too many/i.test(s)) return "slow";
+  if (/"code":190\b|\(190\)|expired|reconnect|not connected|access token/i.test(s)) return "expired";
+  if (/"code":(10|2\d\d)\b|\(#(10|2\d\d)\)|permission/i.test(s)) return "refused";
+  return "failed";
 }
 
 /**

@@ -61,6 +61,8 @@ async function onChannel<R>(ctx: ToolCtx, args: Record<string, unknown>, body: (
 /** The attached picture the model named ("a1"): only pictures attached in this chat count. */
 function attachedImage(ctx: ToolCtx, id: string) {
   const att = ctx.attachments.find((a) => a.id === id);
+  // Over /mcp there is no attachment list: the file is the media id the AI app passed.
+  if (ctx.threadId === "mcp" && att?.kind !== "image") return refuse("The file given as image is not a picture, so the thumbnail was not changed. Upload a JPEG or PNG picture and pass its media id as image.");
   if (!att || att.kind !== "image") return refuse(`"${id}" is not a picture attached in this chat. Ask the person to attach the picture (the ids are in the attachment list).`);
   return att;
 }

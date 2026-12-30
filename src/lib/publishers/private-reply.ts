@@ -51,10 +51,15 @@ export function buildPrivateReply(platform: PrivateReplyPlatform, commentId: str
 /**
  * What a failed private-reply call means for the owner. Meta documents no code for a second
  * private reply to the same person, so the message text is the signal. The 7-day rule has
- * its own text. Anything else is "other" (try again later).
+ * its own text. "other" passes by itself (try again); the rest do not: the account must be
+ * connected again ("reconnect"), the person or the comment cannot be reached ("unreachable"),
+ * or Meta refused it ("refused").
  */
-export function privateReplyFailure(raw: string): "duplicate" | "window" | "other" {
+export function privateReplyFailure(raw: string): "duplicate" | "window" | "reconnect" | "unreachable" | "refused" | "other" {
   if (/only one|already|one message/i.test(raw)) return "duplicate";
   if (/7 days|seven days|allowed window|outside of allowed|2018278|2534022/i.test(raw)) return "window";
-  return "other";
+  if (/not connected|token expired|"code":\s*(?:190|102|10|2\d\d)\b/i.test(raw)) return "reconnect";
+  if (/"code":\s*(?:-1|1|2|4|17|32|613)\b|"is_transient":\s*true|\b(?:429|5\d\d):|did not answer|took too long|fetch failed|timeout|timed out|aborted|network|ECONN|rate limit/i.test(raw)) return "other";
+  if (/"code":\s*551\b|cannot be found|can'?t receive|does not exist|not available|isn'?t available/i.test(raw)) return "unreachable";
+  return "refused";
 }

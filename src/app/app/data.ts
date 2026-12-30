@@ -4,7 +4,7 @@
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { accountWhere, withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
+import { accountWhere, scopedAccount, withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
 import { currentActor } from "@/lib/mcp/actor";
 import { auth, ensureWorkspace } from "@/auth";
 import { db } from "@/lib/db";
@@ -12,9 +12,10 @@ import { pickWorkspace } from "@/lib/workspace/pick";
 
 import type { Role } from "@/lib/workspace/roles";
 import { newestFirst, unexpired, usableOrRefreshable } from "@/lib/oauth/pick";
-import { fetchChats, fetchComments, fetchConversationIndex, fetchConversations, fetchMedia, fetchThreadMessages, fetchUserInsights, type IgConversation } from "@/lib/publishers/instagram-engage";
+import { fetchChats, fetchCommentById, fetchComments, fetchConversationIndex, fetchConversations, fetchMedia, fetchThreadMessages, fetchUserInsights, type IgConversation } from "@/lib/publishers/instagram-engage";
 import {
   fetchPageChats,
+  fetchPageCommentById,
   fetchPageCommentThreads,
   fetchPageConversationIndex,
   fetchPageConversations,
@@ -29,7 +30,7 @@ import { fetchChannelStats, fetchRecentVideos } from "@/lib/publishers/youtube-e
 import { fromFb, fromIg } from "@/lib/merchant/normalize";
 import { touchActive } from "@/lib/workspace/team-active";
 import { youtubeBlock, type YouTubeBlock } from "@/lib/merchant/youtube-insights";
-import type { ChatMiss, MConversation, MMessage, MPost, Platform } from "@/lib/merchant/types";
+import type { ChatMiss, CommentMiss, MComment, MConversation, MMessage, MPost, Platform } from "@/lib/merchant/types";
 import { byNewest, isAfter, posAfter, secOf, type ChatPos, type Placed } from "@/lib/merchant/chat-pages";
 import { withinDeadline } from "@/lib/chat/tools/reads-shared";
 
@@ -266,55 +267,167 @@ export async function accountChoiceFrom(
   };
 }
 
+/** How far one platform's posts and comments were read, so that nothing not read is ever taken for "none". */
+export interface PostsCoverage {
+  /** Posts read. */
+  posts: number;
+  /** When the oldest of them was published. */
+  oldest?: string;
+  /** Where the older posts start (see PostsOptions.after); absent when there are none. */
+  next?: string;
+  /** Posts that have comments which could not be read. */
+  unread: number;
+  /** Posts with more comments than were read. */
+  cut: number;
+  /** The platform asked to slow down. */
+  slow?: boolean;
+  /** There was no time left to read the rest. */
+  late?: boolean;
+  /** The platform's own line for the first failed read; never shown as it is (see problemKind). */
+  reason?: string;
+}
+
 export interface PostsResult {
   posts: MPost[];
   /** One line per platform that failed to load; the rest still render. */
   errors: { platform: "FB" | "IG"; message: string }[];
+  coverage?: Partial<Record<Platform, PostsCoverage>>;
 }
 
+export interface PostsOptions {
+  /** When to stop reading comments; what is left is counted in the coverage. */
+  deadline?: number;
+  /** The most comments read from one post, page by page (without it: the platform's first page). */
+  maxPerPost?: number;
+  /** false: the posts and their comment counts only, no comment is read. */
+  threads?: boolean;
+  /** Older posts: only the platforms named, each from the `next` its coverage gave. */
+  after?: Partial<Record<Platform, string>>;
+}
+
+/** Posts whose comments are read at the same time, per platform. */
+const THREADS_AT_ONCE = 8;
+
+type ThreadRead<C> = { ok: boolean; data?: C[]; error?: string; more?: boolean; rateLimited?: boolean };
+
+/** The comments of the posts that have any, newest post first, until the deadline or a "slow down". */
+async function readThreads<C>(
+  items: { id: string; comments_count?: number }[],
+  read: (postId: string) => Promise<ThreadRead<C>>,
+  options: PostsOptions,
+  cover: PostsCoverage,
+): Promise<Record<string, C[]>> {
+  const out: Record<string, C[]> = {};
+  const withComments = options.threads === false ? [] : items.filter((p) => p.comments_count);
+  for (let i = 0; i < withComments.length; i += THREADS_AT_ONCE) {
+    cover.late ||= options.deadline !== undefined && Date.now() >= options.deadline;
+    if (cover.slow || cover.late) {
+      cover.unread += withComments.length - i;
+      break;
+    }
+    await Promise.all(
+      withComments.slice(i, i + THREADS_AT_ONCE).map(async (p) => {
+        const held = options.deadline === undefined ? undefined : await withinDeadline(options.deadline, () => read(p.id), { minMs: 500, marginMs: 0 });
+        const c = held === undefined ? await read(p.id) : held.ok ? held.value : undefined;
+        if (!c) cover.late = true;
+        if (c?.rateLimited) cover.slow = true;
+        if (!c?.ok) {
+          cover.unread++;
+          cover.reason ??= c?.error;
+          return;
+        }
+        out[p.id] = c.data ?? [];
+        if (c.more) cover.cut++;
+      }),
+    );
+  }
+  return out;
+}
+
+const oldestOf = (times: (string | undefined)[]): string | undefined =>
+  times.reduce<string | undefined>((low, t) => (t && (!low || Date.parse(t) < Date.parse(low)) ? t : low), undefined);
+
 /** Recent posts from both platforms with their comment threads, newest first. */
-export async function loadPosts(tenantId: string, conns: Connections, perPlatform = 8): Promise<PostsResult> {
+export async function loadPosts(tenantId: string, conns: Connections, perPlatform = 8, options: PostsOptions = {}): Promise<PostsResult> {
   const errors: PostsResult["errors"] = [];
+  const coverage: NonNullable<PostsResult["coverage"]> = {};
+  const { after, maxPerPost: max, deadline } = options;
+  const wanted = (p: Platform, connected: boolean) => connected && (!after || !!after[p]);
 
   const ig = async (): Promise<MPost[]> => {
-    if (!conns.META_INSTAGRAM.connected) return [];
-    const media = await fetchMedia(tenantId, perPlatform);
+    if (!wanted("IG", conns.META_INSTAGRAM.connected)) return [];
+    const media = await fetchMedia(tenantId, perPlatform, after?.IG);
     if (!media.ok) {
       errors.push({ platform: "IG", message: media.error ?? "Instagram failed" });
       return [];
     }
     const items = media.data ?? [];
-    const threads = await Promise.all(
-      items.map(async (m) => {
-        if (!m.comments_count) return [m.id, []] as const;
-        const c = await fetchComments(tenantId, m.id);
-        return [m.id, c.ok ? (c.data ?? []) : []] as const;
-      }),
-    );
-    return fromIg(items, Object.fromEntries(threads), { id: conns.META_INSTAGRAM.accountId, username: conns.META_INSTAGRAM.name });
+    const cover: PostsCoverage = { posts: items.length, oldest: oldestOf(items.map((m) => m.timestamp)), next: media.next, unread: 0, cut: 0 };
+    coverage.IG = cover;
+    const threads = await readThreads(items, (id) => fetchComments(tenantId, id, { max, deadline }), options, cover);
+    return fromIg(items, threads, { id: conns.META_INSTAGRAM.accountId, username: conns.META_INSTAGRAM.name });
   };
 
   const fb = async (): Promise<MPost[]> => {
-    if (!conns.META_FACEBOOK.connected) return [];
-    const posts = await fetchPagePosts(tenantId, perPlatform);
+    if (!wanted("FB", conns.META_FACEBOOK.connected)) return [];
+    const posts = await fetchPagePosts(tenantId, perPlatform, after?.FB);
     if (!posts.ok) {
       errors.push({ platform: "FB", message: posts.error ?? "Facebook failed" });
       return [];
     }
     const items = posts.data ?? [];
-    const threads = await Promise.all(
-      items.map(async (p) => {
-        if (!p.comments_count) return [p.id, []] as const;
-        const c = await fetchPageCommentThreads(tenantId, p.id);
-        return [p.id, c.ok ? (c.data ?? []) : []] as const;
-      }),
-    );
-    return fromFb(items, Object.fromEntries(threads), conns.META_FACEBOOK.accountId);
+    const cover: PostsCoverage = { posts: items.length, oldest: oldestOf(items.map((p) => p.created_time)), next: posts.next, unread: 0, cut: 0 };
+    coverage.FB = cover;
+    const threads = await readThreads(items, (id) => fetchPageCommentThreads(tenantId, id, { max, deadline }), options, cover);
+    return fromFb(items, threads, conns.META_FACEBOOK.accountId);
   };
 
   const [igPosts, fbPosts] = await Promise.all([ig(), fb()]);
   const posts = [...igPosts, ...fbPosts].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
-  return { posts, errors };
+  return { posts, errors, coverage };
+}
+
+// ---------- one comment by its id ----------
+
+export type OneComment = { ok: true; comment: MComment; account?: { id: string; name: string } } | { ok: false; miss: CommentMiss };
+
+/** A comment id goes into a Graph address: Meta's comment ids are letters, digits and underscores. */
+const COMMENT_ID = /^[A-Za-z0-9_-]{1,120}$/;
+
+/** One comment of the account in use, opened by its id, however old its post is. */
+export async function loadComment(tenantId: string, platform: Platform, id: string): Promise<OneComment> {
+  if (!COMMENT_ID.test(id)) return { ok: false, miss: "gone" };
+  const conns = await loadConnections(tenantId);
+  if (platform === "IG") {
+    const r = await fetchCommentById(tenantId, id, conns.META_INSTAGRAM.name);
+    if (!r.ok) return r;
+    const post = fromIg([r.media], { [r.media.id]: [r.comment] }, { id: conns.META_INSTAGRAM.accountId, username: conns.META_INSTAGRAM.name })[0];
+    return post.comments[0] ? { ok: true, comment: post.comments[0] } : { ok: false, miss: "gone" };
+  }
+  const r = await fetchPageCommentById(tenantId, id);
+  if (!r.ok) return r;
+  const postId = `${r.pageId}_${id.split("_")[0]}`;
+  return { ok: true, comment: fromFb([{ id: postId }], { [postId]: [r.thread] }, r.pageId)[0].comments[0] };
+}
+
+/**
+ * The same, and when no account was chosen and the one in use does not have it, the workspace's other accounts on that platform are
+ * asked. `account` is then the one the comment belongs to: an answer goes out from that account and no other.
+ */
+export async function findCommentById(tenantId: string, platform: Platform, id: string): Promise<OneComment> {
+  const first = await loadComment(tenantId, platform, id);
+  const provider = platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK";
+  if (first.ok || scopedAccount(provider) || !COMMENT_ID.test(id)) return first;
+  const [conns, lists] = await Promise.all([loadConnections(tenantId), loadAccountLists(tenantId).catch(() => null)]);
+  let why = first.miss;
+  for (const account of lists?.[provider] ?? []) {
+    if (account.id === conns[provider].accountId) continue;
+    const other = await withAccounts({ [provider]: account.id }, () => loadComment(tenantId, platform, id));
+    if (other.ok) return { ...other, account: { id: account.id, name: account.name } };
+    if (other.miss === "slow") return other;
+    if (why === "gone") why = other.miss;
+  }
+  return { ok: false, miss: why };
 }
 
 export interface ConversationsResult {
@@ -372,6 +485,7 @@ function toChat(platform: Platform, c: IgConversation | FbConversation): MConver
     participantName: c.participantName,
     withinWindow: c.withinWindow,
     updatedAt: c.updatedTime,
+    olderExist: c.olderExist,
     messages: c.messages.map((m) => ({ id: m.id, text: m.text ?? "", fromUs: "fromPage" in m ? m.fromPage : m.fromBusiness, createdAt: m.createdTime })),
   };
 }
@@ -461,7 +575,8 @@ export type OneChat = { ok: true; chat: MConversation; account?: { id: string; n
 /** One chat of the account in use, opened by its id: no listing first. Another account's id is refused by Meta, because of the token. */
 export async function loadChat(tenantId: string, platform: Platform, id: string): Promise<OneChat> {
   if (!CHAT_ID.test(id)) return { ok: false, miss: "gone" };
-  const r = await openChats(tenantId, platform, [{ id }], 20);
+  // Messenger gives 30 in one call; Instagram gives an app the newest 20 at most.
+  const r = await openChats(tenantId, platform, [{ id }], platform === "FB" ? 30 : 20);
   const one = r.data?.[0];
   if (!one) return { ok: false, miss: "failed" };
   if ("miss" in one) return { ok: false, miss: one.miss === "late" ? "failed" : one.miss };

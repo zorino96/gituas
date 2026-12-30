@@ -19,6 +19,7 @@
 import { z } from "zod";
 import type { Lang } from "@/lib/i18n/lang";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
+import { CUT_TEXT, looksCut } from "../wrap";
 import { MAX_TG_CHANNELS, TG_COMMANDS_MAX, TG_DESC_MAX, TG_NAME_MAX, TG_SHORT_MAX } from "@/lib/telegram/rules";
 import { defineWrite, ToolRefusal, type Card, type ChatTool, type ToolCtx, type WriteResult } from "../types";
 
@@ -161,6 +162,7 @@ export const set_telegram_profile = defineWrite({
   async card(ctx, args) {
     await botStore(ctx);
     if (args.name === undefined && args.short === undefined && args.description === undefined) refuse("Give at least one of name, short or description.");
+    if ([args.name, args.short, args.description].some((x) => !!x && looksCut(x))) refuse(CUT_TEXT);
     const l = LANGS[args.language ?? "default"];
     const lines: [string, string][] = [[t("language", ctx), langName(l, ctx)]];
     for (const [key, value] of [["name", args.name], ["short", args.short], ["description", args.description]] as const) {
@@ -212,6 +214,7 @@ export const set_telegram_commands = defineWrite({
     const why = validateCommands(list);
     if (why) refuse(`The command list does not fit Telegram's rules: ${why}.`);
     const l = LANGS[args.language ?? "default"];
+    if (list.some((c) => looksCut(c.description))) refuse(CUT_TEXT);
     const shown = list.length ? list.slice(0, 12).map((c) => `/${c.command} - ${clip(c.description, 60)}`).join("\n") + (list.length > 12 ? `\n+${list.length - 12}` : "") : t("clears", ctx);
     return card(t("commandsTitle", ctx), [[t("language", ctx), langName(l, ctx)], [t("commands", ctx), shown], [t("note", ctx), t("commandsNote", ctx)]]);
   },

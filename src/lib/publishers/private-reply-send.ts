@@ -11,7 +11,7 @@ import { buildPrivateReply, privateReplyFailure, type PrivateReplyPlatform } fro
 
 export type PrivateReplySend =
   | { ok: true }
-  | { ok: false; reason: "no_comment" | "empty" | "too_long" | "both" | "image_on_instagram" | "bad_image_url" | "duplicate" | "window" | "other" };
+  | { ok: false; reason: "no_comment" | "empty" | "too_long" | "both" | "image_on_instagram" | "bad_image_url" | "duplicate" | "window" | "reconnect" | "unreachable" | "refused" | "other" };
 
 export interface PrivateReplyRequest {
   tenantId: string;

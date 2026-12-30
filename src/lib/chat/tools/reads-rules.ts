@@ -24,6 +24,7 @@ import { MAX_ACTIVE_RULES, type LintIssue, type ReasonCode } from "@/lib/shop/ru
 import { GAP_FOR_MODEL, postGaps, withPosts } from "./rules-posts";
 import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx, type ViewBlock } from "../types";
 import { localIso, clip, compact, VIEW_TEXT_MAX } from "./reads-shared";
+import { whole } from "../wrap";
 import { FIELD, LABEL, NOTE, quoted, RUN_KIND, RUN_KIND_STATUSES, RUNS, VIEW } from "./rules-words";
 import { shopFor } from "./writes-common";
 import { currentZone } from "@/lib/zone-scope";
@@ -304,7 +305,8 @@ const get_rule = defineRead({
       shop: clip(r.shopName, 60),
       createdAt: localIso(r.createdAt),
       sentence: sentenceOf(r, ctx.lang),
-      spec: r.spec ?? undefined,
+      // Every message whole, with its line breaks: a rule copied from this one sends exactly these words.
+      spec: r.spec ? wholeTexts(r.spec) : undefined,
       note: r.spec ? undefined : "This rule's stored definition can no longer be read, so it never runs. Suggest deleting it.",
       last7days: bucketOf(counts[r.id]),
     });
@@ -323,6 +325,13 @@ const get_rule = defineRead({
     return { data, view: blocks };
   },
 });
+
+/** A stored rule with every string marked to be read whole (see wrap.ts). */
+function wholeTexts(node: unknown): unknown {
+  if (typeof node === "string") return whole(node);
+  if (Array.isArray(node)) return node.map(wholeTexts);
+  return node && typeof node === "object" ? Object.fromEntries(Object.entries(node).map(([k, v]) => [k, wholeTexts(v)])) : node;
+}
 
 const preview_rule = defineRead({
   name: "preview_rule",

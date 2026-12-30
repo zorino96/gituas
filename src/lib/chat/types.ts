@@ -61,7 +61,7 @@ export interface ToolCtx {
    * Set where list_conversations' `id` also takes a page value (/mcp): its result then carries next_page, and `at` is the place asked
    * for. Left out (the chat, which has no id argument there): no page is named.
    */
-  chatPages?: { at?: { platform: "FB" | "IG"; from: import("@/lib/merchant/chat-pages").ChatPos } };
+  chatPages?: { at?: { platform: "FB" | "IG" | "WA"; from: import("@/lib/merchant/chat-pages").ChatPos; account?: string } };
   /** Epoch ms: the tool must be finished by then (the request has a 60 s limit). */
   deadline: number;
 }

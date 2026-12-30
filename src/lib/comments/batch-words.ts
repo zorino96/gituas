@@ -15,6 +15,7 @@ export type BatchReason =
   | "window"
   | "duplicate"
   | "gone"
+  | "other_account"
   | "token"
   | "rate_limit"
   | "too_long"
@@ -28,6 +29,7 @@ const REASON: Record<BatchReason, Words> = {
   already_private: words("پێشتر نامەی تایبەتی بۆ نێردراوە", "أُرسلت له رسالة خاصة سابقاً", "already sent a private message"),
   window: words("کاتی ڕێگەپێدراو (٧ ڕۆژ) بەسەرچووە", "انتهت المهلة المسموحة (7 أيام)", "outside Meta's 7-day window"),
   duplicate: words("میتا تەنها یەک نامەی تایبەت ڕێگە دەدات", "تسمح ميتا برسالة خاصة واحدة فقط", "Meta allows one private message per comment"),
+  other_account: words("کۆمێنتەکە لەسەر ئەم پەیج یان ئەکاونتە نییە", "التعليق ليس على هذه الصفحة أو الحساب", "the comment is not on the account this batch goes out from (send it again with that account)"),
   gone: words("کۆمێنتەکە نەماوە", "التعليق لم يعد موجوداً", "the comment is gone"),
   token: words("پەیوەندی هەژمارەکە پێویستی بە نوێکردنەوە هەیە", "الحساب يحتاج إلى إعادة ربط", "the account needs to be reconnected"),
   rate_limit: words("میتا ڕێگەی نەدا (سنووری خێرایی)", "حدّت ميتا السرعة", "Meta's rate limit"),
@@ -77,6 +79,9 @@ export const BULK = {
     (n: number) => `${n} تعليقاً في الطابور وتُرسل في الخلفية، بضعة ردود كل دقيقة. سأخبرك هنا عند الانتهاء.`,
     (n: number) => `${n} comments are queued and go out in the background, a few every minute. I will write here when it is done.`,
   ),
+  /** The same, for an AI app (/mcp): nothing is written back to it. */
+  queuedMcp: (n: number) =>
+    `${n} comments are queued and go out in the background, a few every minute. How they went is not reported back to this app: call list_comments in a few minutes to see which comments still have no reply (a private message that Meta refuses does not show there). If some cannot be sent, a notification goes to the devices where the owner switched Gituas notifications on.`,
   /** The queue table is not there (or the write failed): the part that fits in this request is sent now. */
   inline: say(
     (sent: number, left: number) => `${sent} کۆمێنت ئێستا نێردران${left ? `؛ ${left} ماوە و نەنێردران، دووبارە داوایان بکە.` : "."}`,

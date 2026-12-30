@@ -6,7 +6,8 @@ import { z } from "zod";
 import { replyToCommentAction, sendMessageAction, setCommentHiddenAction } from "@/app/app/actions";
 import { saveProductAction } from "@/app/app/automation/actions";
 import { isOutsideShop, isShopCurrency, shopCurrency } from "@/lib/workspace/outside";
-import { findChat, loadAccountLists, loadConnections, loadPosts, type Connections } from "@/app/app/data";
+import { findChat, findCommentById, loadAccountLists, loadConnections, loadPosts, type Connections } from "@/app/app/data";
+import { scopedAccount } from "@/lib/oauth/account-scope";
 import type { ChatMiss } from "@/lib/merchant/types";
 import { withinDeadline } from "./reads-shared";
 import { kuDateTime } from "@/app/app/format";
@@ -22,6 +23,7 @@ import { isSkippedTime, localToUtc, scheduleProblem } from "@/lib/merchant/sched
 import { exponentOf, formatMoney } from "@/lib/shop/money";
 import { parsePrice } from "@/lib/shop/forms";
 import { clip, inShop, pinOf, platformName, productNotFound, refuse, shopFor } from "./writes-common";
+import { CUT_TEXT, looksCut } from "../wrap";
 
 import { whatsappCard, whatsappSend } from "./writes-wa";
 import { LABEL, NEW } from "./writes-words";
@@ -130,15 +132,40 @@ export const platformLine = (ctx: ToolCtx, p: "FB" | "IG", accountName?: string)
   return accountName ? `${base} · ${accountName}` : base;
 };
 
-/** A top-level comment on one of the latest posts: the same list the Comments screen shows, so an id from list_comments is found. */
+/**
+ * A comment on the connected account's content: looked for among the latest posts first (the Comments screen's list), then opened by its
+ * id, so one on an older or busy post is found too. With several accounts and none chosen, `accountId` is the one that owns it.
+ */
 export async function findComment(ctx: ToolCtx, p: "FB" | "IG", id: string) {
   const { scoped, accountId, accountName } = await onePlatform(ctx, p);
   const { posts } = await loadPosts(ctx.tenantId, scoped);
   for (const post of posts) {
-    const comment = post.comments.find((c) => c.id === id);
-    if (comment) return { comment, accountId, accountName };
+    for (const comment of post.comments) {
+      if (comment.id === id) return { comment, accountId, accountName };
+      // A buyer's follow-up under a comment has an id of its own.
+      const r = comment.replies.find((x) => x.id === id);
+      if (r) return { comment: { ...comment, id, author: r.author, text: r.text, createdAt: r.createdAt, fromUs: r.fromUs, hidden: !!r.hidden, replies: [] }, accountId, accountName };
+    }
   }
-  return refuse(`Comment "${id}" was not found among the comments of the latest ${platformName(p)} posts (or ${platformName(p)} did not answer). Use an id from list_comments.`);
+  const name = platformName(p);
+  const live = await withinDeadline(ctx.deadline, () => findCommentById(ctx.tenantId, p, id));
+  if (live.ok && live.value.ok) {
+    const { comment, account } = live.value;
+    return { comment, accountId: account?.id ?? accountId, accountName: account ? clip(account.name, 60) : accountName };
+  }
+  const miss = live.ok && !live.value.ok ? live.value.miss : "failed";
+  if (miss === "slow") return refuse(`${name} asked to slow down (rate limit), so the comment could not be read. Try again in a few minutes.`);
+  if (miss === "expired") return refuse(`${name} says its connection is no longer valid: reconnect ${name}, then try again.`);
+  if (miss === "refused") return refuse(`${name} did not let this connection read that comment: reconnect ${name} and allow every permission, then try again.`);
+  if (miss === "failed") return refuse(`${name} did not answer, so the comment could not be read. Try again in a moment.`);
+  return refuse(`Comment "${id}" was not found in the connected ${name} account. Use an id exactly as list_comments gives it.`);
+}
+
+/** The account a change to this comment goes out from: with several and none chosen, the one that owns it. */
+async function commentAccount(ctx: ToolCtx, p: "FB" | "IG", id: string): Promise<string | undefined> {
+  const { accountId, accountName } = await onePlatform(ctx, p);
+  if (!accountName || scopedAccount(p === "FB" ? "META_FACEBOOK" : "META_INSTAGRAM")) return accountId;
+  return (await findComment(ctx, p, id)).accountId;
 }
 
 /** Why a chat asked for by its id could not be had, in words. */
@@ -319,7 +346,7 @@ const hideComment = defineWrite({
   },
   execute: async (ctx, args) =>
     guarded(ctx, async () => {
-      const { accountId } = await onePlatform(ctx, args.platform);
+      const accountId = await commentAccount(ctx, args.platform, args.comment);
       const r = await setCommentHiddenAction(args.platform, args.comment, args.hidden, accountId);
       return fromAction(r, (args.hidden ? NEW.done.hidden : NEW.done.shown)[ctx.lang]);
     }),
@@ -352,7 +379,7 @@ const replyToComment = defineWrite({
   },
   execute: async (ctx, args) =>
     guarded(ctx, async () => {
-      const { accountId } = await onePlatform(ctx, args.platform);
+      const accountId = await commentAccount(ctx, args.platform, args.comment);
       const r = await replyToCommentAction(args.platform, args.comment, args.text, accountId);
       return fromAction(r, NEW.done.replied[ctx.lang]);
     }),
@@ -455,6 +482,8 @@ const updateScheduledPost = defineWrite({
     const input = (row.input ?? {}) as { caption?: unknown; targets?: unknown; surface?: unknown };
     const targets = (Array.isArray(input.targets) ? input.targets : []) as Target[];
     if (args.caption !== undefined && input.surface === "STORY") return refuse("That post is a 24-hour story, and a story has no caption. Only its time and its file can be changed.");
+    // The list of scheduled posts gives only the first words: writing those back would delete the rest.
+    if (args.caption !== undefined && looksCut(args.caption)) return refuse(CUT_TEXT);
     if (args.when !== undefined) refuseBadTime(targets, args.when);
     const files = changedFiles(ctx, args);
     const at = (d: Date) => kuDateTime(d.toISOString(), t, currentZone());

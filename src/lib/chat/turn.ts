@@ -9,6 +9,7 @@ import { claimSlot, refundSlot, slotsUsed, takeDaily } from "@/lib/ai/slots";
 import { plainName } from "@/lib/assistant/ask";
 import { db } from "@/lib/db";
 import { limitsOf } from "@/lib/shop/tenant-plans";
+import { ownLinkFacts } from "@/lib/shop/own-links";
 import { budgetOf, OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { creditCharge, creditOf } from "@/lib/ai/credit";
 
@@ -82,7 +83,9 @@ async function ownerFactsOf(actor: Actor): Promise<string[]> {
     db.tenant.findUnique({ where: { id: tenantId }, select: { whatsappNumber: true } }),
     db.store.findMany({ where: { tenantId }, select: { igUsername: true, name: true }, take: 15 }),
   ]);
-  return [tenant?.whatsappNumber, ...stores.flatMap((s) => [s.igUsername ? `@${s.igUsername}` : null, s.name])].filter((x): x is string => !!x);
+  // The owner's saved links, numbers and handles too, as over /mcp (own-links.ts never throws).
+  const own = await ownLinkFacts(tenantId);
+  return [tenant?.whatsappNumber, ...stores.flatMap((s) => [s.igUsername ? `@${s.igUsername}` : null, s.name]), ...own].filter((x): x is string => !!x);
 }
 
 export interface ServiceDeps extends Pick<TurnDeps, "step" | "now"> {

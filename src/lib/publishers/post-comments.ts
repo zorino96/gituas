@@ -3,6 +3,7 @@
 // page by page (Graph paging) up to a cap, so a reel with 80 waiting comments is read whole and not only its first screen. Read only; a
 // post that is not the connected account's own is never returned.
 
+import { restOfList, type GraphList } from "@/lib/merchant/graph-pages";
 import type { MPost } from "@/lib/merchant/types";
 import { fromFb, fromIg, type IgCommentIn, type IgSelf } from "@/lib/merchant/normalize";
 import { FB_V, loadFbCred } from "./facebook";
@@ -88,6 +89,13 @@ type GraphError = { code?: unknown; error_subcode?: unknown; type?: unknown; is_
 const word = (v: unknown): string => (/^[A-Za-z_]{1,40}$/.test(String(v ?? "")) ? String(v) : "-");
 const num = (v: unknown): string => (typeof v === "number" ? String(v) : "-");
 
+/** The most replies of one comment that are followed past the platform's first page of them. */
+const REPLIES_MAX = 100;
+
+/** A comment's replies, all of them while there is time: they come oldest first, so a buyer's last word may be past the first page. */
+const allReplies = async <R>(list: GraphList<R> | undefined, host: string, deadline: number): Promise<R[]> =>
+  list?.paging?.next ? (await restOfList<R>(list, host, REPLIES_MAX, deadline - 500)).rows : (list?.data ?? []);
+
 /**
  * One Graph call; null when it did not answer or refused. `next` links are followed only on Graph's own host. A failure that can pass
  * (the network, a timeout, Meta's own side) is tried once more while there is time. Every failure leaves one line in the log with
@@ -170,13 +178,14 @@ export async function readInstagramPost(tenantId: string, ref: PostRef, o: { sel
     media = mine.find((m) => ref.ids.includes(m.id)) ?? null;
   }
   if (!media) return { ok: false, reason: left() < 1_500 ? "no_time" : listed.cut ? "failed" : "not_found" };
-  const fields = "id,text,username,from{id,username},timestamp,hidden,replies{id,text,username,from{id,username},timestamp}";
+  const fields = "id,text,username,from{id,username},timestamp,hidden,replies{id,text,username,from{id,username},timestamp,hidden}";
   // Graph wraps a comment's replies in { data: [...] }, and only a comment that has some carries them.
-  type Raw = Omit<IgCommentIn, "replies"> & { replies?: { data?: IgCommentIn["replies"] } };
+  type Raw = Omit<IgCommentIn, "replies"> & { replies?: GraphList<NonNullable<IgCommentIn["replies"]>[number]> };
   const got = await pages<Raw>(`${V}/${encodeURIComponent(media.id)}/comments?fields=${fields}&limit=50&${tok}`, HOST, o.max, left, "comments");
   // The post itself was read and has no comment at all: there is nothing to fail on.
   if (got.failed && media.comments_count !== 0) return { ok: false, reason: left() < 1_500 ? "no_time" : "failed" };
-  const comments = got.rows.map((c) => ({ ...c, replies: c.replies?.data ?? [] }));
+  const comments: IgCommentIn[] = [];
+  for (const c of got.rows) comments.push({ ...c, replies: await allReplies(c.replies, HOST, o.deadline) });
   const post = fromIg([media], { [media.id]: comments }, o.self)[0];
   return { ok: true, post, read: got.rows.length, more: got.more && !got.failed };
 }
@@ -219,18 +228,21 @@ export async function readFacebookPost(tenantId: string, ref: PostRef, o: { max:
       feed.rows.find((p) => ref.tokens.some((t) => (p.permalink_url ?? "").includes(t)) || ref.ids.some((id) => p.id === id || p.id.endsWith(`_${id.split("_").pop()}`) || (p.permalink_url ?? "").includes(id.split("_").pop()!))) ?? null;
   }
   if (!found) return { ok: false, reason: left() < 1_500 ? "no_time" : cut ? "failed" : "not_found" };
-  const fields = "id,message,from{id,name},created_time,is_hidden,comments.limit(25){id,message,from{id,name},created_time}";
-  type Raw = { id: string; message?: string; from?: { id?: string; name?: string }; created_time?: string; is_hidden?: boolean; comments?: { data?: { id: string; message?: string; from?: { id?: string; name?: string }; created_time?: string }[] } };
+  const fields = "id,message,from{id,name},created_time,is_hidden,comments.limit(25){id,message,from{id,name},created_time,is_hidden}";
+  type Reply = { id: string; message?: string; from?: { id?: string; name?: string }; created_time?: string; is_hidden?: boolean };
+  type Raw = Reply & { comments?: GraphList<Reply> };
   const got = await pages<Raw>(`${FB_V}/${encodeURIComponent(found.id)}/comments?fields=${fields}&filter=toplevel&order=reverse_chronological&limit=50&${tok}`, FB_V, o.max, left, "comments");
   if (got.failed && found.comments?.summary?.total_count !== 0) return { ok: false, reason: left() < 1_500 ? "no_time" : "failed" };
-  const threads = got.rows.map((c) => ({
+  const replies: Reply[][] = [];
+  for (const c of got.rows) replies.push(await allReplies(c.comments, FB_V, o.deadline));
+  const threads = got.rows.map((c, i) => ({
     id: c.id,
     message: c.message,
     username: c.from?.name,
     authorId: c.from?.id,
     timestamp: c.created_time,
     hidden: !!c.is_hidden,
-    replies: (c.comments?.data ?? []).map((r) => ({ id: r.id, message: r.message, authorId: r.from?.id, authorName: r.from?.name, created_time: r.created_time })),
+    replies: replies[i].map((r) => ({ id: r.id, message: r.message, authorId: r.from?.id, authorName: r.from?.name, created_time: r.created_time, ...(r.is_hidden ? { hidden: true } : {}) })),
   }));
   const post = fromFb([{ id: found.id, message: found.message, permalink_url: found.permalink_url, created_time: found.created_time, full_picture: found.full_picture, comments_count: found.comments?.summary?.total_count }], { [found.id]: threads }, cred.pageId)[0];
   return { ok: true, post, read: got.rows.length, more: got.more && !got.failed };

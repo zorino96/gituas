@@ -18,6 +18,7 @@
 import { z } from "zod";
 import type { Lang } from "@/lib/i18n/lang";
 import { scopedAccount, withAccounts } from "@/lib/oauth/account-scope";
+import { plainReason } from "@/lib/plain-reason";
 import { confirmTokenArg, requireConfirm } from "./confirm-token";
 import { defineRead, defineWrite, ToolRefusal, type Card, type ReadResult, type ToolCtx, type WriteResult } from "../types";
 
@@ -134,7 +135,7 @@ const res = (data: unknown, note: string): ReadResult => ({ data, note });
 const defined = (o: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null));
 
 /** The plain sentence for a Graph failure of a comment or setting call: Meta's message is kept short, no token is ever in it. */
-const igFailure = (error: string | undefined): string => `Instagram refused it: ${clip(error ?? "no answer", 240)}`;
+const igFailure = (error: string | undefined): string => (error ? clip(plainReason(error, "Instagram"), 300) : "Instagram did not answer: check whether it went through before trying again.");
 
 // --- post_instagram (G-34 to G-40) ---------------------------------------------------------------------------------------------------------
 
@@ -271,11 +272,11 @@ export const postInstagram = defineWrite({
         ...(id ? { accounts: { IG: [id] } } : {}),
         igOptions: p.options,
       });
-      if (!r.ok) return fail(r.error);
+      if (!r.ok) return fail(plainReason(r.error, "Instagram"));
       const o = r.results[0];
       const account = (await accountNameOf(ctx)) ?? "";
       const post = { platform: "Instagram", account, ok: !!o?.ok, ...(o?.pending && !o?.ok ? { pending: true } : {}), ...(o?.url ? { url: o.url } : {}) };
-      if (!o || (!o.ok && !o.pending)) return fail(o?.error ?? TRY_LATER);
+      if (!o || (!o.ok && !o.pending)) return fail(plainReason(o?.error, "Instagram") || TRY_LATER);
       const lines = [p.kind === "STORY" ? T.postedStory[ctx.lang] : T.postedPhoto[ctx.lang]];
       if (!o.ok && o.pending) lines[0] = o.error || T.processing[ctx.lang];
       if (o.url) lines.push(o.url);

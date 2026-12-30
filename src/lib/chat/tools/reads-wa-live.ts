@@ -10,6 +10,7 @@
 
 import { ownerFlag } from "@/lib/chat/needs-you";
 import { db } from "@/lib/db";
+import { byNewest, isAfter, posAfter, secOf, type ChatPos } from "@/lib/merchant/chat-pages";
 import { inboxMedia } from "@/lib/whatsapp/media";
 import { adOfThread, type WaThreadAd } from "@/lib/whatsapp/referral";
 import { STOP_MARK } from "@/lib/shop/rules/optout";
@@ -61,6 +62,8 @@ export interface WaChat {
   name: string | null;
   /** Oldest first. */
   lines: WaLine[];
+  /** When the newest stored message of the chat was written: its place in the list for next_page. */
+  rowAt?: string;
   /** When the buyer last wrote (ISO), or null when only the shop has written. */
   lastInboundAt: string | null;
   /** The buyer's newest message as stored, to see whether it is a STOP. */
@@ -102,6 +105,7 @@ interface Acc {
   lastInboundText: string;
   reason: string | null;
   newestRow: string | null;
+  rowAt: string;
   /** The stored `referral` columns of the chat's rows, oldest first (the first one is the ad that started it). */
   referrals: { referral: unknown }[];
 }
@@ -111,11 +115,16 @@ interface Acc {
  * buyer's chat is read (the same queries, narrowed).
  */
 export async function loadWaChats(store: WaStore, opts: { authorId?: string; now?: number } = {}): Promise<WaChat[]> {
+  return (await loadWa(store, opts)).chats;
+}
+
+/** The chats, and the second of the newest chat the two limits (rows read, chats listed) left out: 0 when nothing was left out. */
+async function loadWa(store: WaStore, opts: { authorId?: string; authorIds?: string[]; now?: number }): Promise<{ chats: WaChat[]; leftOut: number }> {
   const now = opts.now ?? Date.now();
   const since = new Date(now - WA_SINCE_DAYS * DAY);
   const [rows, jobs] = await Promise.all([
     db.conversationMessage.findMany({
-      where: { storeId: store.id, platform: "WHATSAPP", createdAt: { gt: since }, ...(opts.authorId ? { authorId: opts.authorId } : {}) },
+      where: { storeId: store.id, platform: "WHATSAPP", createdAt: { gt: since }, ...(opts.authorId ? { authorId: opts.authorId } : opts.authorIds ? { authorId: { in: opts.authorIds } } : {}) },
       orderBy: { createdAt: "desc" },
       take: WA_ROWS_MAX,
       select: { id: true, direction: true, content: true, authorId: true, authorName: true, createdAt: true, outcomeReason: true, audioUrl: true, referral: true, intent: true },
@@ -127,7 +136,7 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
         kind: { in: ["DM_ANSWER", "DM_PHOTOS"] },
         message: { platform: "WHATSAPP" },
         updatedAt: { gt: since },
-        ...(opts.authorId ? { recipientId: opts.authorId } : {}),
+        ...(opts.authorId ? { recipientId: opts.authorId } : opts.authorIds ? { recipientId: { in: opts.authorIds } } : {}),
       },
       select: { id: true, kind: true, payload: true, recipientId: true, updatedAt: true },
     }),
@@ -136,7 +145,7 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
   const byChat = new Map<string, Acc>();
   const chat = (id: string): Acc => {
     let c = byChat.get(id);
-    if (!c) byChat.set(id, (c = { buyerId: id, name: null, lines: [], lastInboundAt: null, lastInboundText: "", reason: null, newestRow: null, referrals: [] }));
+    if (!c) byChat.set(id, (c = { buyerId: id, name: null, lines: [], lastInboundAt: null, lastInboundText: "", reason: null, newestRow: null, rowAt: "", referrals: [] }));
     return c;
   };
   for (const r of [...rows].reverse()) {
@@ -155,6 +164,7 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
     c.lines.push({ id: r.id, from: inbound ? "them" : "you", text: r.content ?? "", at: r.createdAt.toISOString(), ...(media ? { media } : {}) });
     if (r.referral) c.referrals.push({ referral: r.referral });
     c.newestRow = r.id;
+    c.rowAt = r.createdAt.toISOString();
   }
   for (const j of jobs) {
     if (!j.recipientId) continue;
@@ -166,21 +176,24 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
     chat(j.recipientId).lines.push(line);
   }
 
-  const chats = [...byChat.values()]
+  const listed = [...byChat.values()]
     .filter((c): c is Acc & { newestRow: string } => c.newestRow !== null)
     .map((c): WaChat => ({
       buyerId: c.buyerId,
       ref: waRef(c.newestRow),
       name: c.name,
       lines: [...c.lines].sort((a, b) => a.at.localeCompare(b.at)),
+      rowAt: c.rowAt,
       lastInboundAt: c.lastInboundAt,
       lastInboundText: c.lastInboundText,
       ...(c.askedStop ? { askedStop: true } : {}),
       ...(ownerFlag(c.reason) ? { flag: ownerFlag(c.reason) } : {}),
       ...(adOfThread(c.referrals) ? { ad: adOfThread(c.referrals)! } : {}),
     }))
-    .sort((a, b) => b.lines[b.lines.length - 1].at.localeCompare(a.lines[a.lines.length - 1].at))
-    .slice(0, WA_CHATS_MAX);
+    .sort((a, b) => b.lines[b.lines.length - 1].at.localeCompare(a.lines[a.lines.length - 1].at));
+  const chats = listed.slice(0, WA_CHATS_MAX);
+  // A chat with no row among the newest ones read is no newer than the oldest of those rows.
+  const leftOut = Math.max(rows.length >= WA_ROWS_MAX ? secOf(rows[rows.length - 1].createdAt.toISOString()) : 0, ...listed.slice(WA_CHATS_MAX).map((c) => secOf(c.rowAt)));
 
   // Spanish and Portuguese stop words count outside Iraq only: the region is read only when some chat ends in one.
   const abroadOnly = (c: WaChat) => !isStopWord(c.lastInboundText) && isStopWord(c.lastInboundText, true);
@@ -188,30 +201,66 @@ export async function loadWaChats(store: WaStore, opts: { authorId?: string; now
 
   // The bot's pauses, for the chats that are listed only. The webhook pauses a buyer's thread when the owner answers on the phone and
   // stores no message for it, so the pause is the only sign that such a chat was answered. Pauses are kept per workspace.
-  if (!chats.length) return chats;
+  if (!chats.length) return { chats, leftOut };
   const pauses = await db.threadPause.findMany({
     where: { tenantId: store.tenantId, platform: "WHATSAPP", threadKey: { in: chats.map((c) => c.buyerId) } },
     select: { threadKey: true, createdAt: true },
   });
   const pausedAt = new Map(pauses.map((p) => [p.threadKey, p.createdAt.toISOString()]));
-  return chats.map((c) => (pausedAt.has(c.buyerId) ? { ...c, pausedAt: pausedAt.get(c.buyerId) } : c));
+  return { chats: chats.map((c) => (pausedAt.has(c.buyerId) ? { ...c, pausedAt: pausedAt.get(c.buyerId) } : c)), leftOut };
 }
 
-export type WaRead = { connected: false } | { connected: true; chats: WaChat[]; orderBuyers: Set<string> };
+/** Chats on one page of a next_page read. */
+const WA_PAGE = 50;
+
+/** The chats after a place in the list (see lib/merchant/chat-pages.ts), by the time of their newest stored message. */
+async function waChatsAfter(store: WaStore, from: ChatPos): Promise<{ chats: WaChat[]; older: boolean; end?: ChatPos }> {
+  const since = new Date(Date.now() - WA_SINCE_DAYS * DAY);
+  const groups = await db.conversationMessage.groupBy({
+    by: ["authorId"],
+    where: { storeId: store.id, platform: "WHATSAPP", createdAt: { gt: since }, authorId: { not: null } },
+    having: { createdAt: { _max: { lt: new Date((from.sec + 1) * 1000) } } },
+    _max: { createdAt: true },
+    orderBy: { _max: { createdAt: "desc" } },
+    take: WA_PAGE + 1,
+  });
+  const ids = groups.slice(0, WA_PAGE).map((g) => g.authorId).filter((id): id is string => !!id);
+  if (!ids.length) return { chats: [], older: false };
+  const loaded = (await loadWa(store, { authorIds: ids })).chats;
+  const placed = (c: WaChat) => ({ id: c.ref, updatedAt: c.rowAt });
+  let chats = loaded.filter((c) => isAfter(from, placed(c))).sort((a, b) => byNewest(placed(a), placed(b)));
+  const older = groups.length > WA_PAGE || loaded.length < ids.length;
+  if (!older || !chats.length) return { chats, older };
+  // More of the oldest second reached may not be among these: the next page starts with that whole second.
+  const low = secOf(chats[chats.length - 1].rowAt);
+  const whole = chats.filter((c) => secOf(c.rowAt) > low);
+  if (!whole.length) return { chats, older, end: posAfter(placed(chats[chats.length - 1])) };
+  chats = whole;
+  return { chats, older, end: { sec: low + 1 } };
+}
+
+/** `older`: there are chats beyond these; `leftOut`: the second of the newest of them; `end`: where a next_page read stopped. */
+export type WaRead = { connected: false } | { connected: true; chats: WaChat[]; orderBuyers: Set<string>; older?: boolean; leftOut?: number; end?: ChatPos };
 
 /** Every recent WhatsApp chat of the workspace, with which buyers have an open order. */
-export async function readWaChats(tenantId: string): Promise<WaRead> {
+export async function readWaChats(tenantId: string, from?: ChatPos): Promise<WaRead> {
   const store = await waStoreOf(tenantId);
   if (!store) return { connected: false };
-  const chats = await loadWaChats(store);
+  let page: { chats: WaChat[]; older: boolean; leftOut?: number; end?: ChatPos };
+  if (from) page = await waChatsAfter(store, from);
+  else {
+    const all = await loadWa(store, {});
+    page = { chats: all.chats, older: all.leftOut > 0, leftOut: all.leftOut || undefined };
+  }
+  const chats = page.chats;
   const ids = chats.map((c) => c.buyerId);
   const orders = ids.length ? await db.order.findMany({ where: { tenantId, buyerKey: { in: ids }, status: { in: ["NEW", "CONFIRMED"] } }, select: { buyerKey: true } }) : [];
   const orderBuyers = new Set<string>();
   for (const o of orders) if (o.buyerKey) orderBuyers.add(o.buyerKey);
-  return { connected: true, chats, orderBuyers };
+  return { connected: true, ...page, orderBuyers };
 }
 
-export type WaOne = { connected: false } | { connected: true; found: false } | { connected: true; found: true; chat: WaChat; orderOpen: boolean };
+export type WaOne = { connected: false } | { connected: true; found: false } | { connected: true; found: true; chat: WaChat; orderOpen: boolean; olderExist?: boolean };
 
 /**
  * One chat by its reference. The reference is looked up inside this workspace's WhatsApp store only, so a reference that belongs to
@@ -227,27 +276,40 @@ export async function readWaChat(tenantId: string, ref: string): Promise<WaOne> 
   const chat = (await loadWaChats(store, { authorId: row.authorId }))[0];
   if (!chat) return { connected: true, found: false };
   const open = await db.order.findFirst({ where: { tenantId, buyerKey: chat.buyerId, status: { in: ["NEW", "CONFIRMED"] } }, select: { id: true } });
-  return { connected: true, found: true, chat, orderOpen: !!open };
+  // Messages from before the days this list covers: they are on the phone, and the result must not read as the whole chat.
+  let olderExist = false;
+  try {
+    const before = new Date(Date.now() - WA_SINCE_DAYS * DAY);
+    olderExist = (await db.conversationMessage.count({ where: { storeId: store.id, platform: "WHATSAPP", authorId: row.authorId, createdAt: { lte: before } } })) > 0;
+  } catch {
+    /* only the mark is lost */
+  }
+  return { connected: true, found: true, chat, orderOpen: !!open, ...(olderExist ? { olderExist } : {}) };
 }
 
 // The same reads, held to the request's deadline like the Meta reads: a slow database becomes a reason the tool turns into a note.
 
 const DB_WAIT = { minMs: 800, marginMs: 300 } as const;
 
-export type WaListOutcome = { state: "off" } | { state: "failed"; reason: Exclude<WaUnreadable, "not_connected"> } | { state: "ok"; chats: WaChat[]; orderBuyers: Set<string> };
+export type WaListOutcome =
+  | { state: "off" }
+  | { state: "failed"; reason: Exclude<WaUnreadable, "not_connected"> }
+  | { state: "ok"; chats: WaChat[]; orderBuyers: Set<string>; older?: boolean; leftOut?: number; end?: ChatPos };
 
 /** list_conversations: "off" = no WhatsApp number is connected. */
-export async function readWhatsApp(tenantId: string, deadline: number): Promise<WaListOutcome> {
-  const live = await withinDeadline(deadline, () => readWaChats(tenantId), DB_WAIT);
+export async function readWhatsApp(tenantId: string, deadline: number, from?: ChatPos): Promise<WaListOutcome> {
+  const live = await withinDeadline(deadline, () => readWaChats(tenantId, from), DB_WAIT);
   if (!live.ok) return { state: "failed", reason: live.reason };
-  return live.value.connected ? { state: "ok", chats: live.value.chats, orderBuyers: live.value.orderBuyers } : { state: "off" };
+  if (!live.value.connected) return { state: "off" };
+  const { connected: _connected, ...read } = live.value;
+  return { state: "ok", ...read };
 }
 
 export type WaOneOutcome =
   | { state: "off" }
   | { state: "failed"; reason: Exclude<WaUnreadable, "not_connected"> }
   | { state: "missing" }
-  | { state: "ok"; chat: WaChat; orderOpen: boolean };
+  | { state: "ok"; chat: WaChat; orderOpen: boolean; olderExist?: boolean };
 
 /** get_conversation. */
 export async function readWhatsAppChat(tenantId: string, ref: string, deadline: number): Promise<WaOneOutcome> {
@@ -255,5 +317,5 @@ export async function readWhatsAppChat(tenantId: string, ref: string, deadline: 
   if (!live.ok) return { state: "failed", reason: live.reason };
   const one = live.value;
   if (!one.connected) return { state: "off" };
-  return one.found ? { state: "ok", chat: one.chat, orderOpen: one.orderOpen } : { state: "missing" };
+  return one.found ? { state: "ok", chat: one.chat, orderOpen: one.orderOpen, ...(one.olderExist ? { olderExist: true } : {}) } : { state: "missing" };
 }

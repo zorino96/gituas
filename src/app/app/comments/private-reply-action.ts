@@ -42,10 +42,13 @@ export async function privateReplyAction(platform: Platform, commentId: string, 
   return { ok: true };
 }
 
-function plainError(reason: "no_comment" | "empty" | "too_long" | "both" | "image_on_instagram" | "bad_image_url" | "duplicate" | "window" | "other", copy: PrivateReplyCopy, max: number): string {
+function plainError(reason: "no_comment" | "empty" | "too_long" | "both" | "image_on_instagram" | "bad_image_url" | "duplicate" | "window" | "reconnect" | "unreachable" | "refused" | "other", copy: PrivateReplyCopy, max: number): string {
   if (reason === "empty") return copy.empty;
   if (reason === "too_long") return copy.tooLong(max);
   if (reason === "duplicate") return copy.duplicate;
   if (reason === "window") return copy.window;
+  if (reason === "reconnect") return copy.reconnect;
+  if (reason === "unreachable") return copy.unreachable;
+  if (reason === "refused") return copy.refused;
   return copy.failed;
 }

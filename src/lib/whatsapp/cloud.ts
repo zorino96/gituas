@@ -198,12 +198,14 @@ export interface WaTemplate {
   components?: WaTemplateComponent[];
 }
 
-export async function listTemplates(wabaId: string, token: string): Promise<{ ok: true; templates: WaTemplate[] } | { ok: false; error: string }> {
+export async function listTemplates(wabaId: string, token: string): Promise<{ ok: true; templates: WaTemplate[]; more?: boolean } | { ok: false; error: string }> {
   const r = await graph(`${wabaId}/message_templates?fields=id,name,language,category,status,parameter_format,components&limit=100`, token);
   if (!r.ok) return { ok: false, error: r.error };
   const data = (r.body.data ?? []) as { id: string; name: string; language: string; category: string; status: string; parameter_format?: string; components?: WaTemplateComponent[] }[];
   return {
     ok: true,
+    // Only the first page is read: say when the account has more.
+    ...((r.body.paging as { next?: string } | undefined)?.next ? { more: true } : {}),
     templates: data.map((t) => {
       const shape = shapeOfTemplate(t.components, t.parameter_format);
       return {

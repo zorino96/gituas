@@ -7,7 +7,8 @@ import { MessageCircle, MessagesSquare, Phone, SquarePlus } from "lucide-react";
 import { currentWorkspace, loadConnections, loadConversations, loadInsights, loadPosts, requireWorkspace } from "./data";
 import { dict, getLang } from "@/lib/i18n";
 import { can, canUseAssistant } from "@/lib/workspace/roles";
-import { commentState, countStates } from "@/lib/merchant/state";
+import { commentState, countStates, followUp } from "@/lib/merchant/state";
+import { COMMENTS_MORE_WORDS } from "@/lib/i18n/comments-more-words";
 import { ago } from "./format";
 import { promoUntil } from "@/lib/billing/promo";
 import { db } from "@/lib/db";
@@ -47,8 +48,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const botOff = ws.kind === "MERCHANT" && can(ws.role, "configure") ? await botOffOf(ws.id) : null;
   const connectFirst = firstConns && connectFirstMode(firstConns) ? firstConns : null;
 
-  const [{ posts, errors: postErrors }, { conversations }, insights, promo] = await Promise.all([
-    loadPosts(ws.id, conns),
+  const [{ posts, errors: postErrors, coverage }, { conversations }, insights, promo] = await Promise.all([
+    // The same newest posts the Comments screen reads; what is not read in time is counted, never shown as "none".
+    loadPosts(ws.id, conns, 25, { deadline: Date.now() + 20_000, maxPerPost: 200 }),
     loadConversations(ws.id, conns),
     loadInsights(ws.id, conns),
     ws.kind === "MERCHANT" ? promoUntil(ws.id).catch(() => null) : null,
@@ -71,8 +73,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   );
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const postsThisWeek = posts.filter((p) => (p.createdAt ?? "") >= weekAgo).length;
+  const read = Object.values(coverage ?? {});
+  // The oldest post read is still of this week and there are older ones: the count is "at least".
+  const moreThisWeek = read.some((c) => c.next && Date.parse(c.oldest ?? "") >= Date.parse(weekAgo));
+  const notAllRead = postErrors.length > 0 || read.some((c) => c.unread > 0);
+  const moreWords = COMMENTS_MORE_WORDS[lang];
   const unanswered = posts
-    .flatMap((p) => p.comments.filter((c) => commentState(c) === "unanswered").map((c) => ({ c, p })))
+    .flatMap((p) => p.comments.filter((c) => commentState(c) === "unanswered").map((c) => ({ c: followUp(c) ?? c, p })))
     .sort((a, b) => (b.c.createdAt ?? "").localeCompare(a.c.createdAt ?? ""))
     .slice(0, 5);
 
@@ -160,7 +167,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Link>
         <Link href="/app/publish" className="gm-stat">
           <span className="gm-stat-icon" aria-hidden="true"><SquarePlus /></span>
-          <b>{t.fmt.num(postsThisWeek)}</b>
+          <b>{t.fmt.num(postsThisWeek)}{moreThisWeek ? "+" : ""}</b>
           <span>{t.home.postsThisWeek}</span>
         </Link>
         <Link href="/app/insights" className="gm-stat">
@@ -174,11 +181,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <div>
           <p className="gm-sec">{t.home.unansweredComments}</p>
           {unanswered.length === 0 ? (
-            <p className="gm-note">{anyConnected ? t.home.noCommentsWaiting : t.home.appearAfterConnect}</p>
+            <p className="gm-note">{!anyConnected ? t.home.appearAfterConnect : notAllRead ? moreWords.notAllRead : read.some((c) => c.next) ? moreWords.noneWaitingRead : t.home.noCommentsWaiting}</p>
           ) : (
             <div className="gm-stack">
               {unanswered.map(({ c, p }) => (
-                <Link key={`${c.platform}-${c.id}`} href="/app/comments" className="gm-card" style={{ textDecoration: "none", color: "inherit" }}>
+                <Link key={`${p.platform}-${c.id}`} href="/app/comments" className="gm-card" style={{ textDecoration: "none", color: "inherit" }}>
                   <div className="gm-between">
                     <span className="gm-who" dir="auto">{c.author || t.common.user}</span>
                     <span className="gm-time">{ago(c.createdAt, t)}</span>

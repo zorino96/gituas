@@ -35,6 +35,7 @@ import type { Platform } from "@/lib/merchant/types";
 import { pauseThread } from "@/lib/shop/pause";
 import type { QuickReplyInput } from "@/lib/shop/quick-replies";
 import { withAccounts } from "@/lib/oauth/account-scope";
+import { plainReason } from "@/lib/plain-reason";
 import { scrubYouTubeLinks } from "@/lib/publishers/youtube-upkeep";
 
 export type Result = { ok: true } | { ok: false; error: string };
@@ -71,7 +72,7 @@ export async function replyToCommentAction(platform: Platform, commentId: string
   const body = cleanText(text, platform === "IG" ? 2200 : 8000, t.actions.inbox);
   if (!body.ok) return body;
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? replyToComment(ws.id, commentId, body.text) : replyToPageComment(ws.id, commentId, body.text)));
-  if (!r.ok) return { ok: false, error: r.error ?? t.actions.inbox.sendFailed };
+  if (!r.ok) return { ok: false, error: plainReason(r.error, platform === "IG" ? "Instagram" : "Facebook") || t.actions.inbox.sendFailed };
   await pauseThread(ws.id, platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", commentId, { forGood: true });
   await audit(ws.id, "app.comment_reply", `Replied to ${platform} comment ${commentId}.`, { platform, commentId });
   return { ok: true };
@@ -83,7 +84,7 @@ export async function setCommentHiddenAction(platform: Platform, commentId: stri
   // Hiding is moderation: owners and admins only (the chat refuses it to staff too, see workspace/tool-access.ts).
   if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? setCommentHidden(ws.id, commentId, hidden) : hidePageComment(ws.id, commentId, hidden)));
-  if (!r.ok) return { ok: false, error: r.error ?? t.actions.inbox.failed };
+  if (!r.ok) return { ok: false, error: plainReason(r.error) || t.actions.inbox.failed };
   await audit(ws.id, hidden ? "app.comment_hide" : "app.comment_unhide", `${hidden ? "Hid" : "Unhid"} ${platform} comment ${commentId}.`, { platform, commentId });
   return { ok: true };
 }
@@ -94,7 +95,7 @@ export async function deleteCommentAction(platform: Platform, commentId: string,
   // Deleting is destructive: owners and admins only (the chat refuses it to staff too).
   if (!can(ws.role, "configure")) return { ok: false, error: t.common.notAllowed };
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? deleteIgComment(ws.id, commentId) : deletePageComment(ws.id, commentId)));
-  if (!r.ok) return { ok: false, error: r.error ?? t.actions.inbox.deleteFailed };
+  if (!r.ok) return { ok: false, error: plainReason(r.error) || t.actions.inbox.deleteFailed };
   await audit(ws.id, "app.comment_delete", `Deleted ${platform} comment ${commentId}.`, { platform, commentId });
   return { ok: true };
 }
@@ -109,7 +110,7 @@ export async function sendMessageAction(platform: Platform, recipientId: string,
   const body = cleanText(text, 1000, t.actions.inbox);
   if (!body.ok) return body;
   const r = await asAccount(platform, accountId, () => (platform === "IG" ? sendInstagramDM(ws.id, recipientId, body.text, quickReplies) : sendMessengerMessage(ws.id, recipientId, body.text, quickReplies)));
-  if (!r.ok) return { ok: false, error: r.error ?? t.actions.inbox.sendFailed };
+  if (!r.ok) return { ok: false, error: plainReason(r.error, platform === "IG" ? "Instagram" : "Facebook") || t.actions.inbox.sendFailed };
   await pauseThread(ws.id, platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK", recipientId);
   await audit(ws.id, "app.dm_send", `Sent a ${platform} message to ${recipientId}.`, { platform, recipientId });
   return { ok: true };

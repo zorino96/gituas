@@ -17,6 +17,7 @@ import type { Lang } from "@/lib/i18n/lang";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
 import { MAX_TG_CHANNELS, TG_ALBUM_MAX, TG_CAPTION_MAX, TG_TEXT_MAX } from "@/lib/telegram/rules";
 import { confirmTokenArg, requireConfirm } from "./confirm-token";
+import { CUT_TEXT, looksCut } from "../wrap";
 import { defineWrite, ToolRefusal, type Card, type ChatAttachment, type ChatTool, type ToolCtx, type WriteResult } from "../types";
 
 /** Poll limits of the Bot API (the same numbers as api-more.ts; a test pins them). Kept here so listing the tools stays light. */
@@ -364,6 +365,8 @@ const edit_telegram_post = defineWrite({
     const { row, chat } = await postOrRefuse(store, args.post);
     const caption = row.kind !== "text";
     if (row.kind === "poll") refuse("A poll cannot be edited. Delete it and send a new one (send_telegram_poll).");
+    // The list gives only the first words of a post: writing those back would delete the rest.
+    if (looksCut(args.text)) refuse(CUT_TEXT);
     if (caption && chars(args.text) > TG_CAPTION_MAX) refuse(`A caption under a picture or video is at most ${TG_CAPTION_MAX} characters: this one is ${chars(args.text)}. Shorten it.`);
     if (!caption && !args.text) refuse("A text post cannot be made empty. Delete the post instead (delete_telegram_post).");
     requireConfirm(ctx, "edit_telegram_post", args, `the post "${clip(row.preview, 120)}" in ${where(chat)} would become "${clip(args.text, 200)}".`);

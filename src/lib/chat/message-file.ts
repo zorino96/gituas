@@ -11,6 +11,9 @@
 // are charged like it ("note", given back when nothing could be heard). Text inside a file is the customer's: the caller marks it untrusted.
 import sharp from "sharp";
 import { bookUnheard, settleNote } from "@/lib/ai/note-cost";
+import { severalAccounts } from "@/lib/chat/tools/each-account";
+import { chatMiss, type ChatMiss } from "@/lib/merchant/types";
+import { withAccounts } from "@/lib/oauth/account-scope";
 import { chargeRender, refundRender } from "@/lib/ai/render-spend";
 import { takeMonthly } from "@/lib/ai/slots";
 import { storedWords, UNPAID_SPEECH_PER_MONTH } from "@/lib/chat/voice-read";
@@ -256,25 +259,43 @@ export function attachmentsOf(body: unknown): MetaAttachment[] {
 const FIELDS_FULL = "id,attachments{id,mime_type,name,size,file_url,image_data,video_data},sticker";
 const FIELDS_PLAIN = "id,attachments,sticker";
 
-/** The message from Meta with the workspace's own token for that platform. "none" = the platform is not connected. */
-export async function metaMessage(tenantId: string, platform: "FB" | "IG", mid: string): Promise<Obj | "none" | null> {
+/** The message from Meta with the workspace's own token for that platform. "none" = the platform is not connected; else why not ("gone" = this account does not have it). */
+export async function metaMessage(tenantId: string, platform: "FB" | "IG", mid: string): Promise<Obj | "none" | ChatMiss> {
   const cred = platform === "IG" ? await getIgCred(tenantId) : await loadFbCred(tenantId);
   if (!cred) return "none";
   const base = platform === "IG" ? IG_V : FB_V;
   const t = encodeURIComponent(cred.token);
   for (const fields of [FIELDS_FULL, FIELDS_PLAIN]) {
     const res = await fetch(`${base}/${encodeURIComponent(mid)}?fields=${encodeURIComponent(fields)}&access_token=${t}`, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
-    if (!res) return null;
+    if (!res) return "failed";
     const body = await res.json().catch(() => null);
     if (res.ok && body) return obj(body);
+    const miss = chatMiss(res.status, body);
+    if (miss !== "gone") return miss;
   }
-  return null;
+  return "gone";
+}
+
+/** The same, and when the account in use does not have the message the workspace's other accounts on that platform are asked. */
+async function metaMessageOfAny(tenantId: string, platform: "FB" | "IG", mid: string): Promise<Obj | "none" | ChatMiss> {
+  const first = await metaMessage(tenantId, platform, mid);
+  if (first !== "gone" && first !== "none") return first;
+  const provider = platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK";
+  for (const account of (await severalAccounts(tenantId, provider)) ?? []) {
+    const other = await withAccounts({ [provider]: account.id }, () => metaMessage(tenantId, platform, mid));
+    if (typeof other !== "string" || other === "slow") return other;
+  }
+  return first;
 }
 
 async function readLive(tenantId: string, platform: "FB" | "IG", mid: string): Promise<FileResult> {
-  const msg = await metaMessage(tenantId, platform, mid);
+  const msg = await metaMessageOfAny(tenantId, platform, mid);
   if (msg === "none") return refusal(`No ${platform === "IG" ? "Instagram account" : "Facebook Page"} is connected to this workspace.`);
-  if (!msg) return refusal(NOT_FOUND);
+  const name = platform === "IG" ? "Instagram" : "Facebook";
+  if (msg === "slow") return refusal(`${name} asked to slow down (rate limit), so the file could not be read. Try again in a few minutes.`);
+  if (msg === "expired") return refusal(`${name} says its connection is no longer valid: reconnect ${name}, then try again.`);
+  if (msg === "failed") return refusal("Meta did not answer, so the file could not be read. Try again in a moment.");
+  if (typeof msg === "string") return refusal(NOT_FOUND);
   const att = attachmentsOf(msg)[0];
   if (!att) return { ok: true, file: { platform, type: "none", read: "none", note: "This message carries no file Gituas can read (it may be text, a shared post, a story reply or a reaction)." } };
   // Every address Meta gives back is fetched only when it is Meta's own CDN.

@@ -19,6 +19,7 @@ import { z } from "zod";
 import { waitsForOwner } from "@/lib/chat/needs-you";
 import type { Lang } from "@/lib/i18n/lang";
 import { telegramEnabledFor } from "@/lib/telegram/flag";
+import { whole } from "../wrap";
 import { defineRead, type ChatTool, type ReadResult, type ToolCtx, type ViewBlock } from "../types";
 import { clip, MODEL_ITEMS_MAX, MODEL_TEXT_MAX, withinDeadline } from "./reads-shared";
 
@@ -302,7 +303,7 @@ const list_telegram_chats = defineRead({
     ];
     return res(
       { count: total, chats: shown },
-      total ? "Chats of the last 30 days. needs_you means the assistant left the buyer's last message for the owner; bot is on, resting (30 minutes after an answer by hand) or off." : "No Telegram chats in the last 30 days.",
+      total ? `Chats of the last 30 days. needs_you means the assistant left the buyer's last message for the owner; bot is on, resting (30 minutes after an answer by hand) or off.${total > shown.length ? ` Only the newest ${shown.length} of ${total} are listed; the Telegram page of the app shows the others.` : ""}` : "No Telegram chats in the last 30 days.",
       view,
     );
   },
@@ -364,9 +365,14 @@ const get_telegram_chat = defineRead({
       ...(contact?.ownerBlocked ? { blocked_by_shop: true } : {}),
       messages: lines.slice(-limit),
     };
-    return res(data, "Oldest first. A line with file is a buyer's voice note, picture, document, sticker or other file; a voice note's text holds its words once they were heard.", [
-      { kind: "list", title: data.name ?? data.handle ?? args.chat_id, items: data.messages.map((m) => ({ title: `${m.from}: ${clip(m.text, 160)}`, sub: m.at })), href: PAGE },
-    ]);
+    const older = rows.length >= limit || lines.length > limit ? " These are the newest messages; older ones of this chat are not included (limit goes up to 50)." : "";
+    return {
+      ...res(data, `Oldest first. A line with file is a buyer's voice note, picture, document, sticker or other file; a voice note's text holds its words once they were heard.${older}`, [
+        { kind: "list", title: data.name ?? data.handle ?? args.chat_id, items: data.messages.map((m) => ({ title: `${m.from}: ${clip(m.text, 160)}`, sub: m.at })), href: PAGE },
+      ]),
+      // A conversation gets the larger room of the chat, so that it is not cut down.
+      document: true,
+    };
   },
 });
 
@@ -494,12 +500,13 @@ const list_telegram_posts = defineRead({
     const rows = await db.telegramPost.findMany({
       where: { storeId: gate.store.id, deletedAt: null, ...(chatId ? { chatId } : {}) },
       orderBy: { publishedAt: "desc" },
-      take: args.limit ?? 10,
+      take: (args.limit ?? 10) + 1,
       select: { id: true, chatId: true, messageId: true, kind: true, preview: true, pinned: true, publishedAt: true },
     });
+    const older = rows.length > (args.limit ?? 10);
     const nameOf = new Map(chats.map((c) => [c.chatId, clip(c.title, 80) || c.username || c.chatId]));
-    const posts = rows.map((r) => ({ id: r.id, channel: nameOf.get(r.chatId) ?? r.chatId, kind: r.kind, preview: clip(r.preview, 120), pinned: r.pinned, at: r.publishedAt.toISOString() }));
-    return res({ count: posts.length, posts }, posts.length ? "Newest first; id is what editing, deleting and pinning take." : "The shop has not posted to a Telegram channel yet.", [
+    const posts = rows.slice(0, args.limit ?? 10).map((r) => ({ id: r.id, channel: nameOf.get(r.chatId) ?? r.chatId, kind: r.kind, preview: clip(r.preview, 120), pinned: r.pinned, at: r.publishedAt.toISOString() }));
+    return res({ count: posts.length, ...(older ? { older_posts_exist: true } : {}), posts }, posts.length ? `Newest first; id is what editing, deleting and pinning take.${older ? ` Only the newest ${posts.length} are listed and older ones exist; limit goes up to ${MODEL_ITEMS_MAX}.` : ""}` : "The shop has not posted to a Telegram channel yet.", [
       { kind: "list", title: "Telegram", items: posts.map((p) => ({ title: p.preview || p.kind, sub: `${p.channel} · ${p.at.slice(0, 10)}`, ...(p.pinned ? { badge: "pinned" } : {}) })), href: PAGE },
     ]);
   },
@@ -528,13 +535,14 @@ const get_telegram_profile = defineRead({
     const langs = ["", "ar", "en"] as const;
     const pick = <T,>(per: Record<"" | "ar" | "en", { ok: true; value: T } | { ok: false; code: string; message: string }>, cut: (v: T) => unknown) =>
       Object.fromEntries(langs.map((l) => [l || "default", per[l].ok ? cut(per[l].value) : { error: per[l].code }]));
-    const text = (v: string | null | undefined) => clip(v ?? "", 600);
+    // Whole, with their line breaks: a change writes the complete text back.
+    const text = (v: string | null | undefined) => whole(v);
     const p = r.profile;
     const data = {
       name: pick(p.name, (v) => text(String(v ?? ""))),
       about: pick(p.short, (v) => text(String(v ?? ""))),
       description: pick(p.description, (v) => text(String(v ?? ""))),
-      commands: pick(p.commands, (v) => (v as { command: string; description: string }[]).slice(0, 20).map((c) => ({ command: c.command, description: clip(c.description, 80) }))),
+      commands: pick(p.commands, (v) => (v as { command: string; description: string }[]).slice(0, 20).map((c) => ({ command: c.command, description: whole(c.description) }))),
       menu_button: p.menu.ok ? p.menu.value : { error: p.menu.code },
       bot: atName(gate.store.tgBotUsername),
     };
