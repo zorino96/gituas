@@ -20,6 +20,7 @@ import { getIgCred, V, type IgCred } from "./instagram";
 import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
 import { buildPrivateReply } from "./private-reply";
 import { dmMediaBody, igMediaShareBody, isWindowError, type DmMediaKind } from "./dm-media";
+import { inTurn, isRateLimit, MESSAGE_CALL_MS, nextCursor } from "@/lib/merchant/types";
 
 export interface IgResult<T = unknown> {
   ok: boolean;
@@ -182,45 +183,59 @@ export interface IgConversation {
 
 const REPLY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
+/** One page of DM threads. */
+export type IgConversationPage = IgResult<IgConversation[]> & {
+  /** Where the next page starts; absent at the end. After a rate limit on a thread: this same page again ("" = the first). */
+  next?: string;
+  /** Instagram asked to slow down: the threads it did not give are empty. */
+  rateLimited?: boolean;
+};
+
+type IgMessageRow = { id: string; message?: string; from?: { id: string; username?: string }; created_time?: string };
+const igMessage = (x: IgMessageRow, igUserId: string): IgConversation["messages"][number] => ({ id: x.id, text: x.message, fromBusiness: x.from?.id === igUserId, createdTime: x.created_time });
+
 /**
- * List recent DM threads with their last few messages. Done in two steps —
- * the conversation list, then per-thread messages — because the single-call
- * nested expansion (messages{…} on the conversations edge) is unreliable and
- * 500s on accounts with no/empty threads.
+ * List DM threads with their last few messages, newest first, `limit` a page (`after` is the cursor of a later page). Done in two
+ * steps — the conversation list, then per-thread messages — because the single-call nested expansion (messages{…} on the
+ * conversations edge) is unreliable and 500s on accounts with no/empty threads.
  */
-export async function fetchConversations(tenantId: string, limit = 10): Promise<IgResult<IgConversation[]>> {
-  return withCred(tenantId, async (cred) => {
+export async function fetchConversations(tenantId: string, limit = 20, after?: string): Promise<IgConversationPage> {
+  return withCred<IgConversation[]>(tenantId, async (cred) => {
     const t = encodeURIComponent(cred.token);
     // List only — no field expansion. The `participants` field 500s on the
     // Instagram-Login conversations edge, so we derive the other party from
     // each thread's message `from` instead.
     const listRes = await fetch(
-      `${V}/${cred.igUserId}/conversations?platform=instagram&limit=${limit}&access_token=${t}`,
+      `${V}/${cred.igUserId}/conversations?platform=instagram&limit=${limit}${after ? `&after=${encodeURIComponent(after)}` : ""}&access_token=${t}`,
     );
     const list = await listRes.json();
-    if (!listRes.ok) return fail("IG conversations", listRes.status, list);
+    if (!listRes.ok) {
+      const refused: IgConversationPage = { ...fail("IG conversations", listRes.status, list), rateLimited: isRateLimit(listRes.status, list) };
+      return refused;
+    }
 
-    const convos: IgConversation[] = [];
-    // One messages call per thread, all at once — sequentially this was the
-    // slowest part of every inbox load.
-    const built = await Promise.all(
-      ((list?.data ?? []) as { id: string; updated_time?: string }[]).map(async (c): Promise<IgConversation> => {
+    let rateLimited = false;
+    // The threads are read side by side (one after the other was the slowest part of every inbox load), a few at a time.
+    const convos = await Promise.all(
+      ((list?.data ?? []) as { id: string; updated_time?: string }[]).map((c) => inTurn(cred.igUserId, async (): Promise<IgConversation> => {
         let messages: IgConversation["messages"] = [];
         let participantId: string | undefined;
         let participantName: string | undefined;
         try {
-          const mRes = await fetch(
-            `${V}/${c.id}/messages?fields=id,message,from{id,username},created_time&limit=8&access_token=${t}`,
-          );
-          const m = await mRes.json();
-          if (mRes.ok) {
-            const rows = (m?.data ?? []) as { id: string; message?: string; from?: { id: string; username?: string }; created_time?: string }[];
-            messages = rows
-              .map((x) => ({ id: x.id, text: x.message, fromBusiness: x.from?.id === cred.igUserId, createdTime: x.created_time }))
-              .reverse(); // newest-first → oldest-first
-            const other = rows.find((x) => x.from?.id && x.from.id !== cred.igUserId)?.from;
-            participantId = other?.id;
-            participantName = other?.username;
+          // After a rate limit no further thread is asked for.
+          if (!rateLimited) {
+            const mRes = await fetch(
+              `${V}/${c.id}/messages?fields=id,message,from{id,username},created_time&limit=8&access_token=${t}`,
+              { signal: AbortSignal.timeout(MESSAGE_CALL_MS) },
+            );
+            const m = await mRes.json();
+            if (mRes.ok) {
+              const rows = (m?.data ?? []) as IgMessageRow[];
+              messages = rows.map((x) => igMessage(x, cred.igUserId)).reverse(); // newest-first → oldest-first
+              const other = rows.find((x) => x.from?.id && x.from.id !== cred.igUserId)?.from;
+              participantId = other?.id;
+              participantName = other?.username;
+            } else if (isRateLimit(mRes.status, m)) rateLimited = true;
           }
         } catch {
           /* leave thread without messages/participant */
@@ -233,12 +248,33 @@ export async function fetchConversations(tenantId: string, limit = 10): Promise<
           ? Date.now() - new Date(lastInboundAt).getTime() < REPLY_WINDOW_MS
           : false;
         return { id: c.id, updatedTime: c.updated_time, participantId, participantName, messages, withinWindow, lastInboundAt };
-      }),
+      })),
     );
-    convos.push(...built);
     // Newest threads first so the operator sees (and can reply to) live ones.
     convos.sort((a, b) => new Date(b.updatedTime ?? 0).getTime() - new Date(a.updatedTime ?? 0).getTime());
-    return { ok: true, data: convos };
+    const page: IgConversationPage = { ok: true, data: convos, next: rateLimited ? (after ?? "") : nextCursor(list), rateLimited };
+    return page;
+  });
+}
+
+/**
+ * The older messages of one thread, oldest first. Instagram gives the details of only the 20 newest messages of a thread, so this
+ * is one read of 20 and there is no page after it.
+ */
+export async function fetchThreadMessages(tenantId: string, conversationId: string): Promise<IgResult<IgConversation["messages"]> & { next?: string; rateLimited?: boolean }> {
+  return withCred<IgConversation["messages"]>(tenantId, async (cred) => {
+    const r = await fetch(
+      `${V}/${encodeURIComponent(conversationId)}/messages?fields=id,message,from{id,username},created_time&limit=20&access_token=${encodeURIComponent(cred.token)}`,
+      { signal: AbortSignal.timeout(MESSAGE_CALL_MS) },
+    );
+    const body = await r.json();
+    if (!r.ok) {
+      const refused = { ...fail("IG messages", r.status, body), rateLimited: isRateLimit(r.status, body) };
+      return refused;
+    }
+    // A message Instagram only names (no sender, no time) is one it no longer gives.
+    const rows = ((body?.data ?? []) as IgMessageRow[]).filter((x) => x.from || x.created_time);
+    return { ok: true, data: rows.map((x) => igMessage(x, cred.igUserId)).reverse() };
   });
 }
 

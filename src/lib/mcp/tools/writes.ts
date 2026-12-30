@@ -3,7 +3,8 @@
 // the server action that does it are the chat's, not a copy. What the chat does with a card and a Confirm button is done here by the
 // AI app's own rules: the scope must be granted, the call is checked by the chat tool's card(), the day's fences are taken (limits.ts),
 // the same request_id within 10 minutes gives the first result back instead of doing it twice, the words the owner never typed
-// (links, phone numbers, @handles) are removed, and every call is written to the audit log. Nothing here is destructive, standing
+// (links, phone numbers, @handles: what is saved as their own stays, src/lib/shop/own-links.ts) are removed, a private message that would
+// lose one is not sent, and every call is written to the audit log. Nothing here is destructive, standing
 // or about money: hide_comment, cancel_scheduled_post, autopilot, rules, products, pictures, videos and billing are not offered.
 // TikTok is the one platform that is never posted from here: TikTok's Content Posting rules need the person to see their own account,
 // choose who can watch, see the switches and the commercial-content and music lines, and press Post. A chat cannot show that, so a
@@ -11,7 +12,7 @@
 // YouTube (post_now only) is not a chat tool: it is uploaded through the merchant Publish path (publishForWorkspace), with the title, privacy
 // and made-for-kids answers the AI app must get from the user, kept private while public uploads are coming soon.
 import { z } from "zod";
-import { cleanOutbound, ownerCorpus, stripInvisible } from "@/lib/chat/guard";
+import { cleanOutbound, ownerCorpus } from "@/lib/chat/guard";
 import { ToolRefusal, type ChatAttachment, type ToolCtx, type WriteTool } from "@/lib/chat/types";
 import { WRITE_TOOLS } from "@/lib/chat/tools/writes";
 import { wrapForModel } from "@/lib/chat/wrap";
@@ -30,6 +31,7 @@ import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/type
 import { YT_PRIVACY } from "@/lib/merchant/caption";
 import { watchInDoubt, type DoubtBox } from "@/lib/publishers/facebook";
 import { isSkippedTime, localToUtc, MIN_LEAD_MS, utcToLocal } from "@/lib/merchant/schedule";
+import { ownLinkFacts, ownLinksPage, parseOwnEntry } from "@/lib/shop/own-links";
 import { canUseAssistant } from "@/lib/workspace/roles";
 import { roleMayUse } from "@/lib/workspace/tool-access";
 import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
@@ -56,8 +58,6 @@ const CAROUSEL_MIN = 2;
 const CAROUSEL_MAX = 10;
 /** The argument of the chat's post tools that carries the list of attachment ids of a carousel ("a1", "a2", ... in order). */
 const CHAT_LIST_ARG = "medias";
-/** A field a message is nothing without, by the kind that uses it: when the cleaning takes it, the refusal must say so. */
-const NEEDED_ADDRESS: Record<string, { kind: string; what: string }> = { url: { kind: "cta_url", what: "link" }, contact_phone: { kind: "contact", what: "phone number" } };
 const EXT_TYPE: Record<string, { type: string; kind: "image" | "video" }> = {
   jpg: { type: "image/jpeg", kind: "image" },
   jpeg: { type: "image/jpeg", kind: "image" },
@@ -80,8 +80,16 @@ const refuse = (sentence: string): McpToolResult => ({ text: sentence, isError: 
 
 // --- who is calling -----------------------------------------------------------------------------------------------------------
 
-/** What the owner's own workspace says about itself: a number or handle from it is not a stranger's (as in the chat). */
+/**
+ * What the owner's own workspace says about itself: a number or handle from it is not a stranger's (as in the chat), and neither are
+ * the links, numbers and handles the owner saved or wrote in their shop's texts and rules (whole pieces only).
+ */
 export async function ownerFacts(tenantId: string): Promise<string[]> {
+  const [facts, own] = await Promise.all([shopFacts(tenantId), ownLinkFacts(tenantId)]);
+  return [...facts, ...own];
+}
+
+async function shopFacts(tenantId: string): Promise<string[]> {
   try {
     const [tenant, stores] = await Promise.all([
       db.tenant.findUnique({ where: { id: tenantId }, select: { whatsappNumber: true } }),
@@ -91,6 +99,37 @@ export async function ownerFacts(tenantId: string): Promise<string[]> {
   } catch {
     return [];
   }
+}
+
+// --- what was taken out --------------------------------------------------------------------------------------------------------
+
+/** How many removed pieces one answer names. */
+const NAMED_MAX = 5;
+const RULE_HINT = "A standing rule may carry links too, because the owner confirms its text.";
+
+/** The removed pieces by name (the AI app wrote them itself) and, for each the owner can save, the page with it filled in. */
+function namedPieces(pieces: string[]): { list: string; one: boolean; pages: string } {
+  const named = [...new Set(pieces)].slice(0, NAMED_MAX);
+  // The list takes https only; an address matches with or without it, so the https spelling is the one to save.
+  const pages = named.map((p) => p.replace(/^http:\/\//i, "https://")).filter((p) => parseOwnEntry(p)).map(ownLinksPage);
+  return { list: named.join(", "), one: named.length === 1, pages: pages.join("\n") };
+}
+
+/** A private message that would lose a piece is not sent at all. */
+function notSentSentence(pieces: string[]): string {
+  const { list, one, pages } = namedPieces(pieces);
+  const how = pages
+    ? `If ${one ? "it is" : "they are"} the owner's own, give the user this page to save ${one ? "it" : "them"}, and call again with the same text after they have saved:\n${pages}\nOtherwise write the message without ${one ? "it" : "them"}.`
+    : `Write the message without ${one ? "it" : "them"}.`;
+  return `Nothing was sent: ${list} ${one ? "is" : "are"} not saved as the owner's own, and a private message is never sent with a part cut out.\n${how}\n${RULE_HINT}`;
+}
+
+/** For a post or a public reply, which goes out without the pieces: what they were and where the owner saves them. */
+function removedNote(pieces: string[], sent = true): string {
+  if (!pieces.length) return "";
+  const { list, one, pages } = namedPieces(pieces);
+  const how = pages ? ` If ${one ? "it is" : "they are"} the owner's own, the user can save ${one ? "it" : "them"} here for next time:\n${pages}\n${RULE_HINT}` : "";
+  return `\nNot saved as the owner's own, so removed: ${list}.${how}${sent ? "\nDo not post or send this again unless the user asks." : ""}`;
 }
 
 // --- media --------------------------------------------------------------------------------------------------------------------
@@ -371,6 +410,18 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     return noAccountText({ tenantId: auth.tenantId, userId: auth.userId }, not?.[1]);
   };
 
+  // Read once, and only by a call that carries words.
+  let facts: Promise<string> | undefined;
+  const corpusOf = (): Promise<string> => (facts ??= ownerFacts(auth.tenantId).then((f) => ownerCorpus(f)));
+  // Every piece the guard takes out of this call's words, and those it would take out of a private message.
+  const removed: string[] = [];
+  const cut: string[] = [];
+  /** TikTok and YouTube clean their words themselves (publish-extra.ts): what they take out is noted here, to be named. */
+  const noteRemoved = async (...texts: unknown[]): Promise<void> => {
+    const corpus = await corpusOf();
+    for (const t of texts) if (typeof t === "string") cleanOutbound(t, corpus, removed);
+  };
+
   // A Story (Facebook and Instagram only) is refused up front when it cannot be one: never turned into a normal post, never a platform dropped silently.
   const story = spec.kind === "post" && isStory(args);
   if (story) {
@@ -416,23 +467,25 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   // YouTube is split off too: it is uploaded through the merchant Publish path, after the Facebook / Instagram part, as the same one action.
   let youtube: YouTubePrep | null = null;
   if (spec.name === "post_now" && Array.isArray(args.platforms) && args.platforms.includes("youtube")) {
-    const prep = await prepareYouTube(args, who(c), media.att, ownerCorpus(await ownerFacts(auth.tenantId)));
+    const prep = await prepareYouTube(args, who(c), media.att, await corpusOf());
     if (!prep.ok) return refuse(prep.sentence);
     youtube = prep.prep;
+    await noteRemoved(args.youtube_title, args.caption, ...(Array.isArray(args.youtube_tags) ? args.youtube_tags.map((x) => (typeof x === "string" ? x.replace(/^#+/, "") : x)) : []));
     args = { ...args, platforms: (args.platforms as string[]).filter((p) => p !== "youtube") };
   }
 
   // TikTok is never posted from here: it is split off, and the person gets a link to the page where they post it themselves.
   let tiktok: TikTokPrep | null = null;
   if (spec.kind === "post" && Array.isArray(args.platforms) && args.platforms.includes("tiktok")) {
-    const prep = await prepareTikTok(args, who(c), media.att, ownerCorpus(await ownerFacts(auth.tenantId)), whenIso, carousel ?? undefined);
+    const prep = await prepareTikTok(args, who(c), media.att, await corpusOf(), whenIso, carousel ?? undefined);
     if (!prep.ok) return refuse(prep.sentence);
     tiktok = prep.prep;
+    await noteRemoved(args.caption);
     const rest = (args.platforms as string[]).filter((p) => p !== "tiktok");
     if (rest.length === 0 && !youtube) {
       const made = await tiktokLink(who(c), tiktok);
       if (!made.ok) return done(false, made.sentence, "error");
-      return done(true, `${wrapForModel({ ok: true, tool: spec.name, tiktok: "link made, not posted", ...(carousel ? { carousel: carousel.length } : {}) }, { untrusted: false })}\nTikTok was not posted: the user must open the personal link and press Post.`, undefined, `\n${made.text}`);
+      return done(true, `${wrapForModel({ ok: true, tool: spec.name, tiktok: "link made, not posted", ...(carousel ? { carousel: carousel.length } : {}) }, { untrusted: false })}\nTikTok was not posted: the user must open the personal link and press Post.`, undefined, `${removedNote(removed)}\n${made.text}`);
     }
     args = { ...args, platforms: rest };
   }
@@ -446,15 +499,19 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
     const parsed = spec.chat.schema.safeParse(spec.toChat(args, media.att));
     if (!parsed.success) return refuse("Those arguments do not fit this tool. Check the argument names and values and try again.");
     // Words the owner never typed (links, phone numbers, @handles: a customer's text can smuggle them into a caption) are removed.
-    const corpus = ownerCorpus(await ownerFacts(auth.tenantId));
+    const corpus = await corpusOf();
     const data = { ...(parsed.data as Record<string, unknown>) };
     // For a setting an empty text means "clear it", so one that held only such words must not arrive empty.
     let emptied = false;
-    let lost = "";
     for (const f of spec.chat.textFields ?? []) {
       const before = data[f];
+      // A message to one customer, or the private message of a batch of comment replies.
+      const isPrivate = spec.kind === "message" || f === "privateText";
       const cleaned = (text: string): string => {
-        const after = cleanOutbound(text, corpus);
+        const gone: string[] = [];
+        const after = cleanOutbound(text, corpus, gone);
+        removed.push(...gone);
+        if (isPrivate) cut.push(...gone);
         if (after.replace(/\s+/g, " ") !== text.trim().replace(/\s+/g, " ")) stripped = true;
         if (text.trim() && !after.trim()) emptied = true;
         return after;
@@ -463,18 +520,14 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
         // A text inside a list ("items.*.text"): cleaned wherever it stands.
         const [top, ...path] = f.split(".");
         if (top in data) data[top] = mapPath(data[top], path, cleaned);
-      } else if (typeof before === "string") {
-        const after = cleaned(before);
-        const needed = NEEDED_ADDRESS[f];
-        if (needed && data.kind === needed.kind && after.replace(/\s+/g, " ") !== stripInvisible(before).trim().replace(/\s+/g, " ")) lost = needed.what;
-        data[f] = after;
-      }
+      } else if (typeof before === "string") data[f] = cleaned(before);
       // A list of words (the values of a WhatsApp template) is cleaned value by value.
       else if (Array.isArray(before) && before.every((x) => typeof x === "string")) data[f] = (before as string[]).map(cleaned);
     }
-    if (lost) return refuse(`A ${lost} the owner did not write is removed from what an AI app sends, so nothing was sent. The owner can send it from the Gituas app or from their phone.`);
+    // Refused before a place is taken, and never replayed: the same request_id works once the owner has saved the address.
+    if (cut.length) return done(false, notSentSentence(cut), "refused");
     const clean = stripped ? spec.chat.schema.safeParse(data) : parsed;
-    if (!clean.success || (emptied && spec.kind === "change")) return refuse("Nothing was left of the text after links, phone numbers and @handles were removed. Write it without them.");
+    if (!clean.success || (emptied && spec.kind === "change")) return refuse(`Nothing was left of the text after links, phone numbers and @handles were removed. Write it without them.${removedNote(removed, false)}`);
     // Safety net: if the chat tool's schema drops the list, the post must not go out with only the first file.
     if (carousel) {
       // post_tiktok's chat tool calls its list "media".
@@ -578,7 +631,8 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   // A Facebook video that went out as a Reel is a Reel: never call it a normal video post (it can still be processing for a minute).
   const reelNote = Array.isArray(posts) && posts.some((x) => (x as { reel?: boolean })?.reel) ? "\nThe Facebook video was published as a Facebook Reel (reel: true). Call it a Reel; it can take a minute to show on the Page." : "";
   const ttNote = made ? (made.ok ? "\nTikTok was not posted: the user must open the personal link and press Post." : `\nThe TikTok link could not be made: ${made.sentence}`) : "";
-  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${storyNote}${carouselNote}${processingNote}${reelNote}${warnNote}${note}${ttNote}`, undefined, made?.ok ? `\n${made.text}` : "");
+  // The pieces and the page's address are for the AI app only: the audit log keeps no link of a post.
+  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${storyNote}${carouselNote}${processingNote}${reelNote}${warnNote}${note}${ttNote}`, undefined, `${removedNote(removed)}${made?.ok ? `\n${made.text}` : ""}`);
 }
 
 export function toolFor(spec: Spec): McpToolDef {

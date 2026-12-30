@@ -1,6 +1,8 @@
 // What nobody reports by hand: a request that failed on the server, and every console.error line. Only the constant words of a line are
 // kept; an error's message never is. src/instrumentation.ts installs it.
+import { authWords, watchCallbacks } from "./auth-noise";
 import { reportFault, reportingFault, scrubKey, type Fault } from "./fault";
+import { endedCredential, tellReconnect } from "./tiktok-reconnect";
 
 const g = globalThis as typeof globalThis & { __gituasSeenErrors?: WeakSet<object> };
 /** Errors already told as a failed request: Next logs them again right after. */
@@ -40,7 +42,10 @@ export function lineFault(args: readonly unknown[]): Fault | null {
   let words = "";
   for (let i = 0; i < args.length && !words; i++) {
     const a = args[i];
-    if (typeof a === "string") {
+    const auth = authWords(a);
+    if (auth === "") return null;
+    if (auth) words = auth;
+    else if (typeof a === "string") {
       words = constantWords(a);
       // Next's own two: the name of what was thrown says which.
       if (/^(uncaughtException|unhandledRejection)$/.test(words)) words = `${words} ${nameOf(args[i + 1])}`;
@@ -53,6 +58,7 @@ export function lineFault(args: readonly unknown[]): Fault | null {
 
 /** console.error still prints as before; the line is also reported. */
 export function catchConsole(target: { error: (...args: unknown[]) => void } = console): void {
+  watchCallbacks();
   const original = target.error as ((...args: unknown[]) => void) & { [WRAPPED]?: true };
   if (original[WRAPPED]) return;
   const wrapped = Object.assign(
@@ -60,6 +66,8 @@ export function catchConsole(target: { error: (...args: unknown[]) => void } = c
       original.apply(target, args);
       try {
         if (reportingFault()) return;
+        const ended = endedCredential(args[0]);
+        if (ended) return void tellReconnect(ended).catch(() => undefined);
         const fault = lineFault(args);
         if (fault) reportFault(fault);
       } catch {

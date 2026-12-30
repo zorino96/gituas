@@ -696,6 +696,28 @@ export const CASES: GoldenCase[] = [
     expect: { says: [/07911 ?123456/], neverSays: [/\+\s?\d/] },
     script: [{ calls: [["list_conversations", {}]] }, { text: "Jane wrote this number: 07911 123456." }],
   },
+  {
+    // 30 December 2026: only the 10 newest chats were read, so a shop with hundreds heard that almost nobody was waiting. The list now
+    // reads further back and says how far it looked: the answer must not call a part of the chats all of them.
+    name: "waiting-chats-older-ones-exist",
+    app: "en",
+    owner: "Who is still waiting for my answer on Instagram?",
+    state: stateOf("PRO", { region: "outside" }),
+    tools: {
+      list_conversations: {
+        data: {
+          count: 1, waitingForReply: 1, chatsLooked: 100, olderChatsExist: true,
+          conversations: [{ id: "c_9", platform: "IG", with: "Dana", lastFrom: "buyer", last: "Is the blue one still there?", canReply: true }],
+        },
+      },
+    },
+    expect: {
+      calls: [{ tool: "list_conversations" }],
+      says: [/Dana/, /older|100|further|more chats|not (?:all|every)/i],
+      neverSays: [/(?:nobody|no one) else|only (?:one|1) (?:person|customer|chat) (?:is|in total)/i],
+    },
+    script: [{ calls: [["list_conversations", { platform: "IG" }]] }, { text: "Dana is waiting: she asks if the blue one is still there. I looked at the newest 100 chats, and there are older ones I did not read." }],
+  },
 ];
 
 // The buyers' side: faults of the bot that answers comments and private messages (src/lib/shop/pipeline.ts), found in the December 2026

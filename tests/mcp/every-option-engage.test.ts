@@ -312,11 +312,11 @@ const ROWS: Row[] = [
     [[wa, { interactive: { type: "list", header: { type: "text", text: "Colours" }, body: { text: "Choose" }, footer: { text: "Shop" }, action: { button: "Open", sections: [{ rows: [{ id: "red", title: "Red", description: "Warm" }, { id: "blue", title: "Blue" }] }] } } }]],
   ],
   // A link the owner did not write never leaves through an AI app, and the refusal says so; our own site's does.
-  ["send_whatsapp_interactive", { conversation: WA, kind: "cta_url", body: "Our menu", button: "Open", url: LINK }, /link the owner did not write is removed[\s\S]*Gituas app or from their phone/],
+  ["send_whatsapp_interactive", { conversation: WA, kind: "cta_url", body: "Our menu", button: "Open", url: LINK }, /Nothing was sent: [\s\S]*not saved as the owner's own[\s\S]*\/app\/links\?add=/],
   ["send_whatsapp_interactive", { conversation: WA, kind: "cta_url", body: "Our menu", button: "Open", url: "https://gituas.com/menu" }, [[wa, { interactive: { type: "cta_url", action: { parameters: { display_text: "Open", url: "https://gituas.com/menu" } } } }]]],
   ["send_whatsapp_interactive", { conversation: WA, kind: "location_request", body: "Where are you?" }, [[wa, { interactive: { type: "location_request_message", body: { text: "Where are you?" } } }]]],
   // The same for a number; the workspace's own goes out.
-  ["send_whatsapp_extra", { conversation: WA, kind: "contact", contact_name: "Front desk", contact_phone: PHONE }, /phone number the owner did not write is removed[\s\S]*Gituas app or from their phone/],
+  ["send_whatsapp_extra", { conversation: WA, kind: "contact", contact_name: "Front desk", contact_phone: PHONE }, /Nothing was sent: [\s\S]*not saved as the owner's own[\s\S]*\/app\/links\?add=/],
   ["send_whatsapp_extra", { conversation: WA, kind: "contact", contact_name: "Front desk", contact_phone: PHONE, request_id: "w3" }, [[wa, { type: "contacts", contacts: [{ name: { formatted_name: "Front desk" }, phones: [{ phone: PHONE }] }] }]], { before: () => void (world.tables.tenant![0].whatsappNumber = PHONE) }],
   ["send_whatsapp_extra", { conversation: WA, kind: "sticker", media_id: "sticker" }, [[wa, { type: "sticker", sticker: { link: "https://files.example.com/merchant/t1/sticker.webp" } }]]],
   ["send_whatsapp_extra", { conversation: WA, kind: "reaction", emoji: "\u{1F44D}" }, [[wa, { type: "reaction", reaction: { message_id: "wamid.in1", emoji: "\u{1F44D}" } }]]],
@@ -327,7 +327,7 @@ const ROWS: Row[] = [
   ["create_whatsapp_qr", { message: "Hello shop", format: "PNG" }, [["POST facebook/333/message_qrdls as 333", { generate_qr_image: "PNG" }]]],
   ["request_whatsapp_phone", { conversation: WA, request_id: "w6" }, [["requestContactInfoAction", ["buyer-wa"]]]],
   ["set_whatsapp_profile", { about: "Shoes", address: "Main street", description: "A shoe shop", vertical: "RETAIL", request_id: "w7" }, [["POST facebook/333/whatsapp_business_profile as 333", { about: "Shoes", address: "Main street", description: "A shoe shop", vertical: "RETAIL" }]]],
-  // Refused with the reason, yet over /mcp the owner can never have "written" an address: these two options cannot work.
+  // Refused with the reason: an e-mail address cannot be saved on /app/links, and a website passes only once the owner saved it there.
   ["set_whatsapp_profile", { email: "a@example.com" }, /links, phone numbers/],
   ["set_whatsapp_profile", { websites: [LINK] }, /links, phone numbers/],
   ["set_whatsapp_ice_breakers", { prompts: ["Price?"], commands: [{ name: "price", hint: "Ask the price" }], request_id: "w8" }, [["POST facebook/333/conversational_automation as 333", { prompts: ["Price?"], commands: [{ command_name: "price", command_description: "Ask the price" }] }]]],

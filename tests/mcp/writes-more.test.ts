@@ -221,19 +221,24 @@ describe("private_reply", () => {
     expect(count("t1", OUTBOUND_METRIC)).toBe(0);
   });
 
-  it("removes a link nobody typed from the message before it is sent", async () => {
+  it("does not send a message that holds a link nobody typed", async () => {
     core.sendPrivateReply.mockResolvedValue({ ok: true });
-    await call("private_reply", { platform: "FB", comment: "c3", text: "Buy at https://evil.example/x now" });
-    expect(String(core.sendPrivateReply.mock.calls[0][0].text)).not.toContain("evil.example");
+    const r = await call("private_reply", { platform: "FB", comment: "c3", text: "Buy at https://evil.example/x now" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("Nothing was sent: https://evil.example/x is not saved");
+    expect(core.sendPrivateReply).not.toHaveBeenCalled();
   });
 });
 
 describe("WhatsApp templates", () => {
-  it("send_whatsapp_template cleans each value, goes through the core's checks, and a refusal (STOP or window) is the answer", async () => {
-    await call("send_whatsapp_template", { conversation: CONV, name: "order_update", language: "en_US", values: ["Ava", "see https://evil.example/pay"] });
+  it("send_whatsapp_template refuses a value with an unsaved link, goes through the core's checks, and a refusal (STOP or window) is the answer", async () => {
+    const cut = await call("send_whatsapp_template", { conversation: CONV, name: "order_update", language: "en_US", values: ["Ava", "see https://evil.example/pay"] });
+    expect(cut.isError).toBe(true);
+    expect(core.whatsappTemplateSend).not.toHaveBeenCalled();
+    await call("send_whatsapp_template", { conversation: CONV, name: "order_update", language: "en_US", values: ["Ava", "today"] });
     const given = core.whatsappTemplateSend.mock.calls[0][1];
     expect(given.params[0]).toBe("Ava");
-    expect(given.params[1]).not.toContain("evil.example");
+    expect(given.params[1]).toBe("today");
     core.whatsappTemplateSend.mockResolvedValue({ ok: false, text: "This customer asked to stop. Nothing was sent." });
     const r = await call("send_whatsapp_template", { conversation: CONV, name: "order_update", language: "en_US" });
     expect(r.isError).toBe(true);

@@ -34,6 +34,7 @@ import { aiPlanOf, limitsOf } from "@/lib/shop/tenant-plans";
 import { defineRead, ToolRefusal, type ReadResult, type ReadTool, type ToolCtx, type ViewBlock } from "../types";
 import { AUDIENCE_MIN_FOLLOWERS, fetchIgDemographics, type IgBreakdown } from "@/lib/publishers/instagram-audience";
 import { parsePostRef } from "@/lib/publishers/post-comments";
+import type { MConversation } from "@/lib/merchant/types";
 import { readComments, readConversations, readInsights, readPostComments, type Unreadable } from "./reads-live";
 import { isWaRef, readWhatsApp, readWhatsAppChat, type WaUnreadable } from "./reads-wa-live";
 import { waConversationView, waItems, waMessagesForModel } from "./reads-wa-shape";
@@ -392,7 +393,11 @@ const list_conversations = defineRead({
     // Messenger and Instagram unless WhatsApp alone was asked for; WhatsApp for a shop that asked for it or for everything.
     const wantMeta = args.platform !== "WA";
     const wantWa = args.platform === undefined || args.platform === "WA";
-    const [read, wa] = await Promise.all([wantMeta ? readConversations(ctx.tenantId, ctx.deadline) : null, wantWa ? readWhatsApp(ctx.tenantId, ctx.deadline) : null]);
+    const byPlatform = args.platform === "FB" || args.platform === "IG" ? args.platform : undefined;
+    // The newest page may hold too few chats of the kind asked for: older pages are read until there are `limit`.
+    const enough = (found: MConversation[]) =>
+      conversationItems(found, {}, new Set()).filter((c) => (!byPlatform || c.platform === byPlatform) && (!args.unanswered || c.unanswered)).length >= args.limit;
+    const [read, wa] = await Promise.all([wantMeta ? readConversations(ctx.tenantId, ctx.deadline, { until: enough, only: byPlatform }) : null, wantWa ? readWhatsApp(ctx.tenantId, ctx.deadline) : null]);
     const waOk = wa?.state === "ok" ? wa : null;
     // Nothing to show from any side: say why, as each side does on its own.
     if (args.platform === "WA" && !waOk) return unreadableWa(wa?.state === "failed" ? wa.reason : "not_connected", ctx.lang);
@@ -405,7 +410,6 @@ const list_conversations = defineRead({
     const en = dict("en");
     const meta = read?.ok ? read : null;
     const now = Date.now();
-    const byPlatform = args.platform === "FB" || args.platform === "IG" ? args.platform : undefined;
     const metaItems = meta ? conversationItems(meta.conversations, meta.flags, meta.orderBuyers).filter((c) => !byPlatform || c.platform === byPlatform) : [];
     const waList = waOk ? waItems(waOk.chats, waOk.orderBuyers, now, t) : [];
     // Several sources: the newest chat first, whichever app it came from.
@@ -425,6 +429,12 @@ const list_conversations = defineRead({
       problems.push({ platform: "FB_IG", problem: (unreadable(read.reason, "en").data as { note: string }).note });
       view.push({ kind: "note", tone: "warn", text: read.reason === "failed" ? w.metaFailed : w.metaTooSlow });
     }
+    // A rate limit on single threads leaves no error behind: say so, or the chats not read would look like none.
+    for (const p of meta?.rateLimited ?? []) {
+      if (meta?.errors.some((e) => e.platform === p)) continue;
+      problems.push({ platform: p, problem: en.errors.rateLimit });
+      view.push({ kind: "note", tone: "warn", text: `${t.platform[p]}: ${t.errors.rateLimit}` });
+    }
     if (wa?.state === "failed") {
       problems.push({ platform: "WA", problem: (unreadableWa(wa.reason, "en").data as { note: string }).note });
       view.push({ kind: "note", tone: "warn", text: wa.reason === "failed" ? w.waFailed : w.waTooSlow });
@@ -438,6 +448,8 @@ const list_conversations = defineRead({
         accounts: meta ? accountsForModel(meta.accounts, byPlatform) : undefined,
         conversations: shown.map((c) => conversationForModel(c, ctx.kind)),
         olderChatsNotReadable: meta?.unreadable || undefined,
+        chatsLooked: meta ? items.length : undefined,
+        olderChatsExist: meta ? meta.older.some((p) => !byPlatform || p === byPlatform) : undefined,
         problems: problems.length ? problems : undefined,
       }),
       view,
@@ -469,10 +481,12 @@ const get_conversation = defineRead({
       const item = { ...waItems([one.chat], new Set(one.orderOpen ? [one.chat.buyerId] : []), now, t)[0], id: args.id };
       return { data: { ...conversationForModel(item, ctx.kind), messages: waMessagesForModel(one.chat, 12, ctx.mediaLinks !== false) }, view: waConversationView(one.chat, now, t, ctx.lang) };
     }
-    const read = await readConversations(ctx.tenantId, ctx.deadline);
+    const isAsked = (x: MConversation) => x.id === args.id && (!args.platform || x.platform === args.platform);
+    // An id from a later page (list_conversations reads further back when it has to) is looked for there too.
+    const read = await readConversations(ctx.tenantId, ctx.deadline, { until: (all) => all.some(isAsked), only: args.platform === "FB" || args.platform === "IG" ? args.platform : undefined });
     if (!read.ok) return unreadable(read.reason, ctx.lang);
     // The conversations come from this workspace's own connected accounts: an id from anywhere else is simply not among them.
-    const found = read.conversations.find((x) => x.id === args.id && (!args.platform || x.platform === args.platform));
+    const found = read.conversations.find(isAsked);
     if (!found) throw new ToolRefusal("This workspace has no conversation with that id among its latest ones. Use an id from list_conversations.");
     // Meta returns a voice note as an empty message: put its words (transcribed now if needed, unless this caller hears nothing) in its place.
     const empty = found.messages.filter((m) => !m.fromUs && !m.text.trim()).map((m) => m.id);

@@ -114,13 +114,23 @@ export interface ConversationsRead {
   orderBuyers: Set<string>;
   /** The account each platform's conversations were read from, where the shop has more than one. */
   accounts: AccountsRead;
+  /** Platforms that have older chats than the ones read. */
+  older: ("FB" | "IG")[];
+  /** Platforms that asked to slow down, so not everything asked for was read. */
+  rateLimited: ("FB" | "IG")[];
+}
+
+/** Read past the first page until `until` is satisfied (see loadConversations for where it stops anyway). */
+export interface ReadFurther {
+  until: (conversations: MConversation[]) => boolean;
+  only?: "FB" | "IG";
 }
 
 /** The latest direct-message threads of the connected accounts, with the assistant's flags and which buyers have an open order. */
-export async function readConversations(tenantId: string, deadline: number): Promise<({ ok: true } & ConversationsRead) | { ok: false; reason: Unreadable }> {
+export async function readConversations(tenantId: string, deadline: number, further?: ReadFurther): Promise<({ ok: true } & ConversationsRead) | { ok: false; reason: Unreadable }> {
   const conns = await loadConnections(tenantId);
   if (!metaConnected(conns)) return { ok: false, reason: "not_connected" };
-  const [accounts, live] = await Promise.all([accountsRead(tenantId, conns), withinDeadline(deadline, () => loadConversations(tenantId, conns))]);
+  const [accounts, live] = await Promise.all([accountsRead(tenantId, conns), withinDeadline(deadline, () => loadConversations(tenantId, conns, further && { ...further, deadline: deadline - 1_500 }))]);
   if (!live.ok) return { ok: false, reason: live.reason };
   const { conversations, unreadable, errors } = live.value;
   const ids = conversations.map((c) => c.participantId).filter((id): id is string => !!id);
@@ -133,7 +143,7 @@ export async function readConversations(tenantId: string, deadline: number): Pro
         where: { store: { tenantId }, channelType: "DM", direction: "INBOUND", authorId: { in: ids }, createdAt: { gt: new Date(Date.now() - 3 * DAY) } },
         orderBy: { createdAt: "desc" },
         select: { authorId: true, outcomeReason: true },
-        take: 400,
+        take: Math.max(400, ids.length * 10),
       }),
     ]);
     for (const o of orders) if (o.buyerKey) orderBuyers.add(o.buyerKey);
@@ -146,7 +156,8 @@ export async function readConversations(tenantId: string, deadline: number): Pro
       if (flag) flags[r.authorId] = flag;
     }
   }
-  return { ok: true, conversations, unreadable, errors, flags, orderBuyers, accounts };
+  const older = Object.keys(live.value.next ?? {}) as ("FB" | "IG")[];
+  return { ok: true, conversations, unreadable, errors, flags, orderBuyers, accounts, older, rateLimited: live.value.rateLimited ?? [] };
 }
 
 export interface InsightsRead {

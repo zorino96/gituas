@@ -17,6 +17,7 @@ import { FB_V, loadFbCred, type FbCred } from "./facebook";
 import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
 import { buildPrivateReply, type PrivateReplyInput } from "./private-reply";
 import { dmMediaBody, isWindowError, type DmMediaKind } from "./dm-media";
+import { inTurn, isRateLimit, MESSAGE_CALL_MS, nextCursor } from "@/lib/merchant/types";
 
 export interface FbResult<T = unknown> {
   ok: boolean;
@@ -224,35 +225,52 @@ export interface FbConversation {
   withinWindow: boolean;
 }
 
+/** One page of Messenger threads. */
+export type FbConversationPage = FbResult<FbConversation[]> & {
+  /** Where the next page starts; absent at the end. After a rate limit on a thread: this same page again ("" = the first). */
+  next?: string;
+  /** Meta asked to slow down: the threads it did not give are empty. */
+  rateLimited?: boolean;
+};
+
+type FbMessageRow = { id: string; message?: string; from?: { id?: string; name?: string }; created_time?: string };
+const fbMessage = (x: FbMessageRow, pageId: string): FbConversation["messages"][number] => ({ id: x.id, text: x.message, fromPage: x.from?.id === pageId, createdTime: x.created_time });
+
 /** List recent Messenger threads with their last few messages (two-step, like IG). */
-export async function fetchPageConversations(tenantId: string, limit = 10): Promise<FbResult<FbConversation[]>> {
-  return withCred(tenantId, async (cred) => {
+export async function fetchPageConversations(tenantId: string, limit = 20, after?: string): Promise<FbConversationPage> {
+  return withCred<FbConversation[]>(tenantId, async (cred) => {
     const t = encodeURIComponent(cred.token);
     const listRes = await fetch(
-      `${FB_V}/${cred.pageId}/conversations?platform=messenger&limit=${limit}&access_token=${t}`,
+      `${FB_V}/${cred.pageId}/conversations?platform=messenger&limit=${limit}${after ? `&after=${encodeURIComponent(after)}` : ""}&access_token=${t}`,
     );
     const list = await listRes.json();
-    if (!listRes.ok) return fail("FB conversations", listRes.status, list);
+    if (!listRes.ok) {
+      const refused: FbConversationPage = { ...fail("FB conversations", listRes.status, list), rateLimited: isRateLimit(listRes.status, list) };
+      return refused;
+    }
 
-    // The threads are read side by side, not one after the other: ten serial Graph calls took longer than the chat's card may.
+    let rateLimited = false;
+    // The threads are read side by side, not one after the other (ten serial Graph calls took longer than the chat's card may), a few at a time.
     const convos: FbConversation[] = await Promise.all(
-      ((list?.data ?? []) as { id: string; updated_time?: string }[]).map(async (c): Promise<FbConversation> => {
+      ((list?.data ?? []) as { id: string; updated_time?: string }[]).map((c) => inTurn(cred.pageId, async (): Promise<FbConversation> => {
         let messages: FbConversation["messages"] = [];
         let participantId: string | undefined;
         let participantName: string | undefined;
         try {
-          const mRes = await fetch(
-            `${FB_V}/${c.id}/messages?fields=id,message,from{id,name},created_time&limit=8&access_token=${t}`,
-          );
-          const m = await mRes.json();
-          if (mRes.ok) {
-            const rows = (m?.data ?? []) as { id: string; message?: string; from?: { id?: string; name?: string }; created_time?: string }[];
-            messages = rows
-              .map((x) => ({ id: x.id, text: x.message, fromPage: x.from?.id === cred.pageId, createdTime: x.created_time }))
-              .reverse();
-            const other = rows.find((x) => x.from?.id && x.from.id !== cred.pageId)?.from;
-            participantId = other?.id;
-            participantName = other?.name;
+          // After a rate limit no further thread is asked for.
+          if (!rateLimited) {
+            const mRes = await fetch(
+              `${FB_V}/${c.id}/messages?fields=id,message,from{id,name},created_time&limit=8&access_token=${t}`,
+              { signal: AbortSignal.timeout(MESSAGE_CALL_MS) },
+            );
+            const m = await mRes.json();
+            if (mRes.ok) {
+              const rows = (m?.data ?? []) as FbMessageRow[];
+              messages = rows.map((x) => fbMessage(x, cred.pageId)).reverse();
+              const other = rows.find((x) => x.from?.id && x.from.id !== cred.pageId)?.from;
+              participantId = other?.id;
+              participantName = other?.name;
+            } else if (isRateLimit(mRes.status, m)) rateLimited = true;
           }
         } catch {
           /* leave thread without messages/participant */
@@ -262,10 +280,28 @@ export async function fetchPageConversations(tenantId: string, limit = 10): Prom
           ? Date.now() - new Date(lastInbound.createdTime).getTime() < REPLY_WINDOW_MS
           : false;
         return { id: c.id, updatedTime: c.updated_time, participantId, participantName, messages, withinWindow };
-      }),
+      })),
     );
     convos.sort((a, b) => new Date(b.updatedTime ?? 0).getTime() - new Date(a.updatedTime ?? 0).getTime());
-    return { ok: true, data: convos };
+    const page: FbConversationPage = { ok: true, data: convos, next: rateLimited ? (after ?? "") : nextCursor(list), rateLimited };
+    return page;
+  });
+}
+
+/** The older messages of one thread, oldest first, 20 a page: `after` is the cursor the page before gave, `next` the one for the page after. */
+export async function fetchPageThreadMessages(tenantId: string, conversationId: string, after?: string): Promise<FbResult<FbConversation["messages"]> & { next?: string; rateLimited?: boolean }> {
+  return withCred<FbConversation["messages"]>(tenantId, async (cred) => {
+    const r = await fetch(
+      `${FB_V}/${encodeURIComponent(conversationId)}/messages?fields=id,message,from{id,name},created_time&limit=20${after ? `&after=${encodeURIComponent(after)}` : ""}&access_token=${encodeURIComponent(cred.token)}`,
+      { signal: AbortSignal.timeout(MESSAGE_CALL_MS) },
+    );
+    const body = await r.json();
+    if (!r.ok) {
+      const refused = { ...fail("FB messages", r.status, body), rateLimited: isRateLimit(r.status, body) };
+      return refused;
+    }
+    const page = { ok: true, data: ((body?.data ?? []) as FbMessageRow[]).map((x) => fbMessage(x, cred.pageId)).reverse(), next: nextCursor(body) };
+    return page;
   });
 }
 

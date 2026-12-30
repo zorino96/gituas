@@ -444,11 +444,13 @@ describe("words the owner never typed", () => {
     expect((chat("post_now").execute.mock.calls[0][1] as { caption: string }).caption).toBe("Order on 07701112233 or @myshop");
   });
 
-  it("cleans replies and messages too", async () => {
+  it("cleans replies too, and does not send a private message with a piece cut out", async () => {
     await call("reply_to_comment", { platform: "FB", comment: "c1", text: "Thanks! Message 07501234567 now" });
     expect((chat("reply_to_comment").execute.mock.calls[0][1] as { text: string }).text).not.toMatch(/0750/);
-    await call("send_message", { platform: "FB", conversation: "cv1", text: "Visit www.evil.example today" });
-    expect((chat("send_message").execute.mock.calls[0][1] as { text: string }).text).not.toMatch(/evil/);
+    const r = await call("send_message", { platform: "FB", conversation: "cv1", text: "Visit www.evil.example today" });
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/^Nothing was sent: /);
+    expect(chat("send_message").execute).not.toHaveBeenCalled();
   });
 
   it("a reply that is nothing but a link is refused, nothing is sent", async () => {

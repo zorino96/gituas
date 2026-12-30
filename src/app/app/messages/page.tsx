@@ -1,44 +1,25 @@
-import { ownerFlag } from "@/lib/chat/needs-you";
-import { db } from "@/lib/db";
 import { withAccounts } from "@/lib/oauth/account-scope";
 import { AccountSwitcher } from "../account-switcher";
 import { accountChoiceFrom, currentWorkspace, loadConnections, loadConversations, requireWorkspace } from "../data";
+import { chatMarks } from "./marks";
 import { MessagesClient } from "./messages-client";
 
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ fb?: string; ig?: string }> }) {
   const ws = await requireWorkspace();
   const { choice, lists } = await accountChoiceFrom(ws.id, await searchParams);
-  const { conns, conversations, unreadable, errors } = await withAccounts(choice, async () => {
+  const { conns, conversations, unreadable, errors, next, rateLimited } = await withAccounts(choice, async () => {
     const conns = await loadConnections(ws.id);
     return { conns, ...(await loadConversations(ws.id, conns)) };
   });
-  // Buyers with an open order: their chats go in the Orders tab.
-  const ids = conversations.map((c) => c.participantId).filter((id): id is string => !!id);
-  const orderBuyers = ids.length
-    ? (await db.order.findMany({ where: { tenantId: ws.id, buyerKey: { in: ids }, status: { in: ["NEW", "CONFIRMED"] } }, select: { buyerKey: true } })).map((o) => o.buyerKey!)
-    : [];
-  // Chats whose last message the assistant could not make out, or that it wants the owner to look at.
-  const flags: Record<string, string> = {};
-  if (ids.length) {
-    const rows = await db.conversationMessage.findMany({
-      where: { store: { tenantId: ws.id }, channelType: "DM", direction: "INBOUND", authorId: { in: ids }, createdAt: { gt: new Date(Date.now() - 3 * 86_400_000) } },
-      orderBy: { createdAt: "desc" },
-      select: { authorId: true, outcomeReason: true },
-      take: 400,
-    });
-    const seen = new Set<string>();
-    for (const r of rows) {
-      if (!r.authorId || seen.has(r.authorId)) continue;
-      seen.add(r.authorId);
-      // Only the buyer's latest message counts: once a later one was answered, the chat is out of the pile.
-      const flag = ownerFlag(r.outcomeReason);
-      if (flag) flags[r.authorId] = flag;
-    }
-  }
+  const { orderBuyers, flags } = await chatMarks(ws.id, conversations);
   return (
     <>
     <AccountSwitcher lists={{ FB: lists.META_FACEBOOK, IG: lists.META_INSTAGRAM }} selected={{ FB: conns.META_FACEBOOK.accountId, IG: conns.META_INSTAGRAM.accountId }} />
     <MessagesClient
+      // Another account is another list: what was loaded further back belongs to the one it was read from.
+      key={`${ws.id}:${conns.META_FACEBOOK.accountId}:${conns.META_INSTAGRAM.accountId}`}
+      initialNext={next}
+      initialSlow={rateLimited}
       workspaceId={ws.id}
       accounts={{ FB: conns.META_FACEBOOK.accountId, IG: conns.META_INSTAGRAM.accountId }}
       initial={conversations}

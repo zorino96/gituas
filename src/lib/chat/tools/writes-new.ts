@@ -142,7 +142,8 @@ export async function findComment(ctx: ToolCtx, p: "FB" | "IG", id: string) {
 /** A conversation the shop may still write to: Meta allows a free message only within 24 hours of the customer's last one. */
 export async function findConversation(ctx: ToolCtx, p: "FB" | "IG", id: string) {
   const { scoped, accountId, accountName } = await onePlatform(ctx, p);
-  const { conversations } = await loadConversations(ctx.tenantId, scoped);
+  // list_conversations reads older pages when it has to, so the chat is looked for there too.
+  const { conversations } = await loadConversations(ctx.tenantId, scoped, { until: (all) => all.some((c) => c.platform === p && c.id === id), deadline: ctx.deadline });
   const conv = conversations.find((c) => c.platform === p && c.id === id);
   if (!conv) return refuse(`Conversation "${id}" was not found among the latest ${platformName(p)} conversations. Use an id from list_conversations.`);
   if (!conv.participantId) return refuse(`This conversation has no recipient the shop can write to.`);

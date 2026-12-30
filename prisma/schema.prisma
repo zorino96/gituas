@@ -423,6 +423,8 @@ model Tenant {
   telegramChatId        String?
   /// International digits for wa.me (e.g. 9647501234567), set in the merchant app.
   whatsappNumber        String?
+  /// The owner's own links, phone numbers and @handles (saved on /app/links): an AI app may send these. src/lib/shop/own-links.ts.
+  ownLinks              String[]          @default([])
   /// Always MERCHANT now (the news product is gone); the column stays for the claim flow (kindChosen).
   kind                  TenantKind        @default(MERCHANT)
   kindChosen            Boolean           @default(false)

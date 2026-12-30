@@ -345,7 +345,7 @@ async function facebookConversation(ctx: ToolCtx, id: string) {
   const conns = await loadConnections(ctx.tenantId);
   if (!conns.META_FACEBOOK.connected) return refuse("Facebook is not connected. Ask for a connect link.");
   const scoped = { ...conns, META_INSTAGRAM: { connected: false } } as typeof conns;
-  const { conversations } = await loadConversations(ctx.tenantId, scoped);
+  const { conversations } = await loadConversations(ctx.tenantId, scoped, { until: (all) => all.some((c) => c.platform === "FB" && c.id === id), deadline: ctx.deadline });
   const conv = conversations.find((c) => c.platform === "FB" && c.id === id);
   if (!conv?.participantId) return refuse(`Conversation "${id}" was not found among the latest Messenger conversations. Use an id from list_conversations (platform FB).`);
   return conv;

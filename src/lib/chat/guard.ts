@@ -111,9 +111,64 @@ export function foldForMatch(s: string): string {
   return toWesternDigits(n.length === s.length ? n : s);
 }
 
+// Pieces the owner saved or wrote in their shop's own texts (src/lib/shop/own-links.ts) count only WHOLE: a saved page lets exactly that
+// address out, never a longer look-alike of it, and never a shorter piece of it. They travel inside the corpus between two private-use
+// characters, after the free text, so that everything which takes a corpus reads them.
+const OWN_OPEN = String.fromCharCode(0xe001);
+const OWN_CLOSE = String.fromCharCode(0xe002);
+/** Stands where an own link was while the passes run, so that none of them cuts a part out of it. */
+const HOLE = String.fromCharCode(0xe000);
+const HOLE_FIRST = 0xe100;
+const MARKS = new RegExp(`[${HOLE}-${OWN_CLOSE}]`, "g");
+const OWN_RE = new RegExp(`${OWN_OPEN}([^${OWN_CLOSE}]*)${OWN_CLOSE}`, "g");
+const HELD_RE = new RegExp(`${HOLE}(.)${HOLE}${HOLE}`, "g");
+
+export type OwnKind = "link" | "phone" | "handle";
+
+/** A link as all its spellings share it: no scheme, no "www.", the host in lower case, no one trailing slash. The path keeps its case. */
+export function linkKey(link: string): string {
+  const bare = link.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "");
+  const end = bare.search(/[/?#]/);
+  return end < 0 ? bare.toLowerCase() : bare.slice(0, end).toLowerCase() + bare.slice(end);
+}
+
+const ownKey = (kind: OwnKind, value: string): string =>
+  kind === "link" ? `L${linkKey(value)}` : kind === "phone" ? `P${toWesternDigits(value).replace(/\D/g, "")}` : `H${foldForMatch(value).toLowerCase().replace(/\.+$/, "")}`;
+
+/** One of the owner's own pieces, as an entry of the corpus that matches whole pieces only. */
+export function ownPiece(kind: OwnKind, value: string): string {
+  return `${OWN_OPEN}${ownKey(kind, value).replace(MARKS, "")}${OWN_CLOSE}`;
+}
+
+const isOwnPiece = (s: string): boolean => s.startsWith(OWN_OPEN) && s.endsWith(OWN_CLOSE);
+
+/** What may stand before a link without being a part of it: brackets and quotes. */
+const LINK_OPENERS = /^[(\[{<«“‘"'*]+/u;
+/**
+ * A tail after a link that is no part of the address: emoji, or a zero-width non-joiner and a Kurdish ending. Nothing else may be in it:
+ * a dot of any width, an @ or a Latin letter there would make the whole run another site's address.
+ */
+const LINK_ENDING = new RegExp(`[${String.fromCharCode(0x200c)}\\p{Extended_Pictographic}\\p{Regional_Indicator}][${String.fromCharCode(0x200c, 0x200d)}\\p{Extended_Pictographic}\\p{Regional_Indicator}\\p{Emoji_Modifier}\\p{M}\\p{Script=Arabic}]*$`, "u");
+
+/** Puts every link that is exactly one of the owner's own aside (the whole run between two spaces, never a part of it). */
+function holdOwnLinks(text: string, own: Set<string>, held: string[]): string {
+  return text.replace(/\S+/g, (run) => {
+    const lead = LINK_OPENERS.exec(run)?.[0] ?? "";
+    const rest = run.slice(lead.length).replace(TRAILING, "");
+    // A sign that a browser reads as a letter (a circled M, a trade mark) continues the address: then it is no ending.
+    const tail = LINK_ENDING.exec(rest)?.[0] ?? "";
+    const core = (tail && tail === tail.normalize("NFKC") ? rest.slice(0, -tail.length) : rest).replace(TRAILING, "");
+    if (!core || held.length >= 500 || !own.has(`L${linkKey(core)}`)) return run;
+    held.push(core);
+    return `${lead}${HOLE}${String.fromCharCode(HOLE_FIRST + held.length - 1)}${HOLE}${HOLE}${run.slice(lead.length + core.length)}`;
+  });
+}
+
 /** What the person typed themselves (and facts about their own shop): the only source of a link, number or handle in public text. */
 export function ownerCorpus(texts: string[], extra: string[] = []): string {
-  return foldForMatch(stripInvisible([...texts, ...extra].join("\n"))).toLowerCase();
+  const all = [...texts, ...extra];
+  const free = all.filter((t) => !isOwnPiece(t)).join("\n").replace(MARKS, "");
+  return foldForMatch(stripInvisible(free)).toLowerCase() + all.filter(isOwnPiece).join("");
 }
 
 const digitsOnly = (s: string) => toWesternDigits(s).replace(/\D/g, "");
@@ -136,30 +191,36 @@ function substitute(text: string, re: RegExp, replace: (original: string, folded
  * Free text that a buyer or the public will read, with every link, e-mail address, phone number, @handle and domain removed unless
  * the person typed it themselves (it is in `corpus`) or it is ours. A customer's message that smuggles "call 0750…" or "see
  * evil.example" into what the model writes can then not reach a post or a reply. The rest of the text is left exactly as it was
- * (its own digits and letters included); whitespace left by a removal is folded.
+ * (its own digits and letters included); whitespace left by a removal is folded. Each piece taken out is added to `removed`.
  */
-export function cleanOutbound(text: string, corpus: string): string {
+export function cleanOutbound(text: string, corpus: string, removed?: string[]): string {
+  const own = new Set<string>();
+  const free = corpus.replace(OWN_RE, (_, entry: string) => (own.add(entry), ""));
   // Hidden characters out, and the usual disguises of a dot ("[.]", "(dot)") turned back into one so that the domain is seen.
-  let t = stripInvisible(text).replace(/\s*[\[(]\s*(?:\.|dot)\s*[\])]\s*/gi, ".");
-  const typed = (piece: string) => corpus.includes(foldForMatch(piece).toLowerCase());
+  let t = stripInvisible(text).replace(MARKS, "").replace(/\s*[\[(]\s*(?:\.|dot)\s*[\])]\s*/gi, ".");
+  const held: string[] = [];
+  if (own.size) t = holdOwnLinks(t, own, held);
+  const typed = (piece: string) => free.includes(foldForMatch(piece).toLowerCase());
+  const gone = (piece: string, left = ""): string => (removed?.push(piece.trim()), left);
   t = substitute(t, URL_RE, (orig, found) => {
     const tail = TRAILING.exec(found)?.[0] ?? "";
     const url = tail ? found.slice(0, -tail.length) : found;
-    return OURS.test(url) || typed(url) ? orig : orig.slice(orig.length - tail.length);
+    return OURS.test(url) || typed(url) ? orig : gone(orig.slice(0, orig.length - tail.length), orig.slice(orig.length - tail.length));
   });
-  t = substitute(t, EMAIL_RE, (orig) => (typed(orig) ? orig : ""));
-  t = substitute(t, DOMAIN_RE, (orig) => (typed(orig) ? orig : ""));
-  t = substitute(t, HANDLE_RE, (orig) => (typed(orig) ? orig : ""));
-  const corpusDigits = digitsOnly(corpus);
+  t = substitute(t, EMAIL_RE, (orig) => (typed(orig) ? orig : gone(orig)));
+  t = substitute(t, DOMAIN_RE, (orig) => (typed(orig) ? orig : gone(orig)));
+  t = substitute(t, HANDLE_RE, (orig) => (typed(orig) || own.has(ownKey("handle", orig)) ? orig : gone(orig)));
+  const corpusDigits = digitsOnly(free);
   t = substitute(t, PHONE_RE, (orig, found) => {
     const d = digitsOnly(found);
-    if (corpusDigits.includes(d) || DATE_LIKE.test(found.trim()) || TIME_RANGE.test(found.trim())) return orig;
+    if (corpusDigits.includes(d) || own.has(`P${d}`) || DATE_LIKE.test(found.trim()) || TIME_RANGE.test(found.trim())) return orig;
 
     // A number with a leading 0 or + and at least 7 digits, or any run of 10 digits or more, is a phone number; a price such as
     // 1,250,000 (7 digits, no leading zero) is not.
-    return d.length >= 10 || (d.length >= 7 && /^[+(]?\s*(?:\+|0)/.test(found.trim())) ? "" : orig;
+    return d.length >= 10 || (d.length >= 7 && /^[+(]?\s*(?:\+|0)/.test(found.trim())) ? gone(orig) : orig;
   });
   return t
+    .replace(HELD_RE, (_, i: string) => held[i.charCodeAt(0) - HOLE_FIRST] ?? "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")

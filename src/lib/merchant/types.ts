@@ -53,3 +53,43 @@ export interface MConversation {
   withinWindow: boolean;
   updatedAt?: string;
 }
+
+// ---------- reading conversations page by page (Messenger and Instagram) ----------
+
+/** Message calls running at the same time for one account: Instagram allows only a few calls a second. */
+const MESSAGE_CALLS = 6;
+/** A message call that hangs gives its place back after this long. */
+export const MESSAGE_CALL_MS = 15_000;
+
+const gates = new Map<string, { free: number; queue: (() => void)[] }>();
+
+/** Runs `fn` when one of the account's places is free, whoever else in this process is reading the same account. */
+export async function inTurn<T>(accountId: string, fn: () => Promise<T>): Promise<T> {
+  let g = gates.get(accountId);
+  if (!g) gates.set(accountId, (g = { free: MESSAGE_CALLS, queue: [] }));
+  const gate = g;
+  if (gate.free > 0) gate.free--;
+  else await new Promise<void>((go) => gate.queue.push(go));
+  try {
+    return await fn();
+  } finally {
+    const waiting = gate.queue.shift();
+    if (waiting) waiting();
+    else gate.free++;
+  }
+}
+
+/** Meta's ways of saying "too many calls, wait". */
+export function isRateLimit(status: number, body: unknown): boolean {
+  const code = (body as { error?: { code?: unknown } } | null)?.error?.code;
+  return status === 429 || (typeof code === "number" && [4, 17, 32, 613, 80001, 80002, 80006].includes(code));
+}
+
+/**
+ * Where the next page of a Graph list starts, or undefined at the end. Only the cursor is taken: `paging.next` is a full address
+ * with the access token in it.
+ */
+export function nextCursor(list: unknown): string | undefined {
+  const paging = (list as { paging?: { next?: string; cursors?: { after?: string } } } | null)?.paging;
+  return paging?.next ? paging.cursors?.after : undefined;
+}

@@ -179,10 +179,10 @@ describe("send_whatsapp_interactive over /mcp", () => {
     expect(core.sendWaFreeform).toHaveBeenCalledTimes(1);
   });
 
-  it("a link nobody typed is removed from the message; a link button's address too", async () => {
-    await call("send_whatsapp_interactive", { ...args, body: "Pick, then pay at https://evil.example/pay" });
-    expect(String(core.sendWaFreeform.mock.calls[0][0].body.interactive.body.text)).not.toContain("evil.example");
-    core.sendWaFreeform.mockClear();
+  it("a message with a link nobody typed is not sent; a link button's address neither", async () => {
+    const cut = await call("send_whatsapp_interactive", { ...args, body: "Pick, then pay at https://evil.example/pay" });
+    expect(cut.isError).toBe(true);
+    expect(core.sendWaFreeform).not.toHaveBeenCalled();
     const r = await call("send_whatsapp_interactive", { conversation: CONV, kind: "cta_url", body: "Track it", button: "Track", url: "https://evil.example/pay" });
     expect(r.isError).toBe(true);
     expect(core.sendWaFreeform).not.toHaveBeenCalled();

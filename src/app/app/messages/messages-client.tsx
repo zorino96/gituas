@@ -1,20 +1,37 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, RefreshCw } from "lucide-react";
 
 import type { MConversation, Platform } from "@/lib/merchant/types";
 import { useLang, useT } from "@/lib/i18n/client";
+import { INBOX_MORE_WORDS } from "@/lib/i18n/inbox-more-words";
 import { sendMessageAction } from "../actions";
 import { sendMessageMediaAction } from "./media-action";
 import { MediaBar, type DmAttachment } from "./media-bar";
+import { chatKey, isLocal, mergeConversations, mergeMessages } from "./merge";
+import { moreConversationsAction, olderMessagesAction } from "./more-action";
 import { dmMediaCopy } from "@/lib/i18n/dm-media";
 import { ReplyComposer } from "../reply-composer";
 import { pickedReplies, QuickRepliesBar } from "./quick-replies-bar";
 import type { ReplyKind } from "@/lib/shop/quick-replies";
 import { ago, friendlyError, num } from "../format";
+
+type Cursors = Partial<Record<Platform, string>>;
+/** "Bring all" stops by itself here. */
+const BRING_ALL_MAX = 300;
+/** Messages the first read gives a chat: with fewer there is nothing older. */
+const FIRST_MESSAGES = 8;
+
+/** By participant id: an open order, and why the assistant left the chat to the owner. */
+type Marks = Record<string, { order: boolean; flag?: string }>;
+function marksOf(chats: MConversation[], orderBuyers?: string[], flags?: Record<string, string>): Marks {
+  const out: Marks = {};
+  for (const { participantId: id } of chats) if (id) out[id] = { order: !!orderBuyers?.includes(id), flag: flags?.[id] };
+  return out;
+}
 
 export function MessagesClient({
   initial,
@@ -26,6 +43,8 @@ export function MessagesClient({
   orderBuyers,
   flags,
   workspaceId,
+  initialNext,
+  initialSlow,
 }: {
   initial: MConversation[];
   /** The workspace, for uploading a picture or video into a chat. Without it the picture button is not shown. */
@@ -40,6 +59,10 @@ export function MessagesClient({
   connected: Record<Platform, boolean>;
   /** The Page / Instagram account shown, so messages go out as that account. */
   accounts?: Partial<Record<Platform, string | undefined>>;
+  /** Per platform, where the page after `initial` starts; a platform not named has no more. */
+  initialNext?: Cursors;
+  /** Platforms that asked to slow down while `initial` was read. */
+  initialSlow?: Platform[];
 }) {
   const router = useRouter();
   const t = useT();
@@ -53,14 +76,104 @@ export function MessagesClient({
   const [refreshing, startRefresh] = useTransition();
   const [waUrl, setWaUrl] = useState<string | null>(null);
 
-  useEffect(() => setConvs(initial), [initial]);
   useEffect(() => setWaUrl(whatsappPath ? `${window.location.origin}${whatsappPath}` : null), [whatsappPath]);
+
+  // Reading further back. `paged` holds the cursor of every platform read past its first page; the others follow the newest first page.
+  const words = INBOX_MORE_WORDS[lang];
+  const [paged, setPaged] = useState<Partial<Record<Platform, string | null>>>({});
+  const next: Cursors = {};
+  for (const p of ["FB", "IG"] as const) {
+    const cursor = p in paged ? paged[p] : initialNext?.[p];
+    if (typeof cursor === "string") next[p] = cursor;
+  }
+  const hasMore = Object.keys(next).length > 0;
+  const [busy, setBusy] = useState<"more" | "all" | null>(null);
+  const [stopping, setStopping] = useState(false);
+  const stopped = useRef(false);
+  const [slow, setSlow] = useState<Platform[] | null>(null);
+  const [moreErrors, setMoreErrors] = useState<string[]>([]);
+  const [ceiling, setCeiling] = useState(false);
+  // Every chat's marks as last read, so a chat a refresh pushes off the first page keeps them. And the later pages' hidden-chat count.
+  const [marks, setMarks] = useState(() => marksOf(initial, orderBuyers, flags));
+  // A refresh reads the first page again (taken in while rendering, React's way for a changed prop): what was loaded further back stays.
+  const [taken, setTaken] = useState(initial);
+  if (taken !== initial) {
+    setTaken(initial);
+    setSlow(null);
+    setMoreErrors([]);
+    setConvs((shown) => mergeConversations(shown, initial));
+    setMarks((v) => ({ ...v, ...marksOf(initial, orderBuyers, flags) }));
+  }
+  const [laterUnreadable, setLaterUnreadable] = useState(0);
+  const [older, setOlder] = useState<Record<string, { after?: string; done?: boolean; busy?: boolean; error?: string }>>({});
+  useEffect(() => () => void (stopped.current = true), []);
+
+  async function loadMore(all: boolean) {
+    if (busy) return;
+    setBusy(all ? "all" : "more");
+    setStopping(false);
+    setSlow([]);
+    setMoreErrors([]);
+    setCeiling(false);
+    stopped.current = false;
+    let cursors = next;
+    let list = convs;
+    try {
+      // The round limit ends a platform that keeps giving empty pages.
+      for (let round = 0; round < 60; round++) {
+        const r = await moreConversationsAction(cursors, accounts ?? {});
+        if (!r.ok) {
+          setMoreErrors([r.error]);
+          break;
+        }
+        list = mergeConversations(list, r.conversations);
+        setConvs((shown) => mergeConversations(shown, r.conversations));
+        setMarks((v) => ({ ...v, ...marksOf(r.conversations, r.orderBuyers, r.flags) }));
+        setLaterUnreadable((v) => v + r.unreadable);
+        const read: Partial<Record<Platform, string | null>> = {};
+        const rest: Cursors = {};
+        for (const p of Object.keys(cursors) as Platform[]) {
+          const cursor = r.next[p];
+          if (cursor !== undefined) rest[p] = cursor;
+          // A page that was refused is asked for again, so that platform has not moved on.
+          if (!r.rateLimited.includes(p) && !r.errors.some((e) => e.platform === p)) read[p] = cursor ?? null;
+        }
+        cursors = rest;
+        setPaged((v) => ({ ...v, ...read }));
+        // A platform with an error line of its own needs no second note.
+        setSlow(r.rateLimited.filter((p) => !r.errors.some((e) => e.platform === p)));
+        setMoreErrors(r.errors.map((e) => `${t.platform[e.platform]}: ${e.message}`));
+        if (!all || stopped.current || r.rateLimited.length || r.errors.length || !Object.keys(cursors).length) break;
+        if (list.length >= BRING_ALL_MAX) {
+          setCeiling(true);
+          break;
+        }
+      }
+    } catch {
+      setMoreErrors([words.failed]);
+    }
+    setBusy(null);
+  }
+
+  async function loadOlder(c: MConversation) {
+    const k = chatKey(c);
+    if (older[k]?.busy) return;
+    const at = older[k]?.after;
+    setOlder((v) => ({ ...v, [k]: { after: at, busy: true } }));
+    const r = await olderMessagesAction(c.platform, c.id, at, accounts ?? {}).catch(() => ({ ok: false as const, error: words.failed, rateLimited: false }));
+    if (!r.ok) {
+      setOlder((v) => ({ ...v, [k]: { after: at, error: r.rateLimited ? words.slowDown(t.platform[c.platform]) : r.error } }));
+      return;
+    }
+    setConvs((shown) => shown.map((x) => (chatKey(x) === k ? { ...x, messages: mergeMessages(r.messages, x.messages) } : x)));
+    setOlder((v) => ({ ...v, [k]: { after: r.next, done: r.next === undefined } }));
+  }
 
   const open = convs.find((c) => c.id === openId) ?? null;
   const [tab, setTab] = useState<"all" | "orders" | "needs" | "unclear">("all");
-  const flagOf = (c: MConversation) => (c.participantId ? flags?.[c.participantId] : undefined);
+  const flagOf = (c: MConversation) => (c.participantId ? marks[c.participantId]?.flag : undefined);
   const isUnclear = (c: MConversation) => flagOf(c) === "unclear";
-  const isOrder = (c: MConversation) => !!c.participantId && !!orderBuyers?.includes(c.participantId);
+  const isOrder = (c: MConversation) => !!c.participantId && !!marks[c.participantId]?.order;
   const isWaiting = (c: MConversation) => c.withinWindow && c.messages.length > 0 && !c.messages[c.messages.length - 1].fromUs;
   const waiting = convs.filter(isWaiting).length;
   const unclear = convs.filter(isUnclear).length;
@@ -81,6 +194,18 @@ export function MessagesClient({
         </div>
 
         <div className="gm-card">
+          {older[chatKey(open)]?.done ? (
+            <p className="gm-hint">{words.noOlder(t.platform[open.platform])}</p>
+          ) : (
+            open.messages.filter((m) => !isLocal(m)).length >= FIRST_MESSAGES && (
+              <>
+                <button type="button" className="gm-btn quiet small" onClick={() => loadOlder(open)} disabled={older[chatKey(open)]?.busy}>
+                  {older[chatKey(open)]?.busy ? words.loading : words.older}
+                </button>
+                {older[chatKey(open)]?.error && <p className="gm-note warn">{older[chatKey(open)]?.error}</p>}
+              </>
+            )
+          )}
           {open.messages.length === 0 && <p className="gm-sub">{t.messages.noMessages}</p>}
           {open.messages.map((m) => (
             <div key={m.id} className={`gm-bubble ${m.fromUs ? "us" : "them"}`} dir="auto">
@@ -161,9 +286,9 @@ export function MessagesClient({
         </p>
       ))}
 
-      {unreadable > 0 && (
+      {unreadable + laterUnreadable > 0 && (
         <p className="gm-hint" style={{ marginBottom: 10 }}>
-          {t.messages.unreadable(unreadable)}
+          {t.messages.unreadable(unreadable + laterUnreadable)}
         </p>
       )}
       {orderBuyers && convs.length > 0 && (
@@ -206,6 +331,46 @@ export function MessagesClient({
           })}
         </div>
       )}
+
+      {/* Under the list in every tab: an older waiting chat is found by reading further back. */}
+      <div style={{ marginTop: 14 }} aria-live="polite">
+        {(slow ?? (initialSlow ?? []).filter((p) => !errors.some((e) => e.platform === p))).map((p) => (
+          <p key={p} className="gm-note warn" style={{ marginBottom: 10 }}>
+            {words.slowDown(t.platform[p])}
+          </p>
+        ))}
+        {moreErrors.map((message) => (
+          <p key={message} className="gm-note warn" style={{ marginBottom: 10 }}>
+            {message}
+          </p>
+        ))}
+        {busy === "all" && (
+          <div className="gm-row" style={{ gap: 8 }}>
+            <span className="gm-hint">{words.bringing(num(convs.length))}</span>
+            <button type="button" className="gm-btn quiet small" onClick={() => { stopped.current = true; setStopping(true); }} disabled={stopping}>
+              {words.stop}
+            </button>
+          </div>
+        )}
+        {busy !== "all" && hasMore && (
+          <>
+            <p className="gm-hint" style={{ marginBottom: 8 }}>
+              {ceiling ? words.atCeiling(num(convs.length)) : words.loaded(num(convs.length))}
+            </p>
+            <div className="gm-row" style={{ gap: 8 }}>
+              <button type="button" className="gm-btn quiet small" onClick={() => loadMore(false)} disabled={!!busy}>
+                {busy === "more" ? words.loading : words.showMore}
+              </button>
+              {convs.length < BRING_ALL_MAX && (
+                <button type="button" className="gm-btn quiet small" onClick={() => loadMore(true)} disabled={!!busy}>
+                  {words.bringAll}
+                </button>
+              )}
+            </div>
+          </>
+        )}
+        {!busy && !hasMore && errors.length === 0 && convs.length > 0 && <p className="gm-hint">{words.allShown(num(convs.length))}</p>}
+      </div>
     </div>
   );
 }

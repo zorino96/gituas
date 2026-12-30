@@ -12,20 +12,22 @@ import { pickWorkspace } from "@/lib/workspace/pick";
 
 import type { Role } from "@/lib/workspace/roles";
 import { newestFirst, unexpired, usableOrRefreshable } from "@/lib/oauth/pick";
-import { fetchComments, fetchConversations, fetchMedia, fetchUserInsights } from "@/lib/publishers/instagram-engage";
+import { fetchComments, fetchConversations, fetchMedia, fetchThreadMessages, fetchUserInsights } from "@/lib/publishers/instagram-engage";
 import {
   fetchPageCommentThreads,
   fetchPageConversations,
   fetchPagePosts,
   fetchPageProfile,
   fetchPageStats,
+  fetchPageThreadMessages,
   type FbPageStats,
 } from "@/lib/publishers/facebook-engage";
 import { fetchChannelStats, fetchRecentVideos } from "@/lib/publishers/youtube-engage";
 import { fromFb, fromIg } from "@/lib/merchant/normalize";
 import { touchActive } from "@/lib/workspace/team-active";
 import { youtubeBlock, type YouTubeBlock } from "@/lib/merchant/youtube-insights";
-import type { MConversation, MPost } from "@/lib/merchant/types";
+import type { MConversation, MMessage, MPost, Platform } from "@/lib/merchant/types";
+import { withinDeadline } from "@/lib/chat/tools/reads-shared";
 
 export type Kind = "MERCHANT";
 
@@ -316,13 +318,31 @@ export interface ConversationsResult {
   /** Threads the platform listed but would not return messages for — usually old ones. */
   unreadable: number;
   errors: { platform: "FB" | "IG"; message: string }[];
+  /** Per platform: where its next page starts ("" = the first page again). A platform not named has no further page to read. */
+  next?: Partial<Record<Platform, string>>;
+  /** Platforms that asked to slow down: what they did give is in `conversations`, and `next` asks for the same page again. */
+  rateLimited?: Platform[];
 }
+
+export interface ConversationPages {
+  /** A later page: only the platforms named are read, each from its cursor. Without it: the first page of every connected one. */
+  after?: Partial<Record<Platform, string>>;
+  /** Read on, page by page, until this says there is enough (or the end, 100 chats, a refusal, or the deadline is near). */
+  until?: (conversations: MConversation[]) => boolean;
+  /** With `until`: the one platform to read on. */
+  only?: Platform;
+  deadline?: number;
+}
+
+/** Chats on one page of one platform, and the most chats one `until` read goes through. */
+const CHAT_PAGE = 20;
+const CHATS_MAX = 100;
 
 /**
  * Meta lists a buyer's voice note with no text; the words Gituas heard (stored on the same message
  * id, see src/lib/shop/voice-note.ts) are shown instead, marked with a microphone.
  */
-async function fillVoiceNotes(tenantId: string, conversations: MConversation[]): Promise<void> {
+async function fillVoiceNotes(tenantId: string, conversations: Pick<MConversation, "messages">[]): Promise<void> {
   const blank = conversations.flatMap((c) => c.messages.filter((m) => !m.fromUs && !m.text && m.id));
   if (!blank.length) return;
   const rows = await db.conversationMessage.findMany({
@@ -336,12 +356,24 @@ async function fillVoiceNotes(tenantId: string, conversations: MConversation[]):
   }
 }
 
-export async function loadConversations(tenantId: string, conns: Connections): Promise<ConversationsResult> {
+type ConversationsPage = Required<ConversationsResult>;
+
+async function conversationPage(tenantId: string, conns: Connections, after?: ConversationPages["after"], limit = CHAT_PAGE): Promise<ConversationsPage> {
   const errors: ConversationsResult["errors"] = [];
+  const wanted = (p: Platform, connected: boolean) => connected && (!after || after[p] !== undefined);
   const [ig, fb] = await Promise.all([
-    conns.META_INSTAGRAM.connected ? fetchConversations(tenantId) : Promise.resolve(null),
-    conns.META_FACEBOOK.connected ? fetchPageConversations(tenantId) : Promise.resolve(null),
+    wanted("IG", conns.META_INSTAGRAM.connected) ? fetchConversations(tenantId, limit, after?.IG || undefined) : Promise.resolve(null),
+    wanted("FB", conns.META_FACEBOOK.connected) ? fetchPageConversations(tenantId, limit, after?.FB || undefined) : Promise.resolve(null),
   ]);
+  const next: ConversationsPage["next"] = {};
+  const rateLimited: Platform[] = [];
+  for (const [platform, r] of [["IG", ig], ["FB", fb]] as const) {
+    if (!r) continue;
+    if (r.rateLimited) rateLimited.push(platform);
+    // A later page that failed, or any page refused for going too fast, can be asked for again.
+    const cursor = r.ok ? r.next : r.rateLimited ? (after?.[platform] ?? "") : after?.[platform];
+    if (cursor !== undefined) next[platform] = cursor;
+  }
   const out: MConversation[] = [];
   if (ig && !ig.ok) errors.push({ platform: "IG", message: ig.error ?? "Instagram failed" });
   for (const c of ig?.data ?? []) {
@@ -369,8 +401,56 @@ export async function loadConversations(tenantId: string, conns: Connections): P
   }
   out.sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
   await fillVoiceNotes(tenantId, out);
-  const readable = out.filter((c) => c.messages.length > 0 || c.participantId);
-  return { conversations: readable, unreadable: out.length - readable.length, errors };
+  const shows = (c: MConversation) => c.messages.length > 0 || !!c.participantId;
+  const readable = out.filter(shows);
+  // A thread left unread because of a rate limit comes again with its page: it is not one the platform will not show.
+  const unreadable = out.filter((c) => !shows(c) && !rateLimited.includes(c.platform)).length;
+  return { conversations: readable, unreadable, errors, next, rateLimited };
+}
+
+/**
+ * The connected accounts' direct-message threads, newest first: one page (20 a platform), or with `until` as many as it takes.
+ * A later page is only ever read with the account that gave its cursor (the caller runs inside the same account choice).
+ */
+export async function loadConversations(tenantId: string, conns: Connections, pages: ConversationPages = {}): Promise<ConversationsResult> {
+  const all = await conversationPage(tenantId, conns, pages.after);
+  const { until } = pages;
+  if (!until) return all;
+  const deadline = pages.deadline ?? Date.now() + 20_000;
+  // Counted too: a platform that keeps giving empty or repeated pages must not be asked until the deadline.
+  for (let round = 0; round < 10 && !all.rateLimited.length && !until(all.conversations); round++) {
+    const after = Object.fromEntries(Object.entries(all.next).filter(([p]) => !pages.only || p === pages.only)) as NonNullable<ConversationPages["after"]>;
+    const asked = Object.keys(after) as Platform[];
+    const limit = Math.min(CHAT_PAGE, Math.floor((CHATS_MAX - all.conversations.length - all.unreadable) / (asked.length || 1)));
+    if (!asked.length || limit < 1) break;
+    // Each further page is held to the deadline on its own, so a slow one never costs the chats already read.
+    const more = await withinDeadline(deadline, () => conversationPage(tenantId, conns, after, limit), { minMs: 3_000 });
+    if (!more.ok) break;
+    const page = more.value;
+    const have = new Set(all.conversations.map((c) => `${c.platform}:${c.id}`));
+    all.conversations.push(...page.conversations.filter((c) => !have.has(`${c.platform}:${c.id}`)));
+    all.unreadable += page.unreadable;
+    all.errors.push(...page.errors);
+    all.rateLimited.push(...page.rateLimited);
+    for (const p of asked) {
+      if (page.next[p] === undefined) delete all.next[p];
+      else all.next[p] = page.next[p];
+    }
+    if (page.errors.length) break;
+  }
+  all.conversations.sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
+  return all;
+}
+
+export type OlderMessages = { ok: true; messages: MMessage[]; next?: string } | { ok: false; error: string; rateLimited: boolean };
+
+/** The older messages of one thread of the account in use, oldest first (Instagram: its 20 newest, then nothing more). */
+export async function loadOlderMessages(tenantId: string, platform: Platform, conversationId: string, after?: string): Promise<OlderMessages> {
+  const r = platform === "IG" ? await fetchThreadMessages(tenantId, conversationId) : await fetchPageThreadMessages(tenantId, conversationId, after);
+  if (!r.ok) return { ok: false, error: r.error ?? "failed", rateLimited: !!r.rateLimited };
+  const messages = (r.data ?? []).map((m) => ({ id: m.id, text: m.text ?? "", fromUs: "fromPage" in m ? m.fromPage : m.fromBusiness, createdAt: m.createdTime }));
+  await fillVoiceNotes(tenantId, [{ messages }]);
+  return { ok: true, messages, next: r.next };
 }
 
 export interface InsightsResult {

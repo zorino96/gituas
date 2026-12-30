@@ -1,6 +1,9 @@
+import Link from "next/link";
+
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { getLang } from "@/lib/i18n";
+import { OWN_LINKS_WORDS } from "@/lib/i18n/own-links-words";
 import { requireWorkspace } from "../data";
 import { loadAccountsBlock } from "./accounts-data";
 import { loadMcpCard } from "./mcp-card-data";
@@ -73,27 +76,30 @@ export default async function SettingsPage({
   const partners = await isPlatformOwnerUser(session?.user?.id);
 
   return (
-    <SettingsClient
-      mcp={mcp}
-      zone={zone}
-      igProfile={igProfile}
-      redeem={redeem}
-      partners={partners}
-      team={team ? { view: team, workspaceName: ws.name } : null}
-      staff={!can(ws.role, "configure")}
-      canBill={can(ws.role, "billing")}
-      chat={chat}
-      setupPending={setupPending}
-      setupStores={setupStores.map((s) => ({ id: s.id, name: s.name || (s.igUsername ? `@${s.igUsername}` : "") }))}
-      slug={ws.slug}
-      whatsappNumber={ws.whatsappNumber}
-      outside={ws.region === "outside"}
-      waNumber={waNumber}
-      telegram={telegram}
-      connected={sp.connected}
-      connectError={sp.error}
-      account={{ email: me?.email ?? null, hasPassword: !!me?.passwordHash }}
-      connections={connections}
-    />
+    <>
+      <SettingsClient
+        mcp={mcp}
+        zone={zone}
+        igProfile={igProfile}
+        redeem={redeem}
+        partners={partners}
+        team={team ? { view: team, workspaceName: ws.name } : null}
+        staff={!can(ws.role, "configure")}
+        canBill={can(ws.role, "billing")}
+        chat={chat}
+        setupPending={setupPending}
+        setupStores={setupStores.map((s) => ({ id: s.id, name: s.name || (s.igUsername ? `@${s.igUsername}` : "") }))}
+        slug={ws.slug}
+        whatsappNumber={ws.whatsappNumber}
+        outside={ws.region === "outside"}
+        waNumber={waNumber}
+        telegram={telegram}
+        connected={sp.connected}
+        connectError={sp.error}
+        account={{ email: me?.email ?? null, hasPassword: !!me?.passwordHash }}
+        connections={connections}
+      />
+      {ws.kind === "MERCHANT" && can(ws.role, "configure") && <p className="gm-narrow" style={{ marginTop: 24 }}><Link href="/app/links" className="gm-link">{OWN_LINKS_WORDS[lang].title}</Link></p>}
+    </>
   );
 }
