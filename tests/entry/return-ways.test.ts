@@ -70,7 +70,7 @@ import { SignInStep } from "@/app/mcp-oauth/authorize/sign-in-step";
 import { continueConnectAction } from "@/app/mcp-link/connect/actions";
 import ConnectLinkPage from "@/app/mcp-link/connect/page";
 import { signupAction } from "@/app/signup/actions";
-import { mcpIncludedIn } from "@/lib/billing/mcp-included";
+import { mcpBlocked, mcpIncludedIn } from "@/lib/billing/mcp-included";
 import { LangProvider } from "@/lib/i18n/client";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 
@@ -160,6 +160,11 @@ describe("MCP Unlimited inside PRO or MAX (E11)", () => {
     expect(await mcpIncludedIn("t1")).toBeNull();
     h.plan = { gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() + 20 * day) };
     expect(await mcpIncludedIn("t1")).toMatchObject({ plan: "PRO", endsSoon: false });
+    // Told, but not stopped, until the platform owner decides.
+    expect(mcpBlocked({ endsSoon: false })).toBe(false);
+    vi.stubEnv("MCP_INCLUDED_BLOCK", "1");
+    expect([mcpBlocked({ endsSoon: false }), mcpBlocked({ endsSoon: true }), mcpBlocked(null)]).toEqual([true, false, false]);
+    vi.unstubAllEnvs();
     h.plan = { gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() + day) };
     expect(await mcpIncludedIn("t1")).toMatchObject({ endsSoon: true });
     h.plan = { gituasPlan: "BASIC", gituasPaidUntil: new Date(Date.now() + 20 * day) };

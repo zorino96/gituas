@@ -21,3 +21,9 @@ export async function mcpIncludedIn(tenantId: string, now: Date = new Date()): P
     return null;
   }
 }
+
+/**
+ * Whether that plan stops the purchase. Off until the platform owner decides (MCP_INCLUDED_BLOCK=1): until then the person is
+ * told, and may still pay.
+ */
+export const mcpBlocked = (has: { endsSoon: boolean } | null): boolean => process.env.MCP_INCLUDED_BLOCK === "1" && !!has && !has.endsSoon;

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Audit 2026-12-30, second part (bg-1, bg-9, E3): one refused Meta side does not stop the daily post; a reconnect clears its own
 // side only; what waited is heard and taken up; a dead WhatsApp or Telegram token pushes once; failed notification
@@ -111,6 +111,7 @@ describe("connecting again", () => {
   });
 
   it("takes up the restored side while the other still waits, and hears its voice note first", async () => {
+    vi.stubEnv("LATE_ANSWERS", "1");
     const order: string[] = [];
     h.hear.mockImplementation(async () => void order.push("heard"));
     h.process.mockImplementation(async () => void order.push("answered"));
@@ -237,3 +238,5 @@ describe("what the screens promise about a refused side", () => {
     expect(BOT_FIX.en.webhooksHint).not.toContain("by itself");
   });
 });
+
+afterEach(() => vi.unstubAllEnvs());

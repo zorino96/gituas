@@ -17,7 +17,7 @@ import { checkoutPrice, formatUsdFixed, mcpPlanOf, planLabel, TOPUP_USD, usdPric
 import { closeCreditPaid, refillQuotas } from "./refill";
 import { topUpWallet } from "@/lib/studio/wallet";
 import { createLink, getLink, invalidateIfPending, PAID_STATUS, waylConfigured, waylEnv } from "./wayl";
-import { mcpIncludedIn } from "./mcp-included";
+import { mcpBlocked, mcpIncludedIn } from "./mcp-included";
 import { effectOn, keepsCalendar, newPeriodEnd, runningPeriod, whatPayingDoes } from "./what-paying-does";
 
 const DAY = 86_400_000;
@@ -76,7 +76,7 @@ export async function startCheckout(i: {
   }
   if (i.product === "MCP") {
     const has = await mcpIncludedIn(i.tenantId);
-    if (has && !has.endsSoon) return { ok: false, error: ENTRY_WORDS[i.lang ?? "ckb"].mcpIncluded(planLabel(has.plan, i.lang ?? "ckb"), kuDate(has.until.toISOString(), dict(i.lang ?? "ckb"))) };
+    if (has && mcpBlocked(has)) return { ok: false, error: ENTRY_WORDS[i.lang ?? "ckb"].mcpIncluded(planLabel(has.plan, i.lang ?? "ckb"), kuDate(has.until.toISOString(), dict(i.lang ?? "ckb"))) };
   }
   {
     const storeId = i.product === "SHOP" ? i.storeId : null;

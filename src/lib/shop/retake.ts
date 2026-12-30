@@ -138,6 +138,19 @@ async function takeUp(row: Row, keep: boolean): Promise<boolean> {
   return true;
 }
 
+/**
+ * Whether the bot itself answers, after a reconnect, what came in meanwhile. Off until the platform owner decides
+ * (LATE_ANSWERS=1): until then those messages are handed to the shop ("needs you"), and nothing late goes out by itself.
+ */
+const answersLate = () => process.env.LATE_ANSWERS === "1";
+
+/** One message of the time without a connection: to the shop, unless it was answered already. */
+async function handOver(row: Row): Promise<boolean> {
+  if (await settled(row)) return false;
+  await leave(row, "FLAGGED", "needs_you");
+  return true;
+}
+
 /** What came in while a connection was refused, oldest first. */
 export async function retakePaused(now: Date = new Date(), limit = PER_RUN): Promise<number> {
   await healMarks();
@@ -182,7 +195,7 @@ export async function retakePaused(now: Date = new Date(), limit = PER_RUN): Pro
       // Still no working connection for this platform: it waits (for 24 hours at most).
       const key = `${row.store!.id}:${row.platform}`;
       if (!live.has(key)) live.set(key, !!(await accountFor(row.store!, row.platform as ShopPlatform)));
-      if (live.get(key) && (await takeUp(row, false))) done++;
+      if (live.get(key) && (await (answersLate() ? takeUp(row, false) : handOver(row)))) done++;
     } catch (e) {
       console.error("[retake] message failed:", e instanceof Error ? e.message : "unknown error");
     }

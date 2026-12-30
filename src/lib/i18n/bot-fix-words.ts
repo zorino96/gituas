@@ -52,7 +52,7 @@ export interface BotFixWords {
 export const BOT_FIX: Record<Lang, BotFixWords> = {
   ckb: {
     stoppedTitle: (names) => `وەڵامی خۆکار لە ${names} وەستاوە`,
-    stoppedBody: (names) => `${names} چیتر پەیوەندییەکە قبووڵ ناکات. دووبارە پەیوەستی بکەرەوە؛ دوای ئەوە نامە و کۆمێنتەکانی ٢٤ کاتژمێری ڕابردوو وەڵام دەدرێنەوە. بەشەکانی تر بەردەوام وەڵام دەدەنەوە. تا ئەو کاتە پۆست و ڤیدیۆی خۆکار لە ${names} بڵاو نابنەوە.`,
+    stoppedBody: (names) => `${names} چیتر پەیوەندییەکە قبووڵ ناکات. دووبارە پەیوەستی بکەرەوە، پاشان سەیری ئەو نامە و کۆمێنتانە بکە کە لەو ماوەیەدا هاتوون. بەشەکانی تر بەردەوام وەڵام دەدەنەوە. تا ئەو کاتە پۆست و ڤیدیۆی خۆکار لە ${names} بڵاو نابنەوە.`,
     stoppedPush: (names) => `پەیوەندیی ${names} پچڕاوە. ئەپەکە بکەرەوە و دووبارە پەیوەستی بکەرەوە.`,
     reconnect: "دووبارە پەیوەستی بکەرەوە",
     videoWaits: (names) => `ڤیدیۆی ڕۆژانە چاوەڕێیە: ${names} چیتر پەیوەندییەکە قبووڵ ناکات. دووبارە پەیوەستی بکەرەوە، دوای ئەوە بەردەوام دەبێت.`,
@@ -85,7 +85,7 @@ export const BOT_FIX: Record<Lang, BotFixWords> = {
   },
   ar: {
     stoppedTitle: (names) => `توقفت الردود التلقائية على ${names}`,
-    stoppedBody: (names) => `لم يعد ${names} يقبل الربط. أعد الربط، وبعدها يتم الرد على رسائل وتعليقات آخر 24 ساعة. بقية المنصات تواصل الرد. وإلى ذلك الحين لا تُنشر المنشورات والفيديوهات التلقائية على ${names}.`,
+    stoppedBody: (names) => `لم يعد ${names} يقبل الربط. أعد الربط، ثم راجع الرسائل والتعليقات التي وصلت خلال هذه المدة. بقية المنصات تواصل الرد. وإلى ذلك الحين لا تُنشر المنشورات والفيديوهات التلقائية على ${names}.`,
     stoppedPush: (names) => `انقطع ربط ${names}. افتح التطبيق وأعد الربط.`,
     reconnect: "أعد الربط",
     videoWaits: (names) => `الفيديو اليومي ينتظر: لم يعد ${names} يقبل الربط. أعد الربط فيستمر.`,
@@ -118,7 +118,7 @@ export const BOT_FIX: Record<Lang, BotFixWords> = {
   },
   en: {
     stoppedTitle: (names) => `Automatic replies on ${names} have stopped`,
-    stoppedBody: (names) => `${names} no longer accepts the connection. Reconnect it: messages and comments from the last 24 hours are then answered. Your other platforms keep answering. Until then, automatic posts and videos are not posted to ${names}.`,
+    stoppedBody: (names) => `${names} no longer accepts the connection. Reconnect it, then look at the messages and comments that came in meanwhile. Your other platforms keep answering. Until then, automatic posts and videos are not posted to ${names}.`,
     stoppedPush: (names) => `The ${names} connection has ended. Open the app and reconnect it.`,
     reconnect: "Reconnect",
     videoWaits: (names) => `The daily video is waiting: ${names} no longer accepts the connection. Reconnect it and it carries on.`,

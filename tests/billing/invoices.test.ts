@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // A small in-memory stand-in for the Invoice, Tenant, Store and AuditLog rows that billing touches.
 type Inv = { id: string; tenantId: string; storeId: string | null; product: string; plan: string; amountIqd: number; status: string; env: string; webhookSecret: string; paidAt: Date | null; createdAt: Date; url?: string | null };
@@ -504,8 +504,9 @@ describe("checkout flood", () => {
   });
 });
 
-describe("MCP Unlimited is not sold to a PRO plan that already has it", () => {
-  it("refuses the checkout before any link is made", async () => {
+describe("MCP Unlimited and a PRO plan that already has it", () => {
+  it("with the platform owner's switch the checkout is refused before any link is made", async () => {
+    vi.stubEnv("MCP_INCLUDED_BLOCK", "1");
     const { db } = await import("@/lib/db");
     vi.mocked(db.tenant.findUnique).mockResolvedValueOnce({ gituasPlan: "PRO", gituasPaidUntil: new Date(Date.now() + 20 * DAY) } as never);
     vi.mocked(createLink).mockClear();
@@ -514,3 +515,5 @@ describe("MCP Unlimited is not sold to a PRO plan that already has it", () => {
     expect(createLink).not.toHaveBeenCalled();
   });
 });
+
+afterEach(() => vi.unstubAllEnvs());

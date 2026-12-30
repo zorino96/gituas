@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The bot's proven silences (audit 2026-12-30), each pinned: one refused Meta side silences only itself and the shop is told,
 // what waited is taken up once, a named product is answered without a card, a failed answer goes to the owner, waiting buyers and
@@ -154,6 +154,7 @@ describe("one refused connection", () => {
   });
 
   it("takes up what waited, oldest first, three of one chat at most, and only with a working connection", async () => {
+    vi.stubEnv("LATE_ANSWERS", "1");
     db.conversationMessage.findMany.mockResolvedValue([waiting("d4", 1), waiting("d3", 2), waiting("d2", 3), waiting("d1", 4)]);
     expect(await retakePaused(NOW)).toBe(3);
     expect(db.conversationMessage.findMany.mock.calls[0][0].where).toMatchObject({ outcomeReason: "store_paused", createdAt: { gt: ago(24 * 60) } });
@@ -166,7 +167,15 @@ describe("one refused connection", () => {
     expect(db.conversationMessage.findUnique).not.toHaveBeenCalled();
   });
 
+  it("without the platform owner's switch nothing late is sent: the shop gets the message to answer", async () => {
+    db.conversationMessage.findMany.mockResolvedValue([waiting("d1", 4)]);
+    expect(await retakePaused(NOW)).toBe(1);
+    expect(db.conversationMessage.findUnique).not.toHaveBeenCalled();
+    expect(db.conversationMessage.updateMany).toHaveBeenCalledWith({ where: { id: "d1", outcome: "SKIPPED", outcomeReason: "store_paused" }, data: { outcome: "FLAGGED", outcomeReason: "needs_you" } });
+  });
+
   it("never answers what the owner answered by hand, or what another run claimed", async () => {
+    vi.stubEnv("LATE_ANSWERS", "1");
     db.conversationMessage.findMany.mockResolvedValue([waiting("d1", 4)]);
     db.threadPause.count.mockResolvedValue(1);
     expect(await retakePaused(NOW)).toBe(0);
@@ -192,6 +201,7 @@ describe("an answer written in the platform's own app is never answered over", (
   });
 
   it("what we sent ourselves, and what was written before, are not an answer", async () => {
+    vi.stubEnv("LATE_ANSWERS", "1");
     db.conversationMessage.findMany.mockResolvedValue([row()]);
     db.outboxJob.findMany.mockResolvedValue([{ sentId: "ours" }]);
     inApp([{ id: "ours", from: "ig1", min: 30 }, { id: "old", from: "ig1", min: 90 }]);
@@ -339,3 +349,5 @@ describe("the AI could not be reached", () => {
     expect(db.conversationMessage.updateMany).toHaveBeenCalledWith({ where: { id: "d1", outcome: "SKIPPED", outcomeReason: "ai_wait_2" }, data: { outcome: null } });
   });
 });
+
+afterEach(() => vi.unstubAllEnvs());
