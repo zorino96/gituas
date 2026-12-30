@@ -137,7 +137,7 @@ const FILES = [
 ];
 
 /** Text that only hands on an error made somewhere in the files above (or, for a rejected job, words nobody can know: "unknown"). */
-const HANDED_ON = ["err.message", "e.message", "opened.error", "up.error", "plan.error", "choice.error", "info.error", "r.error", "p.error", "s.reason.message", "lastError", 'extra.problems.join(" ")', "reelRefusal(fit.reason)", "r.error.slice(0, 500)", "carouselIssue", "problem", "explainInitError(r?.status ?? 0, j?.error)"];
+const HANDED_ON = ["target.error", "err.message", "e.message", "opened.error", "up.error", "plan.error", "choice.error", "info.error", "r.error", "p.error", "s.reason.message", "lastError", 'extra.problems.join(" ")', "reelRefusal(fit.reason)", "r.error.slice(0, 500)", "carouselIssue", "problem", "explainInitError(r?.status ?? 0, j?.error)"];
 
 /** What stands in for a value inside a text. A new one has to be named here, so that its text is really looked at. */
 const SAMPLES: Record<string, string[]> = {
@@ -147,11 +147,13 @@ const SAMPLES: Record<string, string[]> = {
   status: ["400", "500", "ERROR", "EXPIRED", "PUBLISHED"],
   s: ["ERROR"],
   containerId: ["17890001"],
+  "childIds[0]": ["17890001"],
+  "bad + 1": ["2"],
+  words: ["ERROR", "EXPIRED", "PUBLISHED", "ERROR: Error: Media upload has failed with error code 2207026"],
   username: ["shop"],
   why: ["the connection dropped"],
   "options.privacyLevel": ["PUBLIC_TO_EVERYONE"],
   'isVideo ? "finish" : "photo_stories"': ["finish"],
-  'waiting.size ? " (a video was still processing)" : ""': ["", " (a video was still processing)"],
   'status.detail ?? "error"': ["error"],
   "opened.error": ["Could not fetch video (404)."],
   NEVER_SENT: [failure.NEVER_SENT],

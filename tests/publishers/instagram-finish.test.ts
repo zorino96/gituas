@@ -60,3 +60,63 @@ describe("finishPendingInstagram", () => {
     expect(sent()).toBe(0);
   });
 });
+
+describe("a carousel whose videos were not ready", () => {
+  const row = (carousel: object) => ({ id: "r1", tenantId: "t1", igUserId: "123", containerId: "c1", carousel, createdAt: new Date(), tries: 0 });
+  const items = { children: ["c1", "c2", "c3"], caption: "New collection" };
+  let codes: Record<string, object>;
+  let make: () => Promise<Response>;
+  const bodies = (end: string) => vi.mocked(fetch).mock.calls.filter(([u, i]) => i?.method === "POST" && new URL(String(u)).pathname.endsWith(end)).map(([, i]) => new URLSearchParams(String(i!.body)));
+
+  beforeEach(() => {
+    codes = {};
+    make = async () => Response.json({ id: "car1" });
+    publish = async () => Response.json({ id: "ig1" });
+    m.findMany.mockResolvedValue([row(items)]);
+    vi.stubGlobal("fetch", vi.fn(async (u: string, i?: RequestInit) => {
+      const path = new URL(u).pathname;
+      if (path.endsWith("/media_publish")) return publish();
+      if (i?.method === "POST") return make();
+      return Response.json(codes[path.split("/").at(-1)!] ?? { status_code: "FINISHED", permalink: "https://www.instagram.com/p/ig1/" });
+    }));
+  });
+
+  it("waits while one video is still processing: nothing is made and nothing is published", async () => {
+    codes.c2 = { status_code: "IN_PROGRESS" };
+    expect(await finishPendingInstagram()).toEqual({ published: 0, failed: 0, waiting: 1 });
+    expect(bodies("/media")).toHaveLength(0);
+    expect(bodies("/media_publish")).toHaveLength(0);
+  });
+
+  it("is made with every item in order and the caption once all are ready, and that carousel is published once", async () => {
+    expect(await finishPendingInstagram()).toEqual({ published: 1, failed: 0, waiting: 0 });
+    expect(bodies("/media").map((b) => Object.fromEntries(b))).toEqual([{ media_type: "CAROUSEL", children: "c1,c2,c3", caption: "New collection" }]);
+    expect(bodies("/media_publish").map((b) => b.get("creation_id"))).toEqual(["car1"]);
+  });
+
+  it("a carousel already made is not made again on the next run", async () => {
+    codes.car1 = { status_code: "IN_PROGRESS" };
+    expect(await finishPendingInstagram()).toMatchObject({ waiting: 1 });
+    expect(m.update.mock.calls[0][0].data.carousel).toEqual({ ...items, containerId: "car1" });
+    m.findMany.mockResolvedValue([row({ ...items, containerId: "car1" })]);
+    delete codes.car1;
+    expect(await finishPendingInstagram()).toMatchObject({ published: 1 });
+    expect(bodies("/media")).toHaveLength(1);
+  });
+
+  it("no answer while it is made is tried again later; a refusal is kept with its reason", async () => {
+    make = async () => Promise.reject(new Error("reset"));
+    expect(await finishPendingInstagram()).toMatchObject({ waiting: 1, failed: 0 });
+    make = async () => Response.json({ error: { message: "bad children", code: 100 } }, { status: 400 });
+    expect(await finishPendingInstagram()).toMatchObject({ failed: 1 });
+    expect(m.updateMany.mock.calls.at(-1)![0].data.lastError).toMatch(/^Instagram carousel container: .*bad children/);
+    expect(bodies("/media_publish")).toHaveLength(0);
+  });
+
+  it("an item Instagram could not process is named, with Instagram's own words", async () => {
+    codes.c2 = { status_code: "ERROR", status: "Error: Media upload has failed with error code 2207026" };
+    expect(await finishPendingInstagram()).toMatchObject({ failed: 1 });
+    expect(m.updateMany.mock.calls.at(-1)![0].data.lastError).toBe("Instagram carousel item 2 status: ERROR: Error: Media upload has failed with error code 2207026");
+    expect(classifyFailure("Instagram carousel item 2 status: ERROR: Error: Media upload has failed with error code 2207026")).toBe(classifyFailure("Instagram carousel item 2 status: ERROR"));
+  });
+});

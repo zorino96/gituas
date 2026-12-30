@@ -19,7 +19,7 @@ export interface PublishResult {
   permalinkUrl?: string;
   error?: string;
   /** Instagram only: the video was still processing; this container can be published later. */
-  pending?: { containerId: string; accountId: string };
+  pending?: { containerId: string; accountId: string; carousel?: { children: string[]; caption: string } };
   /** Facebook only: the video went out as a Reel; this is the Page id (the 24-hour Reel count is kept per Page). */
   reel?: string;
 }
