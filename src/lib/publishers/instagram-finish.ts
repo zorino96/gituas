@@ -15,11 +15,14 @@ import { getIgCred, igNotReadyYet, V } from "./instagram";
 const GIVE_UP_MS = 6 * 60 * 60 * 1000;
 const BATCH = 8;
 
+/** The items of a carousel that waits for its videos; `containerId` once the carousel itself was made. */
+interface ParkedCarousel { children: string[]; caption: string; containerId?: string }
+
 /** Park a container that was still processing. Never throws. */
-export async function parkInstagramContainer(row: { tenantId: string; igUserId: string; containerId: string; draftId?: string | null }): Promise<boolean> {
+export async function parkInstagramContainer(row: { tenantId: string; igUserId: string; containerId: string; carousel?: ParkedCarousel; draftId?: string | null }): Promise<boolean> {
   for (let n = 1; ; n++) {
     try {
-      await db.igPending.create({ data: { tenantId: row.tenantId, igUserId: row.igUserId, containerId: row.containerId } });
+      await db.igPending.create({ data: { tenantId: row.tenantId, igUserId: row.igUserId, containerId: row.containerId, ...(row.carousel ? { carousel: { ...row.carousel } } : {}) } });
       return true;
     } catch (e) {
       // Already parked by an earlier attempt: that one will finish it.
@@ -56,6 +59,35 @@ async function fail(row: { id: string; tenantId: string; igUserId: string }, las
   return 1;
 }
 
+const form = (fields: Record<string, string>): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  body: new URLSearchParams(fields).toString(),
+});
+
+/** Where a container stands, with Instagram's own words when it failed. No answer counts as still processing. */
+async function standing(id: string, token: string): Promise<{ code: string; why: string }> {
+  const s = await graph(`${id}?fields=status_code,status`, token);
+  const code = typeof s?.status_code === "string" ? s.status_code : "IN_PROGRESS";
+  const said = typeof s?.status === "string" && s.status !== code ? `: ${s.status.slice(0, 200)}` : "";
+  return { code, why: `${code}${said}` };
+}
+
+/** The carousel's own container, made once every item is ready. Making it publishes nothing, so an unanswered try is simply made again. */
+async function carouselContainer(row: { id: string; igUserId: string }, c: ParkedCarousel, token: string): Promise<{ id: string } | { error: string } | "wait"> {
+  if (c.containerId) return { id: c.containerId };
+  const items = await Promise.all(c.children.map((id) => standing(id, token)));
+  const bad = items.findIndex((s) => s.code !== "FINISHED" && s.code !== "IN_PROGRESS");
+  if (bad >= 0) return { error: `Instagram carousel item ${bad + 1} status: ${items[bad].why}` };
+  if (items.some((s) => s.code === "IN_PROGRESS")) return "wait";
+  const made = await graph(`${row.igUserId}/media`, token, form({ media_type: "CAROUSEL", children: c.children.join(","), caption: c.caption }));
+  if (!made) return "wait";
+  if (typeof made.id !== "string" && typeof made.id !== "number") return { error: `Instagram carousel container: ${apiErrorText(made)}` };
+  const id = String(made.id);
+  await db.igPending.update({ where: { id: row.id }, data: { carousel: { children: c.children, caption: c.caption, containerId: id } } });
+  return { id };
+}
+
 /** Finish what is ready; give up on what failed or waited too long. Never throws. */
 export async function finishPendingInstagram(now = Date.now()): Promise<{ published: number; failed: number; waiting: number }> {
   const out = { published: 0, failed: 0, waiting: 0 };
@@ -73,25 +105,26 @@ export async function finishPendingInstagram(now = Date.now()): Promise<{ publis
           out.failed += await fail(row, "Instagram account no longer connected", "WAITING");
           return;
         }
-        const s = await graph(`${row.containerId}?fields=status_code`, cred.token);
-        const status = typeof s?.status_code === "string" ? s.status_code : "IN_PROGRESS";
-        if (status === "IN_PROGRESS") {
+        const parked = row.carousel as unknown as ParkedCarousel | null;
+        const target = parked ? await carouselContainer(row, parked, cred.token) : { id: row.containerId };
+        if (target !== "wait" && "error" in target) {
+          out.failed += await fail(row, target.error, "WAITING");
+          return;
+        }
+        const { code: status, why } = target === "wait" ? { code: "IN_PROGRESS", why: "" } : await standing(target.id, cred.token);
+        if (target === "wait" || status === "IN_PROGRESS") {
           await db.igPending.update({ where: { id: row.id }, data: { tries: { increment: 1 } } });
           out.waiting++;
           return;
         }
         if (status !== "FINISHED") {
-          out.failed += await fail(row, `container status ${status}`, "WAITING");
+          out.failed += await fail(row, `container status ${why}`, "WAITING");
           return;
         }
         // Claim before publishing: a second tick that reaches this row gets count 0.
         const claim = await db.igPending.updateMany({ where: { id: row.id, status: "WAITING" }, data: { status: "PUBLISHING" } });
         if (claim.count !== 1) return;
-        const pub = await graph(`${row.igUserId}/media_publish`, cred.token, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ creation_id: row.containerId }).toString(),
-        });
+        const pub = await graph(`${row.igUserId}/media_publish`, cred.token, form({ creation_id: target.id }));
         if (!pub) {
           // No answer: the post may be live. Never sent again.
           out.failed += await fail(row, "no answer from media_publish", "PUBLISHING", "UNKNOWN");

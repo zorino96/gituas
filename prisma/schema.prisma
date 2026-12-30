@@ -829,6 +829,8 @@ model IgPending {
   tries       Int      @default(0)
   mediaId     String?
   lastError   String?
+  /// A carousel whose videos were not ready: { children: string[], caption, containerId? }. containerId above is then its first child.
+  carousel    Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
