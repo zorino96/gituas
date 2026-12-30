@@ -20,7 +20,7 @@ import { getIgCred, V, type IgCred } from "./instagram";
 import { cleanQuickReplies, type QuickReplyInput } from "@/lib/shop/quick-replies";
 import { buildPrivateReply } from "./private-reply";
 import { dmMediaBody, igMediaShareBody, isWindowError, type DmMediaKind } from "./dm-media";
-import { inTurn, isRateLimit, MESSAGE_CALL_MS, nextCursor } from "@/lib/merchant/types";
+import { chatMiss, inTurn, isRateLimit, MESSAGE_CALL_MS, nextCursor, type ChatMiss } from "@/lib/merchant/types";
 
 export interface IgResult<T = unknown> {
   ok: boolean;
@@ -194,6 +194,84 @@ export type IgConversationPage = IgResult<IgConversation[]> & {
 type IgMessageRow = { id: string; message?: string; from?: { id: string; username?: string }; created_time?: string };
 const igMessage = (x: IgMessageRow, igUserId: string): IgConversation["messages"][number] => ({ id: x.id, text: x.message, fromBusiness: x.from?.id === igUserId, createdTime: x.created_time });
 
+/** A thread's newest messages (newest first), or why there are none. */
+async function igRows(cred: IgCred, id: string, limit: number, ms: number): Promise<{ rows: IgMessageRow[] } | { miss: ChatMiss }> {
+  try {
+    const r = await fetch(`${V}/${encodeURIComponent(id)}/messages?fields=id,message,from{id,username},created_time&limit=${limit}&access_token=${encodeURIComponent(cred.token)}`, {
+      signal: AbortSignal.timeout(ms),
+    });
+    const body = await r.json();
+    if (!r.ok) return { miss: chatMiss(r.status, body) };
+    // A message Instagram only names (no sender, no time) is one it no longer gives.
+    return { rows: ((body?.data ?? []) as IgMessageRow[]).filter((x) => x.from || x.created_time) };
+  } catch {
+    return { miss: "failed" };
+  }
+}
+
+/** One thread in the shape of the list. When the `limit` newest messages are all ours, the 20 Instagram gives are read to find the person's. */
+async function igThread(cred: IgCred, chat: { id: string; updatedTime?: string }, limit: number, ms: number): Promise<{ chat: IgConversation } | { miss: ChatMiss }> {
+  let read = await igRows(cred, chat.id, limit, ms);
+  if ("miss" in read) return read;
+  if (limit < 20 && read.rows.length >= limit && read.rows.every((x) => x.from?.id === cred.igUserId)) {
+    const more = await igRows(cred, chat.id, 20, ms);
+    // A rate limit here leaves the whole thread for later: without the person's message its window would read as closed.
+    if ("miss" in more && more.miss === "slow") return more;
+    if ("rows" in more) read = more;
+  }
+  const messages = read.rows.map((x) => igMessage(x, cred.igUserId)).reverse(); // newest-first → oldest-first
+  const other = read.rows.find((x) => x.from?.id && x.from.id !== cred.igUserId)?.from;
+  // The reply window is measured from the person's most recent inbound message; a business reply older than 24h is rejected by Meta.
+  const lastInboundAt = [...messages].reverse().find((m) => !m.fromBusiness)?.createdTime;
+  const withinWindow = lastInboundAt ? Date.now() - new Date(lastInboundAt).getTime() < REPLY_WINDOW_MS : false;
+  return { chat: { id: chat.id, updatedTime: chat.updatedTime ?? read.rows[0]?.created_time, participantId: other?.id, participantName: other?.username, messages, withinWindow, lastInboundAt } };
+}
+
+/** One entry of the conversation list: no messages. */
+export interface ChatRef {
+  id: string;
+  updatedTime?: string;
+}
+
+/** The list alone, newest first, 50 a page and no message call: the way to a place far down. */
+export async function fetchConversationIndex(tenantId: string, after?: string): Promise<IgResult<ChatRef[]> & { next?: string; rateLimited?: boolean }> {
+  return withCred<ChatRef[]>(tenantId, async (cred) => {
+    const r = await fetch(
+      `${V}/${cred.igUserId}/conversations?platform=instagram&limit=50${after ? `&after=${encodeURIComponent(after)}` : ""}&access_token=${encodeURIComponent(cred.token)}`,
+      { signal: AbortSignal.timeout(MESSAGE_CALL_MS) },
+    );
+    const list = await r.json();
+    if (!r.ok) {
+      const refused = { ...fail("IG conversations", r.status, list), rateLimited: isRateLimit(r.status, list) };
+      return refused;
+    }
+    const page = { ok: true, data: ((list?.data ?? []) as { id: string; updated_time?: string }[]).map((c) => ({ id: c.id, updatedTime: c.updated_time })), next: nextCursor(list) };
+    return page;
+  });
+}
+
+/**
+ * Chats opened by their ids, in the order given: no listing first. The token is the account's, so Meta refuses another account's id.
+ * After "slow down" or past the deadline the rest are not asked for ("slow", "late"). The ids must be checked before they get here.
+ */
+export async function fetchChats(tenantId: string, chats: readonly ChatRef[], limit: number, deadline = Date.now() + MESSAGE_CALL_MS): Promise<IgResult<({ chat: IgConversation } | { miss: ChatMiss | "late" })[]>> {
+  return withCred(tenantId, async (cred) => {
+    let slow = false;
+    const data = await Promise.all(
+      chats.map((c) => inTurn(cred.igUserId, async (): Promise<{ chat: IgConversation } | { miss: ChatMiss | "late" }> => {
+        if (slow) return { miss: "slow" };
+        const left = deadline - Date.now();
+        if (left < 1_000) return { miss: "late" };
+        const r = await igThread(cred, c, limit, Math.min(MESSAGE_CALL_MS, left));
+        if ("chat" in r) return r;
+        if (r.miss === "slow") slow = true;
+        return r.miss === "failed" && Date.now() >= deadline - 100 ? { miss: "late" } : r;
+      })),
+    );
+    return { ok: true, data };
+  });
+}
+
 /**
  * List DM threads with their last few messages, newest first, `limit` a page (`after` is the cursor of a later page). Done in two
  * steps — the conversation list, then per-thread messages — because the single-call nested expansion (messages{…} on the
@@ -218,36 +296,12 @@ export async function fetchConversations(tenantId: string, limit = 20, after?: s
     // The threads are read side by side (one after the other was the slowest part of every inbox load), a few at a time.
     const convos = await Promise.all(
       ((list?.data ?? []) as { id: string; updated_time?: string }[]).map((c) => inTurn(cred.igUserId, async (): Promise<IgConversation> => {
-        let messages: IgConversation["messages"] = [];
-        let participantId: string | undefined;
-        let participantName: string | undefined;
-        try {
-          // After a rate limit no further thread is asked for.
-          if (!rateLimited) {
-            const mRes = await fetch(
-              `${V}/${c.id}/messages?fields=id,message,from{id,username},created_time&limit=8&access_token=${t}`,
-              { signal: AbortSignal.timeout(MESSAGE_CALL_MS) },
-            );
-            const m = await mRes.json();
-            if (mRes.ok) {
-              const rows = (m?.data ?? []) as IgMessageRow[];
-              messages = rows.map((x) => igMessage(x, cred.igUserId)).reverse(); // newest-first → oldest-first
-              const other = rows.find((x) => x.from?.id && x.from.id !== cred.igUserId)?.from;
-              participantId = other?.id;
-              participantName = other?.username;
-            } else if (isRateLimit(mRes.status, m)) rateLimited = true;
-          }
-        } catch {
-          /* leave thread without messages/participant */
-        }
-        // The reply window is measured from the person's most recent inbound
-        // message; a business reply older than 24h is rejected by Meta.
-        const lastInbound = [...messages].reverse().find((m) => !m.fromBusiness);
-        const lastInboundAt = lastInbound?.createdTime;
-        const withinWindow = lastInboundAt
-          ? Date.now() - new Date(lastInboundAt).getTime() < REPLY_WINDOW_MS
-          : false;
-        return { id: c.id, updatedTime: c.updated_time, participantId, participantName, messages, withinWindow, lastInboundAt };
+        // After a rate limit no further thread is asked for.
+        const r = rateLimited ? undefined : await igThread(cred, { id: c.id, updatedTime: c.updated_time }, 8, MESSAGE_CALL_MS);
+        if (r && "chat" in r) return r.chat;
+        if (r?.miss === "slow") rateLimited = true;
+        // Left without messages and participant.
+        return { id: c.id, updatedTime: c.updated_time, messages: [], withinWindow: false };
       })),
     );
     // Newest threads first so the operator sees (and can reply to) live ones.

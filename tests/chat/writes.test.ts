@@ -19,11 +19,11 @@ const db = vi.hoisted(() => ({
 vi.mock("@/lib/db", () => ({ db }));
 // The job the chat links to its thread keeps the language of the chat (jobs.test.ts has the real one).
 vi.mock("@/lib/chat/jobs", async (orig) => ({ ...(await orig<typeof import("@/lib/chat/jobs")>()), linkChatJob: vi.fn(async () => true), moveChatJob: vi.fn(async () => undefined) }));
-vi.mock("@/app/app/data", () => ({
+vi.mock("@/app/app/data", async () => ({
+  findChat: vi.fn((await import("../inbox-more/by-id")).chatById(() => ({ conversations: shop.conversations }))),
   loadAccountLists: vi.fn(async () => ({ META_FACEBOOK: Array.from({ length: shop.fbPages }, () => ({})), META_INSTAGRAM: [], TIKTOK: [], YOUTUBE: [] })),
   loadConnections: vi.fn(async () => ({ META_FACEBOOK: shop.fb, META_INSTAGRAM: shop.ig, TIKTOK: { connected: false }, YOUTUBE: { connected: false } })),
   loadPosts: vi.fn(async () => ({ posts: [{ platform: "FB", id: "post1", caption: "", commentCount: 1, comments: shop.comments }], errors: [] })),
-  loadConversations: vi.fn(async () => ({ conversations: shop.conversations, unreadable: 0, errors: [] })),
 }));
 vi.mock("@/lib/i18n", async () => {
   const [{ ckb }, { ar }, { en }] = await Promise.all([import("@/lib/i18n/ckb"), import("@/lib/i18n/ar"), import("@/lib/i18n/en")]);
@@ -49,7 +49,7 @@ vi.mock("@/app/app/orders/actions", () => ({ setOrderStatusAction: vi.fn() }));
 
 import { publishAction, replyToCommentAction, saveWhatsAppAction, sendMessageAction, setCommentHiddenAction } from "@/app/app/actions";
 import { archiveProductAction, saveProductAction, saveStoreSettingsAction } from "@/app/app/automation/actions";
-import { loadAccountLists, loadConnections, loadConversations, loadPosts } from "@/app/app/data";
+import { findChat, loadAccountLists, loadConnections, loadPosts } from "@/app/app/data";
 import { setOrderStatusAction } from "@/app/app/orders/actions";
 import { generateAiImageAction } from "@/app/app/publish/ai-image-action";
 import { cancelScheduledAction, schedulePublishAction, updateScheduledAction } from "@/app/app/publish/schedule-actions";
@@ -978,7 +978,8 @@ describe("send_message", () => {
     vi.mocked(sendMessageAction).mockResolvedValue({ ok: true });
     expect(await run("send_message", { platform: "FB", conversation: "conv1", text: "Yes, it is in stock." })).toEqual({ ok: true, text: "The message was sent." });
     expect(sendMessageAction).toHaveBeenCalledWith("FB", "psid1", "Yes, it is in stock.", "fb1");
-    expect(vi.mocked(loadConversations).mock.calls[0][1]).toMatchObject({ META_INSTAGRAM: { connected: false } });
+    // Opened by its id on the platform asked for: nothing is listed first.
+    expect(findChat).toHaveBeenCalledWith("t1", "FB", "conv1");
   });
 
   it("refuses outside Meta's 24-hour window, in the card and again at run time", async () => {

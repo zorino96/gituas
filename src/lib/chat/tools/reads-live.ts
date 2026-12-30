@@ -3,9 +3,11 @@
 // a slow or failed one becomes a reason the tool turns into a note, never a throw.
 
 import {
+  findChat,
   loadAccountLists,
   loadConnections,
   loadConversations,
+  loadOlderChats,
   loadInsights,
   loadPosts,
   loadYouTube,
@@ -16,7 +18,8 @@ import {
 import { ownerFlag } from "@/lib/chat/needs-you";
 import { db } from "@/lib/db";
 import type { YouTubeBlock } from "@/lib/merchant/youtube-insights";
-import type { MConversation, MPost } from "@/lib/merchant/types";
+import type { ChatPos } from "@/lib/merchant/chat-pages";
+import type { ChatMiss, MConversation, MPost } from "@/lib/merchant/types";
 import { scopedAccount } from "@/lib/oauth/account-scope";
 import { marketSignals } from "@/lib/orders/market";
 import { loadCommentOutcomes } from "@/lib/shop/state";
@@ -118,6 +121,12 @@ export interface ConversationsRead {
   older: ("FB" | "IG")[];
   /** Platforms that asked to slow down, so not everything asked for was read. */
   rateLimited: ("FB" | "IG")[];
+  /** Per such platform: the newest chat the slow-down left unread (unix seconds). */
+  unreadFrom?: Partial<Record<"FB" | "IG", number>>;
+  /** A read further back: where it stopped. */
+  pageEnd?: Partial<Record<"FB" | "IG", ChatPos>>;
+  /** A read further back that ran out of time. */
+  late?: boolean;
 }
 
 /** Read past the first page until `until` is satisfied (see loadConversations for where it stops anyway). */
@@ -133,6 +142,12 @@ export async function readConversations(tenantId: string, deadline: number, furt
   const [accounts, live] = await Promise.all([accountsRead(tenantId, conns), withinDeadline(deadline, () => loadConversations(tenantId, conns, further && { ...further, deadline: deadline - 1_500 }))]);
   if (!live.ok) return { ok: false, reason: live.reason };
   const { conversations, unreadable, errors } = live.value;
+  const older = Object.keys(live.value.next ?? {}) as ("FB" | "IG")[];
+  return { ok: true, conversations, unreadable, errors, ...(await marksFor(tenantId, conversations)), accounts, older, rateLimited: live.value.rateLimited ?? [], unreadFrom: live.value.unreadFrom };
+}
+
+/** The assistant's flags and the buyers with an open order, for the people of these chats. */
+async function marksFor(tenantId: string, conversations: MConversation[]): Promise<Pick<ConversationsRead, "flags" | "orderBuyers">> {
   const ids = conversations.map((c) => c.participantId).filter((id): id is string => !!id);
   const orderBuyers = new Set<string>();
   const flags: Record<string, string> = {};
@@ -156,8 +171,60 @@ export async function readConversations(tenantId: string, deadline: number, furt
       if (flag) flags[r.authorId] = flag;
     }
   }
-  const older = Object.keys(live.value.next ?? {}) as ("FB" | "IG")[];
-  return { ok: true, conversations, unreadable, errors, flags, orderBuyers, accounts, older, rateLimited: live.value.rateLimited ?? [] };
+  return { flags, orderBuyers };
+}
+
+/** The chats after a place far down one platform's list (see loadOlderChats): what list_conversations reads for a next_page value. */
+export async function readOlderConversations(
+  tenantId: string,
+  platform: "FB" | "IG",
+  from: ChatPos,
+  batch: (found: MConversation[]) => number,
+  deadline: number,
+): Promise<({ ok: true } & ConversationsRead) | { ok: false; reason: Unreadable }> {
+  const conns = await loadConnections(tenantId);
+  if (!conns[platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK"].connected) return { ok: false, reason: "not_connected" };
+  const [accounts, r] = await Promise.all([accountsRead(tenantId, conns), loadOlderChats(tenantId, platform, from, { batch, deadline: deadline - 1_500 })]);
+  const errors =
+    r.stopped === "failed" || r.stopped === "expired" ? [{ platform, message: r.stopped === "expired" ? "token expired, reconnect" : "request failed" }] : [];
+  return {
+    ok: true,
+    conversations: r.conversations,
+    unreadable: r.unreadable,
+    errors,
+    ...(await marksFor(tenantId, r.conversations)),
+    accounts,
+    older: r.more ? [platform] : [],
+    rateLimited: r.stopped === "slow" ? [platform] : [],
+    pageEnd: { [platform]: r.end },
+    late: r.stopped === "time" || undefined,
+  };
+}
+
+/** One chat by its id (see findChat), with the same marks. Without a platform both are asked, the likelier one first. */
+export async function readOneConversation(
+  tenantId: string,
+  id: string,
+  platform: "FB" | "IG" | undefined,
+  deadline: number,
+): Promise<({ ok: true; conversation: MConversation } & Pick<ConversationsRead, "flags" | "orderBuyers">) | { ok: false; reason: Unreadable | ChatMiss }> {
+  const conns = await loadConnections(tenantId);
+  if (!metaConnected(conns)) return { ok: false, reason: "not_connected" };
+  // Messenger's ids start with "t_".
+  const order = platform ? [platform] : id.startsWith("t_") ? (["FB", "IG"] as const) : (["IG", "FB"] as const);
+  const live = await withinDeadline(deadline, async () => {
+    let why: ChatMiss = "gone";
+    for (const p of order) {
+      if (!conns[p === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK"].connected) continue;
+      const r = await findChat(tenantId, p, id);
+      if (r.ok) return r.chat;
+      if (r.miss !== "gone") why = r.miss;
+    }
+    return why;
+  });
+  if (!live.ok) return { ok: false, reason: live.reason };
+  if (typeof live.value === "string") return { ok: false, reason: live.value };
+  return { ok: true, conversation: live.value, ...(await marksFor(tenantId, [live.value])) };
 }
 
 export interface InsightsRead {

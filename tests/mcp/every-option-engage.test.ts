@@ -96,7 +96,8 @@ vi.mock("@/app/app/data", async () => {
   return {
     loadConnections: async () => ({ META_FACEBOOK: { connected: true, accountId: scopedAccount("META_FACEBOOK") ?? "111" }, META_INSTAGRAM: { connected: true, accountId: scopedAccount("META_INSTAGRAM") ?? "222" }, TIKTOK: { connected: false }, YOUTUBE: { connected: false } }),
     loadAccountLists: async () => ({ META_FACEBOOK: [{ id: "111", name: "Page" }, { id: "112", name: "Second Page" }], META_INSTAGRAM: [{ id: "222", name: "shop" }, { id: "223", name: "second" }], TIKTOK: [], YOUTUBE: [] }),
-    loadConversations: async () => ({ conversations: [talk("FB", "conv-fb"), talk("IG", "conv-ig")] }),
+    findChat: (await import("../inbox-more/by-id")).chatById(() => ({ conversations: [talk("FB", "conv-fb"), talk("IG", "conv-ig")] })),
+    loadChat: (await import("../inbox-more/by-id")).chatById(() => ({ conversations: [talk("FB", "conv-fb"), talk("IG", "conv-ig")] })),
     loadPosts: async () => ({ posts: [post("FB"), post("IG")] }),
   };
 });

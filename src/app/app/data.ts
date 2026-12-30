@@ -4,7 +4,7 @@
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { accountWhere, type AccountChoice } from "@/lib/oauth/account-scope";
+import { accountWhere, withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
 import { currentActor } from "@/lib/mcp/actor";
 import { auth, ensureWorkspace } from "@/auth";
 import { db } from "@/lib/db";
@@ -12,21 +12,25 @@ import { pickWorkspace } from "@/lib/workspace/pick";
 
 import type { Role } from "@/lib/workspace/roles";
 import { newestFirst, unexpired, usableOrRefreshable } from "@/lib/oauth/pick";
-import { fetchComments, fetchConversations, fetchMedia, fetchThreadMessages, fetchUserInsights } from "@/lib/publishers/instagram-engage";
+import { fetchChats, fetchComments, fetchConversationIndex, fetchConversations, fetchMedia, fetchThreadMessages, fetchUserInsights, type IgConversation } from "@/lib/publishers/instagram-engage";
 import {
+  fetchPageChats,
   fetchPageCommentThreads,
+  fetchPageConversationIndex,
   fetchPageConversations,
   fetchPagePosts,
   fetchPageProfile,
   fetchPageStats,
   fetchPageThreadMessages,
+  type FbConversation,
   type FbPageStats,
 } from "@/lib/publishers/facebook-engage";
 import { fetchChannelStats, fetchRecentVideos } from "@/lib/publishers/youtube-engage";
 import { fromFb, fromIg } from "@/lib/merchant/normalize";
 import { touchActive } from "@/lib/workspace/team-active";
 import { youtubeBlock, type YouTubeBlock } from "@/lib/merchant/youtube-insights";
-import type { MConversation, MMessage, MPost, Platform } from "@/lib/merchant/types";
+import type { ChatMiss, MConversation, MMessage, MPost, Platform } from "@/lib/merchant/types";
+import { byNewest, isAfter, posAfter, secOf, type ChatPos, type Placed } from "@/lib/merchant/chat-pages";
 import { withinDeadline } from "@/lib/chat/tools/reads-shared";
 
 export type Kind = "MERCHANT";
@@ -322,6 +326,8 @@ export interface ConversationsResult {
   next?: Partial<Record<Platform, string>>;
   /** Platforms that asked to slow down: what they did give is in `conversations`, and `next` asks for the same page again. */
   rateLimited?: Platform[];
+  /** Per such platform: the time (unix seconds) of the newest chat the slow-down left unread. */
+  unreadFrom?: Partial<Record<Platform, number>>;
 }
 
 export interface ConversationPages {
@@ -358,6 +364,18 @@ async function fillVoiceNotes(tenantId: string, conversations: Pick<MConversatio
 
 type ConversationsPage = Required<ConversationsResult>;
 
+function toChat(platform: Platform, c: IgConversation | FbConversation): MConversation {
+  return {
+    platform,
+    id: c.id,
+    participantId: c.participantId,
+    participantName: c.participantName,
+    withinWindow: c.withinWindow,
+    updatedAt: c.updatedTime,
+    messages: c.messages.map((m) => ({ id: m.id, text: m.text ?? "", fromUs: "fromPage" in m ? m.fromPage : m.fromBusiness, createdAt: m.createdTime })),
+  };
+}
+
 async function conversationPage(tenantId: string, conns: Connections, after?: ConversationPages["after"], limit = CHAT_PAGE): Promise<ConversationsPage> {
   const errors: ConversationsResult["errors"] = [];
   const wanted = (p: Platform, connected: boolean) => connected && (!after || after[p] !== undefined);
@@ -376,36 +394,20 @@ async function conversationPage(tenantId: string, conns: Connections, after?: Co
   }
   const out: MConversation[] = [];
   if (ig && !ig.ok) errors.push({ platform: "IG", message: ig.error ?? "Instagram failed" });
-  for (const c of ig?.data ?? []) {
-    out.push({
-      platform: "IG",
-      id: c.id,
-      participantId: c.participantId,
-      participantName: c.participantName,
-      withinWindow: c.withinWindow,
-      updatedAt: c.updatedTime,
-      messages: c.messages.map((m) => ({ id: m.id, text: m.text ?? "", fromUs: m.fromBusiness, createdAt: m.createdTime })),
-    });
-  }
+  out.push(...(ig?.data ?? []).map((c) => toChat("IG", c)));
   if (fb && !fb.ok) errors.push({ platform: "FB", message: fb.error ?? "Facebook failed" });
-  for (const c of fb?.data ?? []) {
-    out.push({
-      platform: "FB",
-      id: c.id,
-      participantId: c.participantId,
-      participantName: c.participantName,
-      withinWindow: c.withinWindow,
-      updatedAt: c.updatedTime,
-      messages: c.messages.map((m) => ({ id: m.id, text: m.text ?? "", fromUs: m.fromPage, createdAt: m.createdTime })),
-    });
-  }
+  out.push(...(fb?.data ?? []).map((c) => toChat("FB", c)));
   out.sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
   await fillVoiceNotes(tenantId, out);
   const shows = (c: MConversation) => c.messages.length > 0 || !!c.participantId;
   const readable = out.filter(shows);
   // A thread left unread because of a rate limit comes again with its page: it is not one the platform will not show.
   const unreadable = out.filter((c) => !shows(c) && !rateLimited.includes(c.platform)).length;
-  return { conversations: readable, unreadable, errors, next, rateLimited };
+  const unreadFrom: ConversationsPage["unreadFrom"] = {};
+  for (const c of out) {
+    if (!shows(c) && rateLimited.includes(c.platform)) unreadFrom[c.platform] = Math.max(unreadFrom[c.platform] ?? 0, secOf(c.updatedAt));
+  }
+  return { conversations: readable, unreadable, errors, next, rateLimited, unreadFrom };
 }
 
 /**
@@ -432,6 +434,7 @@ export async function loadConversations(tenantId: string, conns: Connections, pa
     all.unreadable += page.unreadable;
     all.errors.push(...page.errors);
     all.rateLimited.push(...page.rateLimited);
+    for (const [p, sec] of Object.entries(page.unreadFrom) as [Platform, number][]) all.unreadFrom[p] = Math.max(all.unreadFrom[p] ?? 0, sec);
     for (const p of asked) {
       if (page.next[p] === undefined) delete all.next[p];
       else all.next[p] = page.next[p];
@@ -440,6 +443,167 @@ export async function loadConversations(tenantId: string, conns: Connections, pa
   }
   all.conversations.sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
   return all;
+}
+
+// ---------- one chat by its id, and chats far down the list ----------
+
+/**
+ * The characters Meta's ids are made of (old Messenger ids have dots and colons): anything else never goes into a Graph address.
+ * A letter or digit is required: an id of dots alone would climb out of the address.
+ */
+const CHAT_ID = /^(?=.*[A-Za-z0-9])[A-Za-z0-9_=.:$+-]{1,500}$/;
+
+const openChats = (tenantId: string, platform: Platform, refs: { id: string; updatedTime?: string }[], limit: number, deadline?: number): Promise<{ data?: ({ chat: IgConversation | FbConversation } | { miss: ChatMiss | "late" })[] }> =>
+  platform === "IG" ? fetchChats(tenantId, refs, limit, deadline) : fetchPageChats(tenantId, refs, limit, deadline);
+
+export type OneChat = { ok: true; chat: MConversation; account?: { id: string; name: string } } | { ok: false; miss: ChatMiss };
+
+/** One chat of the account in use, opened by its id: no listing first. Another account's id is refused by Meta, because of the token. */
+export async function loadChat(tenantId: string, platform: Platform, id: string): Promise<OneChat> {
+  if (!CHAT_ID.test(id)) return { ok: false, miss: "gone" };
+  const r = await openChats(tenantId, platform, [{ id }], 20);
+  const one = r.data?.[0];
+  if (!one) return { ok: false, miss: "failed" };
+  if ("miss" in one) return { ok: false, miss: one.miss === "late" ? "failed" : one.miss };
+  const chat = toChat(platform, one.chat);
+  await fillVoiceNotes(tenantId, [chat]);
+  return { ok: true, chat };
+}
+
+/**
+ * The same, and when the account in use does not know the id the workspace's other accounts on that platform are asked.
+ * `account` is then the one the chat belongs to: a message to it goes out from that account and no other.
+ */
+export async function findChat(tenantId: string, platform: Platform, id: string): Promise<OneChat> {
+  const first = await loadChat(tenantId, platform, id);
+  if (first.ok || first.miss !== "gone" || !CHAT_ID.test(id)) return first;
+  const provider = platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK";
+  const [conns, lists] = await Promise.all([loadConnections(tenantId), loadAccountLists(tenantId).catch(() => null)]);
+  for (const account of lists?.[provider] ?? []) {
+    if (account.id === conns[provider].accountId) continue;
+    const other = await withAccounts({ [provider]: account.id }, () => loadChat(tenantId, platform, id));
+    if (other.ok) return { ...other, account: { id: account.id, name: account.name } };
+    if (other.miss === "slow") return other;
+  }
+  return first;
+}
+
+// Where pages of a list were found before, per account (this process only): a shortcut to a place far down, checked before it is trusted.
+const places = new Map<string, Map<string, number>>();
+
+function remember(account: string, cursor: string, sec: number): void {
+  const known = places.get(account) ?? new Map<string, number>();
+  places.set(account, known.set(cursor, sec));
+  if (known.size > 300) known.delete(known.keys().next().value!);
+  if (places.size > 500) places.delete(places.keys().next().value!);
+}
+
+/** The remembered page that starts closest above the place. */
+function placeAbove(account: string, sec: number): string | undefined {
+  let best: [string, number] | undefined;
+  for (const entry of places.get(account) ?? []) if (entry[1] > sec && (!best || entry[1] < best[1])) best = entry;
+  return best?.[0];
+}
+
+export interface OlderChats {
+  conversations: MConversation[];
+  unreadable: number;
+  /** Where the reading stopped: the next one starts after it, and nothing before it is left out. */
+  end: ChatPos;
+  more: boolean;
+  /** Why it stopped before it had enough. */
+  stopped?: "slow" | "expired" | "time" | "failed";
+}
+
+/**
+ * The chats after a place in the list of the account in use: the list alone is walked there (50 a call), and messages are read only
+ * for the chats handed back. `batch` says how many more to read (0 = enough); one read goes through at most 100 chats.
+ */
+export async function loadOlderChats(
+  tenantId: string,
+  platform: Platform,
+  from: ChatPos,
+  o: { batch: (found: MConversation[]) => number; deadline: number },
+): Promise<OlderChats> {
+  const conns = await loadConnections(tenantId);
+  const account = `${platform}:${conns[platform === "IG" ? "META_INSTAGRAM" : "META_FACEBOOK"].accountId}`;
+  const found: MConversation[] = [];
+  const rows: Placed[] = [];
+  const listed = new Set<string>();
+  let cursor = placeAbove(account, from.sec);
+  let shortcut = cursor !== undefined;
+  let lowest = Infinity;
+  let ended = false;
+  let read = 0;
+  let unreadable = 0;
+  let end = from;
+  let stopped: OlderChats["stopped"];
+
+  const listOn = async (): Promise<boolean> => {
+    const r = await withinDeadline(o.deadline, () => (platform === "IG" ? fetchConversationIndex : fetchPageConversationIndex)(tenantId, cursor), { minMs: 1_500 });
+    if (!r.ok) {
+      stopped = "time";
+      return false;
+    }
+    const page = r.value;
+    const data = page.data ?? [];
+    // A remembered page that does not start above the place (or no longer answers) could leave chats out: from the top then.
+    if (shortcut && !page.rateLimited && !(data.length && secOf(data[0].updatedTime) > from.sec)) {
+      cursor = undefined;
+      shortcut = false;
+      return true;
+    }
+    if (!page.ok) {
+      stopped = page.rateLimited ? "slow" : "failed";
+      return false;
+    }
+    shortcut = false;
+    if (cursor !== undefined && data.length) remember(account, cursor, secOf(data[0].updatedTime));
+    for (const c of data) {
+      const row = { id: c.id, updatedAt: c.updatedTime };
+      // A chat with no time says nothing about how far down the list is.
+      lowest = Math.min(lowest, secOf(c.updatedTime) || lowest);
+      if (!listed.has(c.id) && isAfter(from, row)) rows.push(row);
+      listed.add(c.id);
+    }
+    if (!page.next || page.next === cursor) ended = true;
+    else cursor = page.next;
+    return true;
+  };
+
+  while (!stopped && read < CHATS_MAX) {
+    const size = Math.min(CHAT_PAGE, CHATS_MAX - read, o.batch(found));
+    if (size < 1) break;
+    // Only chats newer than the oldest one listed are in their final order: more of its second may still come.
+    let ready: Placed[] = [];
+    for (;;) {
+      rows.sort(byNewest);
+      ready = ended ? rows : rows.filter((c) => secOf(c.updatedAt) > lowest);
+      if (ended || ready.length - read >= size || !(await listOn())) break;
+    }
+    const batch = ready.slice(read, read + size);
+    if (!batch.length) break;
+    const refs = batch.map((c) => ({ id: c.id, updatedTime: c.updatedAt }));
+    const r = await withinDeadline(o.deadline, () => openChats(tenantId, platform, refs, 8, o.deadline - 500), { minMs: 1_500, marginMs: 0 });
+    if (!r.ok || !r.value.data) {
+      stopped = r.ok ? "failed" : "time";
+      break;
+    }
+    for (const [i, one] of r.value.data.entries()) {
+      // A thread that did not answer starts the next read, so it is tried once more; met first, it is passed over (no endless repeat).
+      if ("miss" in one && (one.miss === "slow" || one.miss === "expired" || one.miss === "late" || (one.miss === "failed" && read > 0))) {
+        stopped = one.miss === "late" ? "time" : one.miss;
+        break;
+      }
+      const chat = "chat" in one ? toChat(platform, one.chat) : undefined;
+      if (chat && (chat.messages.length || chat.participantId)) found.push(chat);
+      else unreadable++;
+      read++;
+      end = posAfter(batch[i]);
+    }
+  }
+  await fillVoiceNotes(tenantId, found);
+  return { conversations: found, unreadable, end, more: !ended || rows.length > read, stopped };
 }
 
 export type OlderMessages = { ok: true; messages: MMessage[]; next?: string } | { ok: false; error: string; rateLimited: boolean };

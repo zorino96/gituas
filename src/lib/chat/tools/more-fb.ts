@@ -109,6 +109,8 @@ function needConfirm(ctx: ToolCtx, tool: string, args: { confirm_token?: string 
 
 const REACTION = z.string().trim().min(1).max(16);
 
+const ownerOf = (platform: "FB" | "IG", accountId?: string) => (platform === "IG" ? { META_INSTAGRAM: accountId } : { META_FACEBOOK: accountId });
+
 async function customerMessage(ctx: ToolCtx, platform: "FB" | "IG", conversation: string) {
   const { findConversation } = await import("@/lib/chat/tools/writes-new");
   const found = await findConversation(ctx, platform, conversation);
@@ -146,7 +148,9 @@ export const reactToMessage = defineWrite({
     }
     if (!found.last) return fail(s("noCustomerMessage", ctx));
     const { sendSenderAction } = await import("@/lib/publishers/message-signals");
-    const r = await sendSenderAction(ctx.tenantId, args.platform, found.recipient, args.remove ? "unreact" : "react", { messageId: found.last.id, reaction: args.reaction });
+    const { last, recipient } = found;
+    // From the account the chat belongs to, and no other.
+    const r = await withAccounts(ownerOf(args.platform, found.accountId), () => sendSenderAction(ctx.tenantId, args.platform, recipient, args.remove ? "unreact" : "react", { messageId: last.id, reaction: args.reaction }));
     return r.ok ? ok(args.remove ? s("unreacted", ctx) : s("reacted", ctx), { platform: args.platform }) : fail(r.error);
   },
 });
@@ -178,7 +182,8 @@ export const sendTypingOrSeen = defineWrite({
       throw e;
     }
     const { sendSenderAction } = await import("@/lib/publishers/message-signals");
-    const r = await sendSenderAction(ctx.tenantId, args.platform, found.recipient, args.action === "seen" ? "mark_seen" : args.action);
+    const { recipient } = found;
+    const r = await withAccounts(ownerOf(args.platform, found.accountId), () => sendSenderAction(ctx.tenantId, args.platform, recipient, args.action === "seen" ? "mark_seen" : args.action));
     return r.ok ? ok(s("signalDone", ctx), { platform: args.platform, action: args.action }) : fail(r.error);
   },
 });
@@ -341,13 +346,15 @@ export const updatePageInfo = defineWrite({
 // --- G-52: block, like, edit a comment, a post for chosen countries -----------------------------------------------------------------
 
 async function facebookConversation(ctx: ToolCtx, id: string) {
-  const { loadConnections, loadConversations } = await import("@/app/app/data");
+  const [{ loadChat, loadConnections }, { chatMissText }, { withinDeadline }] = await Promise.all([import("@/app/app/data"), import("@/lib/chat/tools/writes-new"), import("@/lib/chat/tools/reads-shared")]);
   const conns = await loadConnections(ctx.tenantId);
   if (!conns.META_FACEBOOK.connected) return refuse("Facebook is not connected. Ask for a connect link.");
-  const scoped = { ...conns, META_INSTAGRAM: { connected: false } } as typeof conns;
-  const { conversations } = await loadConversations(ctx.tenantId, scoped, { until: (all) => all.some((c) => c.platform === "FB" && c.id === id), deadline: ctx.deadline });
-  const conv = conversations.find((c) => c.platform === "FB" && c.id === id);
-  if (!conv?.participantId) return refuse(`Conversation "${id}" was not found among the latest Messenger conversations. Use an id from list_conversations (platform FB).`);
+  // The Page in use only: the block is made on it.
+  const live = await withinDeadline(ctx.deadline, () => loadChat(ctx.tenantId, "FB", id));
+  if (!live.ok) return refuse(chatMissText(ctx, "FB", id, "failed"));
+  if (!live.value.ok) return refuse(chatMissText(ctx, "FB", id, live.value.miss));
+  const conv = live.value.chat;
+  if (!conv.participantId) return refuse(chatMissText(ctx, "FB", id, "gone"));
   return conv;
 }
 

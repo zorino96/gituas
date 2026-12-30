@@ -6,7 +6,9 @@ import { z } from "zod";
 import { replyToCommentAction, sendMessageAction, setCommentHiddenAction } from "@/app/app/actions";
 import { saveProductAction } from "@/app/app/automation/actions";
 import { isOutsideShop, isShopCurrency, shopCurrency } from "@/lib/workspace/outside";
-import { loadAccountLists, loadConnections, loadConversations, loadPosts, type Connections } from "@/app/app/data";
+import { findChat, loadAccountLists, loadConnections, loadPosts, type Connections } from "@/app/app/data";
+import type { ChatMiss } from "@/lib/merchant/types";
+import { withinDeadline } from "./reads-shared";
 import { kuDateTime } from "@/app/app/format";
 import { setOrderStatusAction } from "@/app/app/orders/actions";
 import { cancelScheduledAction, updateScheduledAction } from "@/app/app/publish/schedule-actions";
@@ -139,13 +141,33 @@ export async function findComment(ctx: ToolCtx, p: "FB" | "IG", id: string) {
   return refuse(`Comment "${id}" was not found among the comments of the latest ${platformName(p)} posts (or ${platformName(p)} did not answer). Use an id from list_comments.`);
 }
 
-/** A conversation the shop may still write to: Meta allows a free message only within 24 hours of the customer's last one. */
+/** Why a chat asked for by its id could not be had, in words. */
+export function chatMissText(ctx: ToolCtx, p: "FB" | "IG", id: string, miss: ChatMiss): string {
+  const name = platformName(p);
+  if (miss === "slow") return `${name} asked to slow down (rate limit). Try again in a few minutes.`;
+  if (miss === "expired") return `${name} says its connection is no longer valid: reconnect ${name}, then try again.`;
+  if (miss === "failed") return `${name} did not answer. Try again in a moment.`;
+  const older = ctx.threadId === "mcp" ? "; older chats are reached with next_page" : "";
+  return `Conversation "${id}" was not found in the connected ${name} account. Use an id exactly as list_conversations gives it${older}.`;
+}
+
+/**
+ * A conversation the shop may still write to: Meta allows a free message only within 24 hours of the customer's last one. Opened
+ * straight by its id; `accountId` is the account the chat belongs to, and the only one that may write to it.
+ */
 export async function findConversation(ctx: ToolCtx, p: "FB" | "IG", id: string) {
-  const { scoped, accountId, accountName } = await onePlatform(ctx, p);
-  // list_conversations reads older pages when it has to, so the chat is looked for there too.
-  const { conversations } = await loadConversations(ctx.tenantId, scoped, { until: (all) => all.some((c) => c.platform === p && c.id === id), deadline: ctx.deadline });
-  const conv = conversations.find((c) => c.platform === p && c.id === id);
-  if (!conv) return refuse(`Conversation "${id}" was not found among the latest ${platformName(p)} conversations. Use an id from list_conversations.`);
+  const { accountId, accountName } = await onePlatform(ctx, p);
+  const live = await withinDeadline(ctx.deadline, () => findChat(ctx.tenantId, p, id));
+  if (!live.ok) return refuse(chatMissText(ctx, p, id, "failed"));
+  const found = live.value;
+  if (!found.ok) return refuse(chatMissText(ctx, p, id, found.miss));
+  const conv = found.chat;
+  if (conv.messages.length && conv.messages.every((m) => m.fromUs)) {
+    return refuse(
+      "The 24-hour window is treated as closed: none of the latest messages of this chat is the customer's, so Meta would refuse a message. " +
+        "Wait until the customer writes again.",
+    );
+  }
   if (!conv.participantId) return refuse(`This conversation has no recipient the shop can write to.`);
   if (!conv.withinWindow) {
     return refuse(
@@ -153,7 +175,8 @@ export async function findConversation(ctx: ToolCtx, p: "FB" | "IG", id: string)
         "Tell the person to answer another way (for example WhatsApp) or wait until the customer writes again.",
     );
   }
-  return { conv, recipient: conv.participantId, accountId, accountName };
+  const other = found.account;
+  return { conv, recipient: conv.participantId, accountId: other?.id ?? accountId, accountName: other ? clip(other.name, 60) : accountName };
 }
 
 const badPrice = (currency: string) => (currency === "IQD" ? "The price must be a positive whole number of IQD, digits only." : `The price must be a positive amount in ${currency}, digits only.`);

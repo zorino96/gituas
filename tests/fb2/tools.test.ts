@@ -34,7 +34,7 @@ vi.mock("@/lib/publishers/messenger-profile", () => ({ saveMessengerProfile: cor
 vi.mock("@/lib/publishers/message-signals", () => ({ sendSenderAction: core.sendSenderAction }));
 vi.mock("@/lib/chat/tools/writes-new", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/chat/tools/writes-new")>()), findConversation: core.findConversation }));
 vi.mock("@/lib/shop/webhook-signals", () => ({ recentSignals: core.recentSignals }));
-vi.mock("@/app/app/data", () => ({ loadConnections: core.loadConnections, loadConversations: core.loadConversations, loadAccountLists: vi.fn(async () => ({ META_FACEBOOK: [], META_INSTAGRAM: [], YOUTUBE: [] })) }));
+vi.mock("@/app/app/data", async () => ({ loadChat: (await import("../inbox-more/by-id")).chatById(() => core.loadConversations()), loadConnections: core.loadConnections, loadConversations: core.loadConversations, loadAccountLists: vi.fn(async () => ({ META_FACEBOOK: [], META_INSTAGRAM: [], YOUTUBE: [] })) }));
 
 import { ALL_TOOLS } from "@/lib/chat/tools";
 import { MORE_FB_READ_TOOLS, MORE_FB_TOOLS, MORE_FB_WRITE_TOOLS } from "@/lib/chat/tools/more-fb";

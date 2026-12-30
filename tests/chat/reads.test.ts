@@ -28,7 +28,10 @@ const data = vi.hoisted(() => ({
 const advideo = vi.hoisted(() => ({ enabled: vi.fn(() => true) }));
 
 vi.mock("@/lib/db", () => ({ db }));
-vi.mock("@/app/app/data", () => data);
+vi.mock("@/app/app/data", async () => {
+  const { chatById } = await import("../inbox-more/by-id");
+  return { ...data, findChat: chatById(() => data.loadConversations()), loadChat: chatById(() => data.loadConversations()) };
+});
 vi.mock("@/lib/i18n", async () => {
   const [{ ckb }, { ar }, { en }] = await Promise.all([import("@/lib/i18n/ckb"), import("@/lib/i18n/ar"), import("@/lib/i18n/en")]);
   return { dict: (l: string) => (l === "ar" ? ar : l === "en" ? en : ckb), getLang: async () => "en" };
@@ -767,6 +770,7 @@ describe("live reads from Meta", () => {
   });
 
   it("opens a conversation by its id and refuses an id that is not this shop's", async () => {
+    data.loadConnections.mockResolvedValue({ META_FACEBOOK: { connected: false }, META_INSTAGRAM: { connected: true, name: "shop_ig", accountId: "ig1" }, TIKTOK: { connected: false }, YOUTUBE: { connected: false } });
     data.loadConversations.mockResolvedValue({ conversations: [conv()], unreadable: 0, errors: [] });
     db.order.findMany.mockResolvedValue([]);
     db.conversationMessage.findMany.mockResolvedValue([]);

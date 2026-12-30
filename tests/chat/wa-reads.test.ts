@@ -27,7 +27,10 @@ const data = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/db", () => ({ db }));
-vi.mock("@/app/app/data", () => data);
+vi.mock("@/app/app/data", async () => {
+  const { chatById } = await import("../inbox-more/by-id");
+  return { ...data, findChat: chatById(() => data.loadConversations()), loadChat: chatById(() => data.loadConversations()) };
+});
 vi.mock("@/lib/i18n", async () => {
   const [{ ckb }, { ar }, { en }] = await Promise.all([import("@/lib/i18n/ckb"), import("@/lib/i18n/ar"), import("@/lib/i18n/en")]);
   return { dict: (l: string) => (l === "ar" ? ar : l === "en" ? en : ckb), getLang: async () => "en" };

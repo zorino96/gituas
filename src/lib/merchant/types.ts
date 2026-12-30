@@ -85,6 +85,15 @@ export function isRateLimit(status: number, body: unknown): boolean {
   return status === 429 || (typeof code === "number" && [4, 17, 32, 613, 80001, 80002, 80006].includes(code));
 }
 
+/** Why one chat could not be read: Meta does not give it to this account, the connection is no longer valid, "slow down", or no answer. */
+export type ChatMiss = "gone" | "expired" | "slow" | "failed";
+
+export function chatMiss(status: number, body: unknown): ChatMiss {
+  if (isRateLimit(status, body)) return "slow";
+  if ((body as { error?: { code?: unknown } } | null)?.error?.code === 190) return "expired";
+  return status >= 400 && status < 500 ? "gone" : "failed";
+}
+
 /**
  * Where the next page of a Graph list starts, or undefined at the end. Only the cursor is taken: `paging.next` is a full address
  * with the access token in it.
