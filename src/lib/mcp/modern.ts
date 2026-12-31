@@ -78,12 +78,20 @@ async function requestDeclaresUpload(req: Request): Promise<boolean> {
   }
 }
 
+/** Why the library answered 400: its error code and the fixed first two parts of its sentence. What follows can quote a header, so it is left out. */
+async function reasonOf(res: Response): Promise<string> {
+  const e = obj(obj(await res.clone().json().catch(() => null)).error);
+  const said = String(e.message ?? "unknown").replace(/\s+/g, " ").split(": ").slice(0, 2).join(": ").slice(0, 120);
+  return `${Number(e.code) || "no code"} ${said}`;
+}
+
 export async function handleModern(req: Request, auth: McpAuth): Promise<Response> {
   // A Gemini request that declares file uploads gets add_chat_files and the chat-file rule (claude-files.ts), the rest the website note (file-hints.ts).
   const who: McpAuth = auth.fromGemini && (await requestDeclaresUpload(req)) ? { ...auth, uploadDeclared: true } : auth;
   // No tool list ever changes while a person is connected, so no subscription stream is kept open.
   const handler = createMcpHandler(() => serverFor(who), { legacy: "reject", responseMode: "json", maxSubscriptions: 0 });
   const res = await handler.fetch(req);
-  if (res.status === 400) console.warn("mcp 400 (2026-07-28)");
+  // The library's own reason (a missing field, a version, a method name), so a turned-back request can be explained later.
+  if (res.status === 400) console.warn(`mcp 400 (2026-07-28): ${await reasonOf(res)}`);
   return res;
 }

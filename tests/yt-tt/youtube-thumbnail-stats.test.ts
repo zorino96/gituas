@@ -67,6 +67,14 @@ describe("YouTube thumbnail (G-60)", () => {
     expect(calls.filter((c) => c.url.includes("processingDetails"))).toHaveLength(3);
   });
 
+  it("waits about half a minute for a video uploaded a moment ago", async () => {
+    serve({ processing: [...Array(8).fill("processing"), "succeeded"] });
+    expect((await setYouTubeThumbnail("ws1", "abcdefghijk", { url: IMG, pathname: "merchant/ws1/thumb.png" })).ok).toBe(true);
+    const waited = (thumbnailTiming.looks - 1) * thumbnailTiming.pauseMs;
+    expect(waited).toBeGreaterThanOrEqual(30_000);
+    expect(waited).toBeLessThanOrEqual(40_000);
+  });
+
   it("changes nothing and says so when the video is still processing after the waits", async () => {
     const calls = serve({ processing: ["processing"] });
     const r = await setYouTubeThumbnail("ws1", "abcdefghijk", { url: IMG, pathname: "merchant/ws1/thumb.png" });

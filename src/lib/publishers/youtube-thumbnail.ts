@@ -19,8 +19,9 @@ const MAX_BYTES = 50 * 1024 * 1024;
 export const THUMBNAIL_QUOTA_UNITS = 50;
 
 export const thumbnailTiming = {
-  /** How many times the video's processing is asked about, and the pause between asks. */
-  looks: 4,
+  /** How many times the video's processing is asked about, and the pause between asks: about 32 seconds, since a Short just uploaded was
+   *  still being processed after 12. */
+  looks: 9,
   sleep: (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms)),
   pauseMs: 4_000,
 };

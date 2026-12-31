@@ -46,8 +46,8 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
     ? base64url(createHash("sha256").update(codeVerifier).digest())
     : null;
 
-  // Persist state for 10 minutes; the callback validates it. TikTok for Business stops the person in the middle to type a code
-  // from their e-mail, so that one gets 30.
+  // The state lives 30 minutes; the callback validates it. A forgotten password or a code sent by e-mail takes longer than 10, and two
+  // people came back too late on 30 and 31 December 2026.
   await db.oAuthState.create({
     data: {
       state,
@@ -56,7 +56,7 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
       userId: userId ?? null,
       provider,
       redirectTo,
-      expiresAt: new Date(Date.now() + (provider === "TIKTOK_ADS" ? 30 : 10) * 60 * 1000),
+      expiresAt: new Date(Date.now() + 30 * 60 * 1000),
     },
   });
 
@@ -119,7 +119,9 @@ export async function buildAuthorizeUrl(provider: OAuthProvider, tenantId: strin
 
   // Facebook's own switch (its apple-app-site-association file) that tells an iPhone not to hand the page to the Facebook app: several
   // steps after the sign-in (/login/…, the two-step code) would open there, and the app never comes back to us.
-  const stayInBrowser = provider === "META_FACEBOOK" ? "#no_universal_links" : "";
+  // Instagram's file has the same switch under another name. Without it an iPhone opens this address in the Instagram app, which shows
+  // nothing of the sign-in and does not come back: 16 of 26 shops that began on an iPhone never got connected (15 to 31 December 2026).
+  const stayInBrowser = provider === "META_FACEBOOK" ? "#no_universal_links" : provider === "META_INSTAGRAM" ? "#weblink" : "";
   return `${cfg.authorizationUrl}?${params.toString()}${stayInBrowser}`;
 }
 

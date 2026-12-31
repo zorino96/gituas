@@ -35,6 +35,7 @@ const OTHERS: readonly (readonly [string, RegExp])[] = [
   ["soon", /coming soon/i],
   ["notSetUp", /is not set up on this server/],
   ["unfit", /^Those arguments do not fit this tool/],
+  ["stillProcessing", /^YouTube is still processing this video/],
   ["tooSlow", /took too long|did not answer in time|not enough time|timed? ?out|may still have gone through|may have gone through/i],
   ["metaFailed", /Meta refused this|did not answer, so the comment could not be read|(Facebook|Instagram|YouTube) (refused this|had a temporary problem|could not do it|did not confirm)|(Facebook|Instagram|Meta|WhatsApp|Telegram)( or Instagram)? did not (answer|return)|Could not read from Meta|request failed|^(FB|IG|WA|Facebook|Instagram)\b[^:{]{0,40}\b[45]\d\d:/],
   ["unavailable", /^(Could not (read|make|do)|The .{1,40} could not be read|The file could not be read)|could not be (read|checked|looked up) (right now|just now)/],

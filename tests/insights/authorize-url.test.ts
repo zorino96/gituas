@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const db = vi.hoisted(() => ({ oAuthState: { create: vi.fn() }, tenant: { findUnique: vi.fn() } }));
+const db = vi.hoisted(() => ({ oAuthState: { create: vi.fn() }, tenant: { findUnique: vi.fn() }, oAuthCredential: { count: vi.fn(async () => 0) } }));
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("@/lib/vault", () => ({ vaultDecrypt: (s: string) => s, vaultEncrypt: (s: string) => s }));
 vi.mock("@/lib/shop/store", () => ({ connectStore: vi.fn() }));
@@ -8,7 +8,7 @@ vi.mock("@/lib/oauth/account-limit", () => ({ accountRoom: vi.fn(), AccountLimit
 
 import { buildAuthorizeUrl, fetchGrantedPermissions } from "@/lib/oauth/flow";
 
-const KEYS = ["FACEBOOK_APP_ID", "FACEBOOK_LOGIN_CONFIG_ID", "FACEBOOK_LOGIN_CONFIG_ID_INSIGHTS", "INSIGHTS_REVIEW_TENANTS", "INSIGHTS_FOR_ALL"];
+const KEYS = ["INSTAGRAM_APP_ID", "TIKTOK_CLIENT_KEY", "FACEBOOK_APP_ID", "FACEBOOK_LOGIN_CONFIG_ID", "FACEBOOK_LOGIN_CONFIG_ID_INSIGHTS", "INSIGHTS_REVIEW_TENANTS", "INSIGHTS_FOR_ALL"];
 const saved: Record<string, string | undefined> = {};
 const realFetch = globalThis.fetch;
 
@@ -35,6 +35,24 @@ const params = async (tenantId = "t1") => new URL(await buildAuthorizeUrl("META_
 describe("the Facebook authorize URL", () => {
   it("asks an iPhone to keep the sign-in in the browser instead of the Facebook app", async () => {
     expect(new URL(await buildAuthorizeUrl("META_FACEBOOK", "t1", "/app/settings", "u1")).hash).toBe("#no_universal_links");
+  });
+
+  it("asks an iPhone the same of the Instagram app, by the name Instagram's own file uses, and says nothing extra to the others", async () => {
+    process.env.INSTAGRAM_APP_ID = "ig1";
+    process.env.TIKTOK_CLIENT_KEY = "tt1";
+    const u = new URL(await buildAuthorizeUrl("META_INSTAGRAM", "t1", "/app/settings", "u1"));
+    expect(u.origin + u.pathname).toBe("https://www.instagram.com/oauth/authorize");
+    expect(u.hash).toBe("#weblink");
+    expect(new URL(await buildAuthorizeUrl("TIKTOK", "t1", "/app/settings", "u1")).hash).toBe("");
+  });
+
+  it("gives the person 30 minutes to come back, whatever the platform", async () => {
+    process.env.INSTAGRAM_APP_ID = "ig1";
+    for (const provider of ["META_FACEBOOK", "META_INSTAGRAM"] as const) {
+      const from = Date.now();
+      await buildAuthorizeUrl(provider, "t1", "/app/settings", "u1");
+      expect(Math.round((db.oAuthState.create.mock.calls.at(-1)![0].data.expiresAt.getTime() - from) / 60_000)).toBe(30);
+    }
   });
 
   it("is unchanged for a customer: main config, no read_insights, even when the insights config exists", async () => {

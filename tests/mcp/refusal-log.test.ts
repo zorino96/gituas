@@ -27,6 +27,7 @@ it("names the refusals the live log had in other words", () => {
   expect(named("list_conversations", "Could not read from Meta right now. Ask the person to try again.")).toBe("metaFailed");
   expect(named("list_conversations", "Checking the rule took too long. Nothing was saved; try again in a moment.")).toBe("tooSlow");
   expect(named("read_message_file", "This workspace has no message with that id. Use a message id exactly as the opened conversation returned it, with its platform.")).toBe("notFound");
+  expect(named("set_youtube_thumbnail", "YouTube is still processing this video, and a thumbnail is only taken once it has finished (a Short needs this). Nothing was changed.")).toBe("stillProcessing");
   expect(named("add_chat_files", "File 1 of 2 was not stored. The file did not arrive.")).toBe("fileGone");
 });
 
