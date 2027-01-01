@@ -29,9 +29,9 @@ const UNANSWERED = ["no_product", "unclear", "ai_limit", "low_confidence", "othe
 export const isNudge = (text: string): boolean => /^[\s.…!]*[?؟][\s.…!?؟]*$/.test(text);
 
 /**
- * What the buyer wrote in the last day that nobody answered, oldest first; null when nothing waits. A "?" alone says nothing to a
+ * What the buyer wrote in the last day that nobody answered, oldest first; "" when nothing waits, null when the owner answered it. A "?" alone says nothing to a
  * model ("please write it again"): these words are what it has to answer. One on the owner's own pile (a complaint) stays theirs.
- * `byHand`: whether the owner answered in the platform's own app after a moment; anything but a sure "no" and nothing is answered twice.
+ * `byHand`: whether the owner answered in the platform's own app after a moment. Where it cannot be told, the words are not taken up.
  */
 export async function waitingWords(i: { storeId: string; tenantId: string; platform: Platform; senderId: string; messageId: string; now: Date; byHand: (since: Date) => Promise<boolean | "token" | null> }): Promise<string | null> {
   const rows = await db.conversationMessage.findMany({
@@ -42,7 +42,7 @@ export async function waitingWords(i: { storeId: string; tenantId: string; platf
   });
   const end = rows.findIndex((m) => m.direction !== "INBOUND" || m.outcome !== "FLAGGED" || !UNANSWERED.includes(m.outcomeReason ?? ""));
   let open = end < 0 ? rows : rows.slice(0, end);
-  if (!open.length) return null;
+  if (!open.length) return "";
   // What the buyer wrote before the owner last took the chat over is settled.
   const taken = await db.threadPause.findFirst({
     where: { tenantId: i.tenantId, platform: i.platform, threadKey: i.senderId, createdAt: { gt: open.at(-1)!.createdAt } },
@@ -52,7 +52,9 @@ export async function waitingWords(i: { storeId: string; tenantId: string; platf
   if (taken) open = open.filter((m) => m.createdAt > taken.createdAt);
   // A mark of ours ("[image]") is no word of theirs.
   const words = open.map((m) => (m.content ?? "").replace(/^\s*\[[a-z]+\]\s*/i, "").trim()).filter((s) => /\p{L}/u.test(s)).reverse().join("\n");
-  if (!words || (await i.byHand(open.at(-1)!.createdAt)) !== false) return null;
+  if (!words) return "";
+  const byHand = await i.byHand(open.at(-1)!.createdAt);
+  if (byHand !== false) return byHand === true ? null : "";
   return Array.from(words).slice(0, 600).join("");
 }
 

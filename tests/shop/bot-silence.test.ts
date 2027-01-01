@@ -132,6 +132,13 @@ describe("a buyer still waiting for an answer", () => {
       expect((await run("?", labelled("OTHER", 0.4), {}, "META_INSTAGRAM"))?.outcome, String(wrote)).toBe(outcome);
     }
     expect(wroteInApp.mock.calls[0][0]).toMatchObject({ storeId: "s1", authorId: "u1" });
+    // Not with a sure label either, nor where the owner wants no silence: they did answer.
+    smartTry.mockClear();
+    before();
+    wroteInApp.mockResolvedValue(true);
+    await run("?", labelled("QUESTION", 0.9), {}, "META_INSTAGRAM");
+    await run("?", labelled("OTHER", 0.4), { aiBrief: "بێدەنگ مەبە" }, "META_INSTAGRAM");
+    expect(smartTry).not.toHaveBeenCalled();
   });
 
   it("has only the words answered that came after the owner last took the chat over", async () => {
@@ -170,7 +177,7 @@ describe("an owner who wants no message left without an answer", () => {
     expect(await run("دەست خۆش", labelled("PRAISE", 0.93), { aiBrief: BRIEF })).toEqual({ outcome: "AUTO_REPLIED", outcomeReason: null });
     expect(world.jobs.at(-1)).toMatch(/سوپاس|دەستت خۆش/);
     expect(smartTry).not.toHaveBeenCalled();
-    for (const [q, type, sure] of [["Kamera", "OTHER", 0.4]] as const) {
+    for (const [q, type, sure] of [["Kamera", "OTHER", 0.4], ["?", "OTHER", 0.4]] as const) {
       expect((await run(q, labelled(type, sure), { aiBrief: BRIEF }))?.outcome, q).toBe("AUTO_REPLIED");
     }
   });

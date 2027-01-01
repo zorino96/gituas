@@ -33,6 +33,27 @@ describe("wishOf", () => {
     for (const s of ["ڕەنگی سوور بێت", "اكتب اسم احمد من الخلف", "blue with my photo", "nawi azad labnusa"]) expect(wishOf(s, false), s).not.toBeNull();
   });
 
+  // Everyday sentences while an order is taken: none of them says how to make the thing.
+  const CHATTER = [
+    "شلون اطلب", "شلونكم اريد اطلب", "ترسلون لاربيل", "رسم التوصيل علينا", "خلوني افكر وارد عليكم", "اكتبلك بعدين", "تلفوني مغلق هسه", "ممكن توصيل باچر", "اوكي حبيبي انتظركم",
+    "ڕەنگە دوایی بیکڕم", "سڵاو چۆنن باشن", "دەمەوێت داوای بکەم", "باشە چاوەڕێم", "کەی بۆم دەنێرن", "لە ماڵەوە نیم ئێستا", "دوایی بۆتان دەنووسم", "من لە هەولێرم", "سوپاس بۆ ئێوە", "چاوەڕێی وەڵامتانم",
+    "سلاڤ چەوانن باشن", "ئەز دێ سوبە ڤەگەڕم", "slaw chonn bashn", "dwatr daway akam", "I will be back later", "let me think and come back", "how do I order", "I'll write you later", "please write back soon", "can you deliver tomorrow", "ok thanks my friend",
+  ];
+  const MAKES = [
+    "لە پشتەوە ناوی روهێد", "ناوی ئاراسی لەسەر بنووسن", "ئەم وێنەیە لە پێشەوە بێت", "ڕەنگەکەی سوور بێت", "بە ڕەنگی ڕەش", "لۆگۆکەمان لەسەری دابنێ", "رەسمی دایکم لەسەر بێت",
+    "اكتب اسم احمد من الخلف", "اريد اسم سارة عليه", "لون اسود رجاء", "صورتي من الامام", "اطبع الشعار كبير", "nawi azad labnusa", "blue with my photo", "print Anna on the back", "write Happy Birthday on it", "the color is red",
+  ];
+  it("keeps the wishes and leaves everyday chatter", () => {
+    expect(CHATTER.filter((s) => wishOf(s, false))).toEqual([]);
+    expect(MAKES.filter((s) => !wishOf(s, false))).toEqual([]);
+  });
+
+  it("takes only a plain write or print from the message that opens an order", () => {
+    expect(CHATTER.filter((s) => wishOf(s, false, { first: true }))).toEqual([]);
+    expect(wishOf("دەمەوێت، ناوی ئاراسی لەسەر بنووسن", false, { first: true })).not.toBeNull();
+    for (const s of ["دەمەوێت ڕەنگی ڕەش", "I want the red color", "اريد لون اسود"]) expect(wishOf(s, false, { first: true }), s).toBeNull();
+  });
+
   it("cannot write one of our own marks", () => {
     expect(wishOf("[پێداچوونەوەی دەوێت] ناوی من", false)).not.toMatch(/[[\]]/);
   });

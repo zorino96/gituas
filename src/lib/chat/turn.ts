@@ -81,11 +81,12 @@ async function ownerFactsOf(actor: Actor): Promise<string[]> {
   const tenantId = actor.tenantId;
   const [tenant, stores] = await Promise.all([
     db.tenant.findUnique({ where: { id: tenantId }, select: { whatsappNumber: true } }),
-    db.store.findMany({ where: { tenantId }, select: { igUsername: true, name: true }, take: 15 }),
+    db.store.findMany({ where: { tenantId }, select: { igUsername: true, name: true, aiBrief: true, defaultDm: true }, take: 15 }),
   ]);
+  // The shop's saved instructions and default message are the owner's words: "add a line to them" must not cost them their number.
   // The owner's saved links, numbers and handles too, as over /mcp (own-links.ts never throws).
   const own = await ownLinkFacts(tenantId);
-  return [tenant?.whatsappNumber, ...stores.flatMap((s) => [s.igUsername ? `@${s.igUsername}` : null, s.name]), ...own].filter((x): x is string => !!x);
+  return [tenant?.whatsappNumber, ...stores.flatMap((s) => [s.igUsername ? `@${s.igUsername}` : null, s.name, s.aiBrief, s.defaultDm]), ...own].filter((x): x is string => !!x);
 }
 
 export interface ServiceDeps extends Pick<TurnDeps, "step" | "now"> {

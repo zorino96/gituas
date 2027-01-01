@@ -897,7 +897,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
 
   // How they want the thing made, on the order this chat is about: the one this message opened, else the one being collected.
   const wishOn = orderId && product ? orderId : collecting?.id;
-  const noted = !!text && !!wishOn && !stop && !paper && (c?.type === "ORDER" || c?.type === "OTHER") && (await keepWish(wishOn, wishOf(text, withPicture, { outside })));
+  const noted = !!text && !!wishOn && !stop && !paper && (c?.type === "ORDER" || c?.type === "OTHER") && (await keepWish(wishOn, wishOf(text, withPicture, { outside, first: !collecting })));
 
   // The owner's rules (SHOP_RULES_ENABLED): after the order being collected had its turn, so a buyer giving an address is never
   // interrupted. Their fixed text replaces our answer; a flag goes to "needs you". Never throws: any failure is "no rule".
@@ -993,9 +993,10 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     if (isNudge(text)) {
       // Also when the label is sure ("?" read as a question): the model is given the words that wait either way.
       waiting = await waitingWords({ storeId: store.id, tenantId: store.tenantId, platform: msg.platform, senderId, messageId: msg.id, now, byHand: (since) => answeredByHand(store, platform, senderId, since) });
-      wanted ||= !!waiting;
-      // Outside Iraq an order waiting for its yes has its own answer below.
-    } else if (!wanted && all && /\p{L}/u.test(text) && !(outside && collecting?.collect === "confirm")) {
+      // The owner answered in the app: the "?" is theirs too, whatever its label.
+      wanted = waiting !== null && (wanted || all || !!waiting);
+      // Outside Iraq thanks for an order that waits for its yes have their own answer below.
+    } else if (!wanted && all && /\p{L}/u.test(text) && !(c.type === "PRAISE" && outside && collecting?.collect === "confirm")) {
       wanted = true;
       // Thanks get thanks: a model, seeing only them, asks what the buyer wants to order. In a language with no fixed words it writes them.
       if (c.type === "PRAISE" && c.confidence >= MIN_CONFIDENCE && !looping && !c.tongue) {
@@ -1025,7 +1026,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       stored = !!c;
     }
     // A voice note reaches here as its transcript ("[audio] <words>" is what is stored): speech recognition can mishear.
-    const s = await smartTry({ store, kind: "dm_followup", lang: smartLang, tongue: smartTongue, message: waiting ?? read, product, waLink: link, senderId, messageId: msg.id, viaVoice, ...(shared ? { shared: shared.stored } : {}) });
+    const s = await smartTry({ store, kind: "dm_followup", lang: smartLang, tongue: smartTongue, message: waiting || read, product, waLink: link, senderId, messageId: msg.id, viaVoice, ...(shared ? { shared: shared.stored } : {}) });
     if (s) {
       answer = s.text;
       answerLang = smartLang;
