@@ -27,11 +27,11 @@
 
 import { db } from "@/lib/db";
 import { accountWhere } from "@/lib/oauth/account-scope";
-import { AsyncLocalStorage } from "node:async_hooks";
 import { vaultDecrypt } from "@/lib/vault";
 import { newestFirst, unexpired } from "@/lib/oauth/pick";
 import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
 import { ACCOUNT_UNREAD, apiErrorText, NEVER_SENT, neverSent } from "./failure";
+import { markInDoubt } from "./in-doubt";
 import type { PublishResult } from "./index";
 import { probeMp4, type VideoInfo } from "./mp4-probe";
 import { REEL_DAILY_LIMIT, reelFit, reelRefusal, reelsEnabled, readReelStatus, type FbVideoFormat } from "./reel-rules";
@@ -45,18 +45,10 @@ const CALL_TIMEOUT_MS = 15_000;
 const VIDEO_TIMEOUT_MS = 45_000;
 /** Each photo of a multi-photo post is pulled by Facebook from our URL (all of them in parallel, so this is also about the whole step). */
 const PHOTO_TIMEOUT_MS = 25_000;
+/** What is asked about a post that is already accepted (its link, a Reel's status) is nice to have: it may not hold the answer up for long. */
+const ASIDE_TIMEOUT_MS = 6_000;
 
-/**
- * A publish call that was cut off (timeout or abort) may still have gone through on Facebook's side. The caller that must not repeat
- * a post (the MCP write tools) runs the work inside `watchInDoubt` and reads the box afterwards: the result alone says only "failed".
- */
-export interface DoubtBox {
-  inDoubt: boolean;
-}
-const doubtStore = new AsyncLocalStorage<DoubtBox>();
-export function watchInDoubt<T>(box: DoubtBox, fn: () => Promise<T>): Promise<T> {
-  return doubtStore.run(box, fn);
-}
+export { watchInDoubt, type DoubtBox } from "./in-doubt";
 
 export interface FbCred {
   id: string;
@@ -120,7 +112,7 @@ export interface FbPublishInput {
 async function permalinkOf(id: string, token: string): Promise<string | undefined> {
   try {
     const p = await fetch(`${FB_V}/${id}?fields=permalink_url&access_token=${encodeURIComponent(token)}`, {
-      signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+      signal: AbortSignal.timeout(ASIDE_TIMEOUT_MS),
     }).then((r) => r.json());
     return p?.permalink_url ? (p.permalink_url.startsWith("http") ? p.permalink_url : `https://www.facebook.com${p.permalink_url}`) : undefined;
   } catch {
@@ -136,8 +128,7 @@ function cutOff(err: unknown, last: boolean, what: string, doing: string): Publi
   if (err instanceof StoryStepError) return { ok: false, error: err.message };
   if (neverSent(err)) return { ok: false, error: `Facebook ${NEVER_SENT}` };
   if (!last) return { ok: false, error: `Facebook did not answer in time while ${doing} — retry shortly.` };
-  const box = doubtStore.getStore();
-  if (box) box.inDoubt = true;
+  markInDoubt();
   return { ok: false, error: `Facebook did not answer in time; the ${what} may still have gone through.` };
 }
 
@@ -283,6 +274,8 @@ async function publishFacebookPhotos(cred: FbCred, content: FbPublishInput, item
 /** How long a Reel is polled after the finish call, in total: it is already accepted, so this only catches a processing failure early. */
 const REEL_POLLS = 4;
 const REEL_POLL_EVERY_MS = 4_000;
+/** No further look at an accepted Reel once the whole post has taken this long: the caller (an AI app) would stop listening to a post that is fine. */
+const REEL_LOOK_UNTIL_MS = 32_000;
 
 /**
  * Post a vertical video as a Reel. Nothing is live until the finish call, so a timeout or failure before it is a plain failure; only a
@@ -292,6 +285,7 @@ const REEL_POLL_EVERY_MS = 4_000;
 async function publishFacebookReel(cred: FbCred, content: FbPublishInput): Promise<PublishResult> {
   const mediaUrl = content.mediaUrl;
   if (!mediaUrl || !/^https:\/\//i.test(mediaUrl)) return { ok: false, error: "A Facebook Reel needs a video with a public https URL." };
+  const began = Date.now();
   const state = content.reelState ?? "PUBLISHED";
   if (state === "SCHEDULED") {
     const lead = content.scheduledAt ? content.scheduledAt.getTime() - Date.now() : 0;
@@ -336,10 +330,10 @@ async function publishFacebookReel(cred: FbCred, content: FbPublishInput): Promi
 
     // The Reel is accepted from here on: nothing below may turn that into a reported failure, except Facebook saying it failed.
     await db.oAuthCredential.update({ where: { id: cred.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
-    for (let i = 0; i < REEL_POLLS; i++) {
+    for (let i = 0; i < REEL_POLLS && Date.now() - began + REEL_POLL_EVERY_MS < REEL_LOOK_UNTIL_MS; i++) {
       await new Promise((r) => setTimeout(r, REEL_POLL_EVERY_MS));
       try {
-        const answer = await fetch(`${FB_V}/${videoId}?fields=status&access_token=${encodeURIComponent(cred.token)}`, { signal: AbortSignal.timeout(CALL_TIMEOUT_MS) }).then((r) => r.json());
+        const answer = await fetch(`${FB_V}/${videoId}?fields=status&access_token=${encodeURIComponent(cred.token)}`, { signal: AbortSignal.timeout(ASIDE_TIMEOUT_MS) }).then((r) => r.json());
         const status = readReelStatus(answer);
         if (status.state === "error") return { ok: false, error: `Facebook could not process the Reel: ${status.detail ?? "error"}` };
         if (status.state === "live") break;

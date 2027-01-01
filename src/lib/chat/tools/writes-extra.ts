@@ -194,7 +194,8 @@ export const post_youtube: WriteTool = defineWrite({
         data: { platform: "youtube", scheduled: { id: kept.id, runAt: kept.runAt }, privacy: prep.privacy },
       };
     }
-    const r = await uploadYouTube(who(ctx), prep);
+    // Ends before this turn does, so the sentence about YouTube is the one that is read.
+    const r = await uploadYouTube(who(ctx), prep, Math.max(10_000, Math.min(50_000, ctx.deadline - Date.now() - 2_000)));
     if (!r.ok) return { ok: false, text: r.sentence };
     const url = typeof r.data.url === "string" ? ` ${r.data.url}` : "";
     const short = r.data.short === true ? ` ${T.ytShort[l]}` : "";

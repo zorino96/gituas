@@ -9,6 +9,7 @@ import { loadAccountLists } from "@/app/app/data";
 import { cleanOutbound, type ownerCorpus } from "@/lib/chat/guard";
 import type { ChatAttachment } from "@/lib/chat/types";
 import { withTimeout } from "@/lib/chat/util";
+import { markInDoubt } from "@/lib/publishers/in-doubt";
 import { wrapForModel } from "@/lib/chat/wrap";
 import { dict } from "@/lib/i18n";
 import { mcpWords } from "@/lib/i18n/mcp-words";
@@ -203,7 +204,7 @@ export async function prepareYouTube(args: Record<string, unknown>, c: Who, medi
 }
 
 /** The upload itself, through the merchant Publish path (publishForWorkspace, which calls publishToYouTube and writes its own audit row). */
-export async function uploadYouTube(c: Who, p: YouTubePrep): Promise<{ ok: true; text: string; data: Record<string, unknown> } | { ok: false; sentence: string; reason: "refused" | "failed" | "unknown" | "error" }> {
+export async function uploadYouTube(c: Who, p: YouTubePrep, budgetMs = WRITE_BUDGET_MS): Promise<{ ok: true; text: string; data: Record<string, unknown> } | { ok: false; sentence: string; reason: "refused" | "failed" | "unknown" | "error" }> {
   try {
     const r = await withTimeout(
       publishForWorkspace(
@@ -217,7 +218,7 @@ export async function uploadYouTube(c: Who, p: YouTubePrep): Promise<{ ok: true;
         },
         dict("en"),
       ),
-      WRITE_BUDGET_MS,
+      budgetMs,
     );
     if (!Array.isArray(r)) return { ok: false, sentence: `YouTube refused the upload: ${r.error}`, reason: "refused" };
     const o = r.find((x) => x.target === "YT");
@@ -229,6 +230,7 @@ export async function uploadYouTube(c: Who, p: YouTubePrep): Promise<{ ok: true;
     const text = `YouTube: uploaded as ${p.privacy}${o.url ? ` (${o.url})` : ""}.${short ? " This video will be a YouTube Short: #Shorts was added to the description." : ""}${soon ? ` ${p.asked} was asked for, but it was uploaded as private: ${soon} ${soonEntry("youtube_public").works_now}` : ""}`;
     return { ok: true, text, data };
   } catch (e) {
+    if (e instanceof Error && e.name === "TimeoutError") markInDoubt();
     if (e instanceof Error && e.name === "TimeoutError") return { ok: false, sentence: "The YouTube upload took too long and may still have gone through. Check YouTube Studio before trying again.", reason: "unknown" };
     return { ok: false, sentence: w.refuse.internal, reason: "error" };
   }

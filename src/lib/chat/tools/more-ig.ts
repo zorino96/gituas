@@ -19,6 +19,7 @@ import { z } from "zod";
 import type { Lang } from "@/lib/i18n/lang";
 import { scopedAccount, withAccounts } from "@/lib/oauth/account-scope";
 import { plainReason } from "@/lib/plain-reason";
+import { withTimeout } from "../util";
 import { confirmTokenArg, requireConfirm } from "./confirm-token";
 import { defineRead, defineWrite, ToolRefusal, type Card, type ReadResult, type ToolCtx, type WriteResult } from "../types";
 
@@ -79,10 +80,11 @@ const T = {
   reply: words("وەڵام", "الرد", "Reply"),
   postedPhoto: words("پۆستەکە لە ئینستاگرام بڵاوکرایەوە.", "نُشر المنشور على إنستغرام.", "The post is live on Instagram."),
   postedStory: words("ستۆرییەکە لە ئینستاگرام بڵاوکرایەوە.", "نُشر الستوري على إنستغرام.", "The Story is live on Instagram."),
-  processing: words("ڤیدیۆکە هێشتا ئامادە دەکرێت و خۆی بڵاو دەبێتەوە؛ دووبارە مەینێرە.", "الفيديو ما زال قيد المعالجة وسيُنشر تلقائياً؛ لا ترسله مجدداً.", "The video is still processing and will go live by itself; do not send it again."),
+  processing: words("ئینستاگرام هێشتا ئامادەی دەکات و خۆی بڵاو دەبێتەوە؛ دووبارە مەینێرە.", "ما زال إنستغرام يجهّزه وسيُنشر تلقائياً؛ لا ترسله مجدداً.", "Instagram is still preparing it and it goes live by itself; do not send it again."),
   firstCommentDone: words("یەکەم کۆمێنت نووسرا.", "كُتب أول تعليق.", "The first comment was added."),
   firstCommentFailed: words("پۆستەکە بڵاوبووەوە بەڵام یەکەم کۆمێنت نەنووسرا.", "نُشر المنشور لكن تعذّر أول تعليق.", "The post is live but the first comment could not be added."),
-  firstCommentWait: words("یەکەم کۆمێنت نەنووسرا چونکە ڤیدیۆکە هێشتا بڵاو نەبووەتەوە؛ دواتر بە comment_on_instagram_post بینووسە.", "لم يُكتب أول تعليق لأن الفيديو لم يُنشر بعد؛ اكتبه لاحقاً بـ comment_on_instagram_post.", "The first comment was not added because the video is not live yet; add it later with comment_on_instagram_post."),
+  firstCommentWait: words("یەکەم کۆمێنت نەنووسرا چونکە پۆستەکە هێشتا بڵاو نەبووەتەوە، و خۆی نانووسرێت؛ کە بڵاو بووەوە بە comment_on_instagram_post بینووسە (ئایدییەکەی لە get_post_insights دێت).", "لم يُكتب أول تعليق لأن المنشور لم يُنشر بعد، ولن يُكتب تلقائياً؛ بعد النشر اكتبه بـ comment_on_instagram_post (رقمه من get_post_insights).", "The first comment was not added because the post is not live yet, and it is not added by itself: once the post is live, add it with comment_on_instagram_post (get_post_insights gives the post's id)."),
+  firstCommentDoubt: words("پۆستەکە بڵاوبووەوە. ئینستاگرام وەڵامی یەکەم کۆمێنتی نەدایەوە؛ پێش دووبارە نووسینی سەیری پۆستەکە بکە.", "نُشر المنشور. لم يردّ إنستغرام بشأن أول تعليق؛ افحص المنشور قبل كتابته مجدداً.", "The post is live. Instagram did not answer about the first comment; look at the post before adding it again."),
   commented: words("کۆمێنتەکە نووسرا.", "كُتب التعليق.", "The comment was added."),
   commentsSet: (on: boolean): Record<Lang, string> => (on ? words("کۆمێنتەکان کرانەوە.", "تم تشغيل التعليقات.", "Comments are on.") : words("کۆمێنتەکان داخران.", "تم إيقاف التعليقات.", "Comments are off.")),
   deleted: words("کۆمێنتەکە سڕایەوە.", "حُذف التعليق.", "The comment was deleted."),
@@ -271,6 +273,9 @@ export const postInstagram = defineWrite({
         ...(p.kind === "STORY" ? { surface: "STORY" as const } : {}),
         ...(id ? { accounts: { IG: [id] } } : {}),
         igOptions: p.options,
+        // A video Instagram is slow with is parked in time and goes out by itself (the every-minute clock), as with post_now. Without this
+        // the publisher waits longer than the caller does: the post went out, and the caller was told it may have failed.
+        igDeadlineMs: Math.max(15_000, Math.min(36_000, ctx.deadline - Date.now() - 12_000)),
       });
       if (!r.ok) return fail(plainReason(r.error, "Instagram"));
       const o = r.results[0];
@@ -278,15 +283,16 @@ export const postInstagram = defineWrite({
       const post = { platform: "Instagram", account, ok: !!o?.ok, ...(o?.pending && !o?.ok ? { pending: true } : {}), ...(o?.url ? { url: o.url } : {}) };
       if (!o || (!o.ok && !o.pending)) return fail(plainReason(o?.error, "Instagram") || TRY_LATER);
       const lines = [p.kind === "STORY" ? T.postedStory[ctx.lang] : T.postedPhoto[ctx.lang]];
-      if (!o.ok && o.pending) lines[0] = o.error || T.processing[ctx.lang];
+      if (!o.ok && o.pending) lines[0] = T.processing[ctx.lang];
       if (o.url) lines.push(o.url);
       let firstComment: string | undefined;
       if (args.first_comment && p.kind !== "STORY") {
         if (o.ok && o.externalId) {
           const { commentOnMedia } = await import("@/lib/publishers/instagram-more");
-          const c = await commentOnMedia(ctx.tenantId, o.externalId, args.first_comment);
-          firstComment = c.ok ? "added" : "failed";
-          lines.push((c.ok ? T.firstCommentDone : T.firstCommentFailed)[ctx.lang]);
+          // The post is live: a slow comment may not make the caller stop listening and think the post failed.
+          const c = await withTimeout(commentOnMedia(ctx.tenantId, o.externalId, args.first_comment), ctx.deadline - Date.now() - 3_000).catch(() => null);
+          firstComment = !c ? "unknown" : c.ok ? "added" : "failed";
+          lines.push((!c ? T.firstCommentDoubt : c.ok ? T.firstCommentDone : T.firstCommentFailed)[ctx.lang]);
         } else {
           firstComment = "waiting";
           lines.push(T.firstCommentWait[ctx.lang]);

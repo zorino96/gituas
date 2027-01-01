@@ -31,7 +31,7 @@ import { noAccountText } from "@/lib/mcp/tools/links";
 import { ACCOUNT_TEXT, MEDIA_URL_TEXT, REQUEST_ID_TEXT, toolText } from "@/lib/mcp/tools/text";
 import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/types";
 import { YT_PRIVACY } from "@/lib/merchant/caption";
-import { watchInDoubt, type DoubtBox } from "@/lib/publishers/facebook";
+import { watchInDoubt, type DoubtBox } from "@/lib/publishers/in-doubt";
 import { isSkippedTime, localToUtc, MIN_LEAD_MS, utcToLocal } from "@/lib/merchant/schedule";
 import { ownLinkFacts, ownLinksPage, parseOwnEntry } from "@/lib/shop/own-links";
 import { canUseAssistant } from "@/lib/workspace/roles";
@@ -614,6 +614,7 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
 
   let resultText = "";
   const doubt: DoubtBox = { inDoubt: false };
+  const mayBeThere = `It took too long and may still have gone through. Check ${spec.name === "post_youtube" ? "YouTube Studio" : "Facebook or Instagram"} before trying again.`;
   // Each Facebook / Instagram target with the account it went (or goes) to and the post's link: the same facts as the text, as data.
   let posts: unknown;
   let detail: Record<string, unknown> | undefined;
@@ -628,14 +629,14 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
         return done(false, (await refusedSentence(e.message)) + skipped, "refused");
       }
       // The wait ended while the work may still go on (a post being published): the places stay taken and nobody should repeat it blindly.
-      if (e instanceof Error && e.name === "TimeoutError") return done(false, "It took too long and may still have gone through. Check Facebook or Instagram before trying again." + skipped, "unknown");
+      if (e instanceof Error && e.name === "TimeoutError") return done(false, mayBeThere + skipped, "unknown");
       console.error("[mcp] write failed:", spec.name, e instanceof Error ? e.name : "unknown");
       await giveBackSlots(auth.tenantId, slots.taken);
       return done(false, w.refuse.internal + skipped, "error");
     }
     if (!result.ok) {
       // A Facebook call that was cut off may still have posted: the places stay taken and the same request_id will not run again.
-      if (doubt.inDoubt) return done(false, "It took too long and may still have gone through. Check Facebook or Instagram before trying again." + skipped, "unknown");
+      if (doubt.inDoubt) return done(false, mayBeThere + skipped, "unknown");
       await giveBackSlots(auth.tenantId, slots.taken);
       // No card exists here: a sentence about one is replaced by what was really in the way.
       const why = isStaleWords(result.text) ? ((await refusalOf(() => withActor(actor, () => spec.chat.card(run.ctx, run.data)))) ?? NOT_CHECKED) : result.text;

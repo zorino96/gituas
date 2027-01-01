@@ -176,6 +176,16 @@ describe("Facebook Reel", () => {
     expect(box.inDoubt).toBe(true);
   });
 
+  it("after a slow upload the accepted Reel is not looked at again and again: the answer comes in time", async () => {
+    answers["/video-upload/v7"] = () => new Promise((r) => setTimeout(() => r(json({ success: true })), 34_000));
+    answers["/v7"] = () => json({ status: { video_status: "processing" }, permalink_url: "/reel/7" });
+    const t0 = Date.now();
+    const r = await timed(() => publishToFacebookPage("t1", { message: "x", mediaUrl: videoUrl, mediaType: "VIDEO", videoFormat: "REEL", videoInfo: vertical }));
+    expect(r).toMatchObject({ ok: true, externalId: "v7" });
+    expect(calls.filter((c) => c.url.includes("fields=status"))).toHaveLength(0);
+    expect(Date.now() - t0).toBeLessThan(45_000);
+  });
+
   it("a story or photo never becomes a Reel", async () => {
     answers["/123/photos"] = () => json({ id: "p1", post_id: "123_p1" });
     await timed(() => publishToFacebookPage("t1", { message: "x", mediaUrl: "https://media.example/a.jpg", mediaType: "IMAGE", videoFormat: "AUTO" }));

@@ -26,6 +26,7 @@ import { newestFirst, unexpired } from "@/lib/oauth/pick";
 import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
 import { igOptionParams, type IgPostOptions } from "./instagram-options";
 import { ACCOUNT_UNREAD, apiErrorText, NEVER_SENT, neverSent } from "./failure";
+import { markInDoubt } from "./in-doubt";
 import type { PublishResult } from "./index";
 
 export const HOST = "https://graph.instagram.com";
@@ -393,7 +394,8 @@ export async function publishToInstagram(
   } catch (err) {
     // No connection was made: the container is untouched, so the caller parks it like one that is not ready yet.
     if (neverSent(err)) return { ok: false, error: `Instagram ${NEVER_SENT}`, pending: { containerId, accountId: cred.igUserId } };
-    // The request was sent and no answer came: the post may be live all the same.
+    // The request was sent and no answer came: the post may be live all the same, so nobody may repeat it blindly.
+    markInDoubt();
     return { ok: false, error: "Instagram did not answer the publish call — check the account before posting again" };
   }
 

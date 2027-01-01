@@ -63,6 +63,22 @@ describe("a publish that was cut off", () => {
     vi.stubGlobal("fetch", vi.fn(async (u: string, i?: RequestInit) => (kindOf(u, i) === kind ? Promise.reject(err) : real(u, i))));
   };
 
+  it("Instagram: a publish call nobody answered is in doubt, one that was never sent or was refused is not", async () => {
+    const run = async (err: Error, at = "publish") => {
+      failAt(at, err);
+      const box = { inDoubt: false };
+      const going = watchInDoubt(box, () => publishToInstagram("t1", photo));
+      await vi.runAllTimersAsync();
+      return { r: await going, doubt: box.inDoubt };
+    };
+    const late = await run(Object.assign(new Error("timed out"), { name: "TimeoutError" }));
+    expect(late.r.ok).toBe(false);
+    expect(late.r).not.toHaveProperty("pending");
+    expect(late.doubt).toBe(true);
+    // no connection was made: nothing can be live
+    expect((await run(down("ECONNREFUSED"))).doubt).toBe(false);
+  });
+
   it("Facebook: a dropped connection may have posted, one that never came up has not", async () => {
     const box = { inDoubt: false };
     failAt("fb-publish", down("ECONNRESET"));

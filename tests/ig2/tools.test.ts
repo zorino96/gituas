@@ -145,6 +145,14 @@ describe("post_instagram run", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("a first comment Instagram does not answer never holds up a live post", async () => {
+    h.publishAction.mockResolvedValue({ ok: true, results: [{ target: "IG", ok: true, externalId: "m6" }] });
+    answer = () => new Promise(() => undefined);
+    const r = await postInstagram.execute(ctx({ deadline: Date.now() + 3_500 }), parsed(postInstagram, { media: "a1", first_comment: "x" }));
+    expect(r).toMatchObject({ ok: true, data: { first_comment: "unknown" } });
+    expect(r.text).toContain("The post is live. Instagram did not answer about the first comment");
+  });
+
   it("a failed post is a failure with the reason; a failed first comment does not undo the post", async () => {
     h.publishAction.mockResolvedValue({ ok: true, results: [{ target: "IG", ok: false, error: "Instagram container 400" }] });
     expect(await postInstagram.execute(ctx(), parsed(postInstagram, { media: "a1" }))).toMatchObject({ ok: false, text: "Instagram container 400" });
@@ -153,6 +161,26 @@ describe("post_instagram run", () => {
     const r = await postInstagram.execute(ctx(), parsed(postInstagram, { media: "a1", first_comment: "x" }));
     expect(r.ok).toBe(true);
     expect(r.text).toMatch(/first comment could not be added/);
+  });
+});
+
+describe("post_instagram waits no longer than its caller", () => {
+  const wait = async (left: number) => {
+    h.publishAction.mockReset();
+    h.publishAction.mockResolvedValue({ ok: true, results: [{ target: "IG", ok: false, pending: true, error: "Instagram is still preparing the video." }] });
+    const r = await postInstagram.execute(ctx({ deadline: Date.now() + left }), parsed(postInstagram, { media: "a2", caption: "New reel" }));
+    return { r, ms: (h.publishAction.mock.calls[0][0] as { igDeadlineMs: number }).igDeadlineMs };
+  };
+
+  it("gives the publisher a time limit inside the caller's own, so a slow video is parked and not cut off", async () => {
+    const full = await wait(48_000);
+    expect(full.ms).toBeGreaterThan(35_000);
+    expect(full.ms).toBeLessThanOrEqual(36_000);
+    const late = await wait(35_000);
+    expect(late.ms).toBeLessThanOrEqual(23_000);
+    expect((await wait(5_000)).ms).toBe(15_000);
+    // parked is not a failure, and is never called live
+    expect(full.r).toMatchObject({ ok: true, data: { posts: [{ ok: false, pending: true }] } });
   });
 });
 
