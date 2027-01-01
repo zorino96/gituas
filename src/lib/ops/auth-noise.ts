@@ -27,6 +27,8 @@ export function authWords(value: unknown): string | null {
   if (!fragment) return null;
   const type = word(field(value, "type")) || fragment;
   if (fragment === "unknownaction") return "";
+  // /api/auth/callback/credentials opened as an address: our own sign-in never does that.
+  if (fragment === "invalidprovider" && /^Callback for provider type \(/.test(message as string)) return "";
   const err = field(field(value, "cause"), "err");
   const code = word(field(err, "code"));
   // An answer from the provider with nothing in it: the address was opened by hand.

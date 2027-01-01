@@ -9,7 +9,7 @@ const h = vi.hoisted(() => ({ reportFault: vi.fn(), createMany: vi.fn(), findUni
 vi.mock("@/lib/ops/fault", () => ({ reportFault: h.reportFault, reportingFault: () => false, faultsOn: () => true, scrubKey: (s: string) => s }));
 vi.mock("@/lib/db", () => ({ db: { modelOverlay: { createMany: h.createMany }, oAuthCredential: { findUnique: h.findUnique } } }));
 
-import { CallbackRouteError, InvalidCheck, MissingSecret, OAuthCallbackError, UnknownAction } from "@auth/core/errors";
+import { CallbackRouteError, InvalidCheck, InvalidProvider, MissingSecret, OAuthCallbackError, UnknownAction } from "@auth/core/errors";
 
 import { catchConsole, lineFault } from "@/lib/ops/catch-all";
 import { watchCallbacks } from "@/lib/ops/auth-noise";
@@ -31,6 +31,7 @@ describe("Auth.js errors", () => {
     expect(lineFault([minified(new UnknownAction("Cannot parse action at /api/auth/.env"))])).toBeNull();
     expect(lineFault([minified(new UnknownAction("Unsupported action"))])).toBeNull();
     expect(lineFault([noIssuer(new URLSearchParams())])).toBeNull();
+    expect(lineFault([minified(new InvalidProvider("Callback for provider type (credentials) is not supported"))])).toBeNull();
   });
 
   it("tells a real one, with its Auth.js type", () => {
@@ -38,6 +39,7 @@ describe("Auth.js errors", () => {
     expect(lineFault([noIssuer(new URLSearchParams("code=abc"))])?.key).toBe("log auth CallbackRouteError OAUTH_INVALID_RESPONSE");
     expect(lineFault([minified(new OAuthCallbackError("OAuth Provider returned an error", { error: "invalid_scope" } as never))])?.key).toBe("log auth OAuthCallbackError");
     expect(lineFault([minified(new MissingSecret("Please define a secret"))])?.key).toBe("log auth MissingSecret");
+    expect(lineFault([minified(new InvalidProvider("Something else"))])?.key).toBe("log auth InvalidProvider");
   });
 
   it("knows a callback that arrived with no parameters at all", async () => {
