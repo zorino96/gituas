@@ -147,6 +147,26 @@ describe("create_rule: two calls", () => {
     expect(limits.takeSlots).not.toHaveBeenCalled();
   });
 
+  it("a price rule whose Kurdish example the free classifier cannot label passes preview_rule and create_rule with one hash", async () => {
+    const spec = {
+      v: 1,
+      name: "نرخ",
+      trigger: { channel: "dm", platforms: ["WHATSAPP"], intents: ["price"] },
+      actions: [{ do: "reply", texts: { default: "سڵاو. نرخەکە لەسەر پۆستەکە نووسراوە." } }],
+      examples: [{ text: "ئەم کراسە بە چەندەیە؟", match: true }, { text: "سوپاس", match: false }],
+    };
+    const preview = await call("preview_rule", { spec });
+    expect(preview.isError).toBeFalsy();
+    const hash = /"specHash":"([0-9a-f]{64})"/.exec(preview.text)?.[1];
+    expect(hash).toBeDefined();
+    const token = tokenOf((await call("create_rule", { spec })).text);
+    const saved = await call("create_rule", { spec, confirm_token: token });
+    expect(json(saved.text)).toMatchObject({ ok: true, tool: "create_rule" });
+    const data = db.shopRule.create.mock.calls[0][0].data;
+    expect(data.specHash).toBe(hash);
+    expect(data.spec.examples[0].as).toEqual({ intent: "price" });
+  });
+
   it("the second call with the token saves the rule in the caller's own shop, counted as a change (never the monthly allowance), once", async () => {
     const first = await call("create_rule", { spec: infoRule() });
     const token = tokenOf(first.text);

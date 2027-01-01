@@ -6,7 +6,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { classifyByRules } from "../classify-rules";
-import { fold } from "./fold";
+import { fold, scriptsOf } from "./fold";
 import {
   ALL_INTENTS, ALL_TYPES, KEYWORD_MODES, MAX_POSTS, MAX_TEXT, MAX_TEXT_BYTES, PLATFORMS, POST_PLATFORMS, RULE_INTENTS, RULE_TYPES, SHOP_LANGS,
   type RulePlatform, type ActionKind, type PostPlatform,
@@ -181,13 +181,6 @@ export const RuleSpec = z
     if (!spec.examples.some((e) => e.match)) add(["examples"], "needs at least one example that should match");
     // Any comment on the named posts triggers such a rule, so there is no text that must not.
     if (!anyComment(spec.trigger) && !spec.examples.some((e) => !e.match)) add(["examples"], "needs at least one example that should NOT match");
-    // A trigger that reads the classifier's labels can only be checked offline for a text the free classifier can label, or one
-    // that says which label to assume.
-    if (spec.trigger.intents || spec.trigger.types || spec.trigger.languages) {
-      spec.examples.forEach((e, i) => {
-        if (e.match && !e.as && !classifyByRules(e.text)) add(["examples", i, "as"], 'this rule reads the message type, topic or language: say which label to assume for this example ("as")');
-      });
-    }
   });
 
 export type RuleSpecT = z.output<typeof RuleSpec>;
@@ -290,7 +283,33 @@ function canonicalText(s: string): string {
 
 const oneLine = (s: string): string => s.normalize("NFC").replace(/\s+/g, " ").trim();
 
-/** The canonical form of a (valid) spec: sets sorted and deduplicated, texts tidied, texts equal to the default dropped. */
+/**
+ * The language of the trigger that an example's own letters allow: Arabic without Kurdish letters is Arabic before Kurdish. None for a
+ * text in the letters of no language of the trigger (an English example of an Arabic rule): the try-out then shows that it does not match.
+ */
+function assumedLanguage(langs: NonNullable<RuleTrigger["languages"]>, text: string): (typeof langs)[number] | undefined {
+  const s = scriptsOf(text);
+  if (!s.arabic && !s.latin) return langs[0];
+  const fits = s.arabic ? (s.kurdishLetters ? ["ckb", "kmr"] : ["ar", "ckb", "kmr"]) : ["en", "ku_latn"];
+  return langs.find((l) => l === fits[0]) ?? langs.find((l) => fits.includes(l));
+}
+
+/**
+ * A trigger that reads the classifier's labels can only be tried offline on a text with a label. An example that should match, says none
+ * and that the free classifier cannot label is taken to carry the trigger's own first topic and type, and the language it is written in:
+ * that is what it stands for. The rule is never refused over it. Every other example stays as it was written.
+ */
+function assumedAs(t: RuleTrigger, e: RuleExample): RuleExample["as"] {
+  if (!e.match || !(t.intents || t.types || t.languages) || classifyByRules(e.text)) return undefined;
+  const language = t.languages && assumedLanguage(t.languages, e.text);
+  const as = { ...(t.intents ? { intent: t.intents[0] } : {}), ...(t.types ? { type: t.types[0] } : {}), ...(language ? { language } : {}) };
+  return Object.keys(as).length ? as : undefined;
+}
+
+/**
+ * The canonical form of a (valid) spec: sets sorted and deduplicated, texts tidied, texts equal to the default dropped, and the label
+ * of a matching example nothing else can label filled in.
+ */
 export function normalise(spec: RuleSpecT): RuleSpecT {
   const t = spec.trigger;
   const trigger: RuleTrigger = {
@@ -335,7 +354,9 @@ export function normalise(spec: RuleSpecT): RuleSpecT {
     limits: { perPersonPerDay: spec.limits.perPersonPerDay, perDay: spec.limits.perDay },
     examples: spec.examples.map((e) => {
       const ex: RuleExample = { text: oneLine(e.text), match: e.match };
-      if (e.as && Object.keys(e.as).length) ex.as = { ...e.as };
+      // From the tidied trigger, so the order the sets were written in never changes the hash.
+      const as = e.as && Object.keys(e.as).length ? { ...e.as } : assumedAs(trigger, ex);
+      if (as) ex.as = as;
       return ex;
     }),
   };

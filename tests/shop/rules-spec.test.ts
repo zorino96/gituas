@@ -282,15 +282,55 @@ describe("RuleSpec v1: rules that contradict themselves", () => {
     expect(bad({ examples: [{ text: "hello", match: false }, { text: "bye", match: false }] }).join("\n")).toMatch(/should match/);
   });
 
-  it("a rule that reads labels needs an assumed label on a positive example the free classifier cannot label", () => {
+  it("a rule that reads labels assumes the trigger's own first label on a positive example the free classifier cannot label", () => {
+    const t = { channel: "dm", platforms: ["WHATSAPP"], intents: ["price"] };
+    const raw = { ...INFO_RULE, trigger: t, examples: [{ text: "ئەم کراسە بە چەندەیە؟", match: true }, { text: "کەی دەگات بۆ هەولێر؟", match: false }] };
+    const r = parseRuleSpec(raw);
+    if (!r.ok) throw new Error(r.issues.join("; "));
+    expect(r.spec.examples[0].as).toEqual({ intent: "price" });
+    // an example that must not match is left as it was written
+    expect(r.spec.examples[1]).not.toHaveProperty("as");
+    expect(evaluateExamples(r.spec).failing).toEqual([]);
+    // the same input, and the stored rule read back, give the same hash
+    const again = parseRuleSpec(r.spec);
+    if (!again.ok) throw new Error(again.issues.join("; "));
+    expect(again.spec).toEqual(r.spec);
+    expect(specHash(again.spec)).toBe(specHash(r.spec));
+    expect(specHash(RuleSpec.parse(raw))).toBe(specHash(r.spec));
+  });
+
+  it("assumes the first topic and type, and the language of the example's own letters, whatever order the sets were written in", () => {
+    const examples = [{ text: "zzz", match: true, as: {} }, { text: "سوپاس", match: false }];
+    const t = { channel: "dm", platforms: ["WHATSAPP"], intents: ["delivery", "price"], types: ["OTHER", "QUESTION"], languages: ["en", "ckb"] };
+    const a = rule({ trigger: t, examples });
+    const b = rule({ trigger: { ...t, intents: ["price", "delivery"], types: ["QUESTION", "OTHER"], languages: ["ckb", "en"] }, examples });
+    expect(normalise(a).examples[0].as).toEqual({ intent: "price", type: "QUESTION", language: "en" });
+    expect(specHash(a)).toBe(specHash(b));
+    expect(evaluateExamples(normalise(a)).failing).toEqual([]);
+  });
+
+  it("takes a language the example is written in, and shows that a text in no language of the rule does not match", () => {
+    const at = (languages: string[], text: string) => {
+      const r = parseRuleSpec({ ...INFO_RULE, trigger: { channel: "dm", platforms: ["WHATSAPP"], intents: ["delivery"], languages }, examples: [{ text, match: true }, { text: languages.includes("en") ? "متى يصل الطلب" : "where is it", match: false }] });
+      if (!r.ok) throw new Error(r.issues.join("; "));
+      return { as: r.spec.examples[0].as, failing: evaluateExamples(r.spec).failing.map((f) => f.text) };
+    };
+    expect(at(["ckb", "ar"], "متى يصل الطلب").as).toEqual({ intent: "delivery", language: "ar" });
+    expect(at(["ar", "ckb"], "ئەم کراسە کەی دەگات").as).toEqual({ intent: "delivery", language: "ckb" });
+    expect(at(["ckb"], "سلاو").as).toEqual({ intent: "delivery", language: "ckb" });
+    expect(at(["ar"], "where is my parcel")).toEqual({ as: { intent: "delivery" }, failing: ["where is my parcel"] });
+  });
+
+  it("keeps an example's own label, and one the free classifier labels differently still fails", () => {
     const t = { channel: "dm", platforms: ["WHATSAPP"], intents: ["delivery"] };
-    const missing = parseRuleSpec({ ...INFO_RULE, trigger: t, examples: [{ text: "کەی دەگات؟", match: true }, { text: "سوپاس", match: false }] });
-    expect(missing.ok).toBe(false);
-    if (!missing.ok) expect(missing.issues.join("\n")).toMatch(/examples\.0\.as/);
-    const given = parseRuleSpec({ ...INFO_RULE, trigger: t, examples: [{ text: "کەی دەگات؟", match: true, as: { type: "QUESTION", intent: "delivery" } }, { text: "سوپاس", match: false }] });
-    expect(given.ok).toBe(true);
-    // the free classifier can label a bare price question, so no "as" is needed for it
-    expect(parseRuleSpec({ ...INFO_RULE, trigger: { ...t, intents: ["price"] }, examples: [{ text: "چەندە؟", match: true }, { text: "سوپاس", match: false }] }).ok).toBe(true);
+    const own = parseRuleSpec({ ...INFO_RULE, trigger: t, examples: [{ text: "کەی دەگات؟", match: true, as: { type: "QUESTION" } }, { text: "سوپاس", match: false }] });
+    if (!own.ok) throw new Error(own.issues.join("; "));
+    expect(own.spec.examples[0].as).toEqual({ type: "QUESTION" });
+    // a bare price question is labelled by the free classifier: nothing is assumed over it
+    const other = parseRuleSpec({ ...INFO_RULE, trigger: t, examples: [{ text: "چەندە؟", match: true }, { text: "سوپاس", match: false }] });
+    if (!other.ok) throw new Error(other.issues.join("; "));
+    expect(other.spec.examples[0]).not.toHaveProperty("as");
+    expect(evaluateExamples(other.spec).failing.map((f) => f.text)).toEqual(["چەندە؟"]);
   });
 });
 
