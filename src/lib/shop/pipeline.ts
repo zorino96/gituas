@@ -3,11 +3,12 @@ import type { Prisma } from "@/generated/prisma/client";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { openOrder } from "@/lib/orders/auto";
 import { fillBareOrder } from "@/lib/orders/fill";
+import { keepWish, NOTED, wishOf } from "@/lib/orders/wish";
 import { aiFor } from "@/lib/ai/for-store";
 import { allowanceOf } from "@/lib/ai/meter";
 import { noticeRequired, tellBuyer } from "./ai-notice";
 import { pausedFor } from "./broken";
-import { answersComplaints, SHORT_ANSWER, weAsked } from "./chat-turn";
+import { answersComplaints, isNudge, neverSilent, SHORT_ANSWER, stillWaiting, weAsked } from "./chat-turn";
 import { buyerMediaOn, canAsk, flagStickersAfter, isPaper, MEDIA_WAIT_MS, settleSticker, storedMedia, subjectOf, takeTurn, TEXT_WAIT_MS, wordsOf, type Turn } from "./buyer-media";
 import { classifyText } from "./classify";
 import { cityIn } from "@/lib/orders/cities";
@@ -746,6 +747,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   }
   const shared = turn ? subjectOf(turn) : null;
   const viaVoice = (msg.content ?? "").trimStart().startsWith("[audio]") || !!turn?.viaVoice;
+  const withPicture = (msg.content ?? "").trimStart().startsWith("[image]");
 
   // A buyer in the middle of giving their order details (or whose order comment we answered privately): this message is the next answer.
   const collecting = text && !said ? ((await collectingOrder(store.id, senderId, now)) ?? (whatsapp ? null : await commentOrder(store.id, senderId, now))) : null;
@@ -831,9 +833,11 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       const lang = replyLang(known.lang, outside);
       // Sold out: nothing is collected or confirmed; the buyer is told, with what the shop does have.
       const gone = cp && fullySoldOut(cp) ? cp : null;
-      const { reply, confirm, soldOut } = gone
+      const { reply: nextStep, confirm, soldOut } = gone
         ? { reply: await withAlternative(store.id, gone.id, answerText("availability", gone, store, lang, null)!, lang), confirm: false, soldOut: false }
         : await collectStep(store, collecting, d, text, lang, msg.authorHandle, inStock, outside ? { yes: verdict === "confirm" && collecting.collect === "confirm", gone: soldOutSizes(cp) } : undefined);
+      // Words that came with a picture say what to make of it, whatever else was read from them.
+      const reply = withPicture && !gone && !exact && !cancelSeen && (await keepWish(collecting.id, wishOf(text, true, outside))) ? `${NOTED[lang]}\n\n${nextStep}` : nextStep;
       const waButtons = (whatsapp || telegram) && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
       const specs = buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons });
       if (outside && confirm) markSummary(specs);
@@ -887,7 +891,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   const orderId = ordering && !noPrice ? await openOrder(msg, product, { city, deliveryFeeMinor: feeFor(store, city) }) : null;
   // An order with no product gets no step-by-step questions: what the buyer writes is put on it here (orders/fill.ts).
   if (text && !stop && !collecting && !(orderId && product)) {
-    await fillBareOrder({ storeId: store.id, buyerKey: senderId, text, type: c?.type ?? null, intent: c?.intent ?? null, outside, whatsapp, ai: store.aiReplies ? aiFor(store) : null });
+    await fillBareOrder({ storeId: store.id, buyerKey: senderId, text, type: c?.type ?? null, intent: c?.intent ?? null, outside, whatsapp, picture: withPicture, ai: store.aiReplies ? aiFor(store) : null });
   }
 
   // The owner's rules (SHOP_RULES_ENABLED): after the order being collected had its turn, so a buyer giving an address is never
@@ -937,7 +941,9 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       }
       // A yes is only ever taken above, from the order being collected.
       const step = await collectStep(store, order, d, text, say, msg.authorHandle, inStock, outside ? { yes: false, gone: soldOutSizes(product) } : undefined);
-      answer = step.reply;
+      // An order already being collected and nothing of an address in this message: it says how they want the thing made.
+      const noted = (collecting || withPicture) && (await keepWish(orderId, wishOf(text, withPicture, outside)));
+      answer = noted ? `${NOTED[say]}\n\n${step.reply}` : step.reply;
       summed = outside && step.confirm;
       if ((whatsapp || telegram) && step.confirm && autoQuickRepliesOn()) waButtons = orderButtons(say);
     }
@@ -976,6 +982,12 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   // "Erbil" after "which city?": a short answer to our own question is answered although its label is unsure.
   if (eligible && !wanted && text && c && c.confidence < MIN_CONFIDENCE && SMART_TYPES.includes(c.type) && Array.from(text).length <= SHORT_ANSWER) {
     wanted = await weAsked({ storeId: store.id, tenantId: store.tenantId, platform: msg.platform, senderId, now });
+  }
+  // "…?" from somebody nobody answered; and every message in words, where the owner's instructions say so (never spam or abuse).
+  if (eligible && !wanted && text && c && !["SPAM", "ABUSE", "COMPLAINT"].includes(c.type)) {
+    const nudge = isNudge(text);
+    wanted = (neverSilent(store.aiBrief) && (nudge || /\p{L}/u.test(text)))
+      || (nudge && (await stillWaiting({ storeId: store.id, tenantId: store.tenantId, platform: msg.platform, senderId, messageId: msg.id, now })));
   }
   // Only the loop keeps the assistant from this one.
   const held = eligible && wanted && looping;

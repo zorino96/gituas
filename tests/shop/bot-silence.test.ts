@@ -41,7 +41,7 @@ vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => ({ percent: 10
 vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
 vi.mock("@/lib/billing/ai-room", () => ({ noteAiRoom: vi.fn() }));
 
-import { answersComplaints } from "@/lib/shop/chat-turn";
+import { answersComplaints, isNudge, neverSilent } from "@/lib/shop/chat-turn";
 import { processMessage, type Classify } from "@/lib/shop/pipeline";
 
 const store = {
@@ -87,6 +87,60 @@ beforeEach(() => {
   db.ruleRun.findMany.mockResolvedValue([]);
   db.usage.findMany.mockResolvedValue([]);
   smartTry.mockResolvedValue({ text: "باشە", needsOwner: false, unclear: false, model: "m" });
+});
+
+describe("a buyer still waiting for an answer", () => {
+  const before = (over: Record<string, unknown> = {}) =>
+    db.conversationMessage.findFirst.mockResolvedValue({ direction: "INBOUND", outcome: "FLAGGED", outcomeReason: "no_product", createdAt: new Date(Date.now() - 3_600_000), ...over });
+
+  it("is answered when they only send a question mark", async () => {
+    before();
+    expect(await run("…?", labelled("OTHER", 0.4))).toEqual({ outcome: "AUTO_REPLIED", outcomeReason: null });
+    const q = db.conversationMessage.findFirst.mock.calls.map(([x]) => x).find((x) => x.where.channelType)!;
+    expect(q.where).toMatchObject({ storeId: "s1", platform: "WHATSAPP", channelType: "DM", authorId: "u1", id: { not: "d1" } });
+    expect(Date.now() - q.where.createdAt.gt.getTime()).toBeLessThan(86_401_000);
+  });
+
+  it("is left alone when nobody is waiting, the chat is the owner's, or it is a complaint on their pile", async () => {
+    for (const over of [{ outcome: "AUTO_REPLIED", outcomeReason: null }, { direction: "OUTBOUND", outcome: null }, { outcomeReason: "complaint" }, { outcomeReason: "needs_you" }]) {
+      before(over);
+      expect((await run("؟", labelled("OTHER", 0.4)))?.outcome, JSON.stringify(over)).toBe("FLAGGED");
+    }
+    db.conversationMessage.findFirst.mockResolvedValue(null);
+    expect((await run("?", labelled("OTHER", 0.4)))?.outcome).toBe("FLAGGED");
+    before();
+    await run("باشە", labelled("OTHER", 0.4));
+    expect(smartTry).not.toHaveBeenCalled();
+  });
+
+  it("knows a question mark alone", () => {
+    for (const s of ["?", "؟؟", "…?", " ?! ", "...؟"]) expect(isNudge(s), s).toBe(true);
+    for (const s of ["", "...", "!", "نرخ؟", "👍?"]) expect(isNudge(s), s).toBe(false);
+  });
+});
+
+describe("an owner who wants no message left without an answer", () => {
+  const BRIEF = "بڵێ بەڕێزم.\nبێدەنگ مەبە، جگە لە ستیکەر/ئیمۆجی. گلەیی/نەتزانی/لۆگۆ: «ببوورە بەڕێزم، ئێستا بۆت دەپشکنم».";
+
+  it("has thanks and unsure words answered too", async () => {
+    for (const [q, type, sure] of [["دەست خۆش", "PRAISE", 0.93], ["Kamera", "OTHER", 0.4], ["?", "OTHER", 0.4]] as const) {
+      expect((await run(q, labelled(type, sure), { aiBrief: BRIEF }))?.outcome, q).toBe("AUTO_REPLIED");
+    }
+  });
+
+  it("has emoji, spam and abuse left alone, and nothing changes for other shops", async () => {
+    for (const [q, type] of [["👍", "PRAISE"], ["کڕین لێرە بکە", "SPAM"], ["گەمژە", "ABUSE"]] as const) await run(q, labelled(type), { aiBrief: BRIEF });
+    await run("دەست خۆش", labelled("PRAISE"), { aiBrief: "بە کورتی وەڵام بدەرەوە" });
+    expect(smartTry).not.toHaveBeenCalled();
+  });
+
+  it("is read from the instructions, and its opposite is not", () => {
+    for (const s of [BRIEF, "وەڵامی هەموو نامەیەک بدەرەوە", "رد على كل رسالة", "جاوب على جميع الرسائل", "Answer every message", "never stay silent"]) expect(neverSilent(s), s).toBe(true);
+    for (const s of [null, "", "وەڵامی هەموو نامەیەک مەدەرەوە", "Do not answer every message", "لا ترد على كل رسالة", "نرخ بڵێ"]) expect(neverSilent(s), String(s)).toBe(false);
+    // "do not be silent" beside the word complaint is no order to leave complaints alone
+    expect(answersComplaints("گلەیی: بێدەنگ مەبە و داوای لێبوردن بکە")).toBe(true);
+    expect(answersComplaints("گلەیی: بێدەنگ بە")).toBe(false);
+  });
 });
 
 describe("a short answer to our own question", () => {

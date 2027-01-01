@@ -22,15 +22,38 @@ export async function weAsked(i: { storeId: string; tenantId: string; platform: 
   return !(await db.threadPause.count({ where: { tenantId: i.tenantId, platform: i.platform, threadKey: i.senderId, createdAt: { gt: last!.updatedAt } } }));
 }
 
+/** Nothing but "?" or "…?": the buyer is asking where the answer is. */
+export const isNudge = (text: string): boolean => /^[\s.…!]*[?؟][\s.…!?؟]*$/.test(text);
+
+/** The message before this one is the buyer's, from the last day, and nobody answered it. One on the owner's own pile (a complaint) stays theirs. */
+export async function stillWaiting(i: { storeId: string; tenantId: string; platform: Platform; senderId: string; messageId: string; now: Date }): Promise<boolean> {
+  const last = await db.conversationMessage.findFirst({
+    where: { storeId: i.storeId, platform: i.platform, channelType: "DM", authorId: i.senderId, id: { not: i.messageId }, createdAt: { gt: new Date(i.now.getTime() - DAY) } },
+    orderBy: { createdAt: "desc" },
+    select: { direction: true, outcome: true, outcomeReason: true, createdAt: true },
+  });
+  if (last?.direction !== "INBOUND" || last.outcome !== "FLAGGED" || !["no_product", "unclear", "ai_limit"].includes(last.outcomeReason ?? "")) return false;
+  return !(await db.threadPause.count({ where: { tenantId: i.tenantId, platform: i.platform, threadKey: i.senderId, createdAt: { gt: last.createdAt } } }));
+}
+
 /** "Complaint" in the words owners write it in. Read after Arabic yeh and kaf are made the Kurdish ones. */
 const COMPLAINT_WORDS = /گلەیی|گلەمەند|سکاڵا|شکوی|شکوا|شکاوی(?!\p{L})|[یتا]شتک[یا]|complain/u;
 
 /** "Do not answer", "I answer myself": said in the same sentence, the complaint is the owner's own. */
-const OWNER_ANSWERS = /(?:وەڵام|جواب)(?:ی|یان)?\s*(?:مەدە|نەدە|مەنووس)|بێدەنگ|خۆم|(?:لا|ما)\s*ت(?:رد|جاوب|جیب)|[اأ]نا\s*[اأ](?:رد|جاوب)|(?:do not|don['’]?t|never)\s*(?:reply|answer|respond)|no reply|leave (?:it|them) to me|myself/u;
+const OWNER_ANSWERS = /(?:وەڵام|جواب)(?:ی|یان)?\s*(?:مەدە|نەدە|مەنووس)|بێدەنگ(?!\s*مەب)|خۆم|(?:لا|ما)\s*ت(?:رد|جاوب|جیب)|[اأ]نا\s*[اأ](?:رد|جاوب)|(?:do not|don['’]?t|never)\s*(?:reply|answer|respond)|no reply|leave (?:it|them) to me|myself/u;
 
 /** The owner's instructions say how to answer a complaint, so the assistant may answer one as they say. */
 export function answersComplaints(brief: string | null | undefined): boolean {
   if (!brief) return false;
   const said = brief.toLowerCase().replace(/[يى]/g, "ی").replace(/ك/g, "ک").split(/[\n.!؛;]/).filter((s) => COMPLAINT_WORDS.test(s));
   return said.length > 0 && !said.some((s) => OWNER_ANSWERS.test(s));
+}
+
+const NO_SILENCE = /بێ ?دەنگ\s*مەب|بێ ?وەڵام\s*مەهێڵ|(?:وەڵام|جواب)ی?\s*هەموو\s*(?:نامە|پەیام|مەسج|کەس)|(?:رد|جاوب|اجب|أجب)\s*علی\s*(?:کل|جمیع)\s*(?:ال)?رسا|لا\s*ت(?:سکت|ترک)|(?:answer|reply to|respond to)\s+(?:every|all|each)\s+(?:\p{L}+\s+)?(?:message|dm)|never\s+(?:be|stay|go)\s+(?:silent|quiet)/u;
+const BUT_NOT = /(?:مەدە|نەدە|مەنووس)|(?:do not|don['’]?t|never)\s+(?:answer|reply|respond)|لا\s*ت(?:رد|جاوب|جب)/u;
+
+/** The owner wants no message left without an answer: thanks and unsure ones are answered too, only stickers and emoji are not. */
+export function neverSilent(brief: string | null | undefined): boolean {
+  if (!brief) return false;
+  return brief.toLowerCase().replace(/[يى]/g, "ی").replace(/ك/g, "ک").split(/[\n.!؛;]/).some((s) => NO_SILENCE.test(s) && !BUT_NOT.test(s));
 }

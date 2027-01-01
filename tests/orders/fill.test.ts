@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // What a buyer writes after an order with no product is put on that order's empty fields. No model is called.
 
-const db = vi.hoisted(() => ({ order: { findFirst: vi.fn(), updateMany: vi.fn() } }));
+const db = vi.hoisted(() => ({ order: { findFirst: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() } }));
 const completeJson = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("@/lib/ai/provider", () => ({ completeJson }));
@@ -74,6 +74,20 @@ describe("fillBareOrder", () => {
     await fillBareOrder({ ...base, text: "هەولێر", ai });
     expect(saved()).toEqual({ city: "erbil" });
     expect(completeJson).not.toHaveBeenCalled();
+  });
+
+  it("keeps what the buyer asked for in their own words, because the order names no product", async () => {
+    db.order.findUnique.mockResolvedValue({ note: null });
+    db.order.updateMany.mockResolvedValue({ count: 1 });
+    await fillBareOrder({ ...base, type: "ORDER", picture: true, text: "ئەم رەسمە دانێ سەر کوپەکە، لە لایەکیش بنوسە روهێد" });
+    expect(saved()).toEqual({ note: "💬 🖼 ئەم رەسمە دانێ سەر کوپەکە، لە لایەکیش بنوسە روهێد" });
+    db.order.updateMany.mockClear();
+    // a question, a greeting or an address is no wish
+    await fillBareOrder({ ...base, type: "QUESTION", text: "کوپی سپیتان هەیە؟" });
+    await fillBareOrder({ ...base, type: "OTHER", text: "سڵاو چۆنن باشن" });
+    completeJson.mockResolvedValueOnce({ data: { phone: null, city: null, address: "گەڕەکی ئازادی" } });
+    await fillBareOrder({ ...base, type: "ORDER", ai, text: "بینێرن بۆ گەڕەکی ئازادی" });
+    expect(saved()).toEqual({ address: "گەڕەکی ئازادی" });
   });
 
   it("with no model, words that are no place are no address", async () => {

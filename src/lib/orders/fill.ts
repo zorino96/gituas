@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { normalizePhone } from "@/lib/merchant/phone";
 import type { CommentType, Intent } from "@/lib/shop/policy";
 import { extractDetails, parseDetails } from "./collect";
+import { keepWish, wishOf } from "./wish";
 
 const DAY = 86_400_000;
 /** A phone number however it is spaced, taken out of the buyer's words to leave the address. */
@@ -26,6 +27,8 @@ interface Said {
   outside: boolean;
   /** WhatsApp: the buyer's id is their own number. */
   whatsapp: boolean;
+  /** The words came with a picture. */
+  picture?: boolean;
   /** The shop's AI options when the assistant answers for this shop, else null: only plain matching reads the message. */
   ai: AiOptions | null;
 }
@@ -72,6 +75,8 @@ export async function fillBareOrder(s: Said): Promise<void> {
       // Quick messages are handled at the same time: the field is written only while it is still empty.
       await db.order.updateMany({ where: { id: order.id, collect: null, OR: [{ [field]: null }, { [field]: "" }, ...(stoodIn ? [{ phone: senderPhone }] : [])] }, data: { [field]: value } });
     }
+    // The order names no product, so what they asked for is in their own words only.
+    if (s.type === "ORDER" && !asked && (!address || s.picture)) await keepWish(order.id, wishOf(s.text, !!s.picture, s.outside));
   } catch (e) {
     console.error("[shop] filling the order failed:", e instanceof Error ? e.message : "unknown error");
   }
