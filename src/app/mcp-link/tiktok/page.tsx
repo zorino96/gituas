@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { loadAccountLists } from "@/app/app/data";
 import { auth } from "@/auth";
 import { linkProblem, linkShell } from "../shell";
 import { db } from "@/lib/db";
@@ -36,6 +37,8 @@ export default async function TikTokLinkPage({ searchParams }: { searchParams: P
     const prepared = readTikTokLink(seen.link);
     const m = await db.membership.findFirst({ where: { userId, tenantId: seen.link.tenantId }, select: { role: true, tenant: { select: { name: true, kind: true, region: true, timeZone: true } } } });
     if (!prepared || !m || m.tenant.kind !== "MERCHANT" || !can(m.role, "publish") || !can(m.role, "configure")) return linkProblem(lang, "invalid");
+    // Id, name and picture only: no token or scope ever goes to the page.
+    const accounts = (await loadAccountLists(seen.link.tenantId)).TIKTOK;
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <h1 className="gm-title kufi" style={{ margin: 0 }}>{w.link.tiktokTitle}</h1>
@@ -45,6 +48,7 @@ export default async function TikTokLinkPage({ searchParams }: { searchParams: P
         <p style={{ margin: 0 }}>{w.link.tiktokHint}</p>
         <TikTokLinkClient
           token={t}
+          accounts={accounts}
           caption={prepared.caption}
           mediaUrl={prepared.media.url}
           mediaUrls={prepared.mediaList?.map((f) => f.url)}

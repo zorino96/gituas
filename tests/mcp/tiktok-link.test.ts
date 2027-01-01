@@ -14,6 +14,10 @@ const h = vi.hoisted(() => ({
   actorSeen: [] as unknown[],
   ctx: { nickname: "Shop on TikTok", privacyOptions: ["PUBLIC_TO_EVERYONE", "SELF_ONLY"], commentDisabled: false, duetDisabled: false, stitchDisabled: false, maxDurationSec: 600 } as Record<string, unknown>,
   published: [] as any[],
+  /** The workspaces' connected accounts (what loadAccountLists reads), and the account each TikTok call was asked for. */
+  creds: [] as Row[],
+  contextFor: [] as (string | undefined)[],
+  statusFor: [] as (string | undefined)[],
 }));
 
 vi.mock("@/auth", () => ({ auth: async () => (h.session.userId ? { user: { id: h.session.userId } } : null) }));
@@ -28,22 +32,27 @@ vi.mock("@/lib/db", () => ({
         return { count: hit.length };
       },
     },
+    oAuthCredential: { findMany: async ({ where }: { where: Row }) => h.creds.filter((c) => c.tenantId === where.tenantId) },
     membership: { findFirst: async ({ where }: { where: Row }) => h.members.find((m) => m.userId === where.userId && m.tenantId === where.tenantId) ?? null },
   },
 }));
 vi.mock("@/app/app/actions", async () => {
   const { currentActor } = await import("@/lib/mcp/actor");
   return {
-    tiktokContextAction: async () => {
+    tiktokContextAction: async (accountId?: string) => {
+      h.contextFor.push(accountId);
       h.actorSeen.push(currentActor());
       return { ok: true, ctx: h.ctx };
     },
-    publishAction: async (input: unknown) => {
+    publishAction: async (input: { accounts?: { TT?: string[] } }) => {
       h.actorSeen.push(currentActor());
       h.published.push(input);
-      return { ok: true, results: [{ target: "TT", ok: true, publishId: "pub1" }] };
+      return { ok: true, results: [{ target: "TT", ok: true, publishId: "pub1", accountId: input.accounts?.TT?.[0] }] };
     },
-    tiktokStatusAction: async () => ({ ok: true, status: "PUBLISH_COMPLETE" }),
+    tiktokStatusAction: async (_publishId: string, accountId?: string) => {
+      h.statusFor.push(accountId);
+      return { ok: true, status: "PUBLISH_COMPLETE" };
+    },
   };
 });
 
@@ -58,6 +67,8 @@ const make = async (o: { userId?: string; tenantId?: string; payload?: Row } = {
   tokenOf((await createLink({ purpose: "tiktok", userId: o.userId ?? "u1", tenantId: o.tenantId ?? "t1", payload: (o.payload ?? PAYLOAD) as any }, now)).url);
 const post = (token: string, over: Partial<typeof FORM> = {}, caption = "New shoes") => tiktokLinkPostAction(token, { caption, tiktok: { ...FORM, ...over } });
 
+const cred = (tenantId: string, id: string): Row => ({ tenantId, provider: "TIKTOK", providerAccountId: id, providerAccountName: `Name ${id}`, avatarUrl: null, expiresAt: null, refreshTokenEncrypted: "x" });
+
 beforeEach(() => {
   process.env.AUTH_SECRET = "test-secret";
   process.env.MCP_ENABLED = "1";
@@ -65,6 +76,10 @@ beforeEach(() => {
   h.links.length = 0;
   h.published.length = 0;
   h.actorSeen.length = 0;
+  h.contextFor.length = 0;
+  h.statusFor.length = 0;
+  h.creds.length = 0;
+  h.creds.push(cred("t1", "tt1"));
   h.session.userId = "u1";
   h.members.length = 0;
   h.members.push({ userId: "u1", tenantId: "t1", role: "OWNER", tenant: { kind: "MERCHANT" } });
@@ -224,5 +239,45 @@ describe("the page's actions", () => {
     expect(await tiktokLinkStatusAction("t2", "pub1")).toMatchObject({ ok: false });
     h.session.userId = null;
     expect(await tiktokLinkStatusAction("t1", "pub1")).toMatchObject({ ok: false });
+  });
+});
+
+// A workspace with two TikTok accounts: the person says which one, and a missing or wrong choice never uses the link up.
+describe("several TikTok accounts", () => {
+  beforeEach(() => void h.creds.push(cred("t1", "tt2"), cred("t2", "other")));
+  const postTo = (token: string, accountId?: string) => tiktokLinkPostAction(token, { caption: "New shoes", tiktok: FORM, accountId });
+
+  it("without a choice nothing is posted and the link is not used up", async () => {
+    const t = await make();
+    expect(await postTo(t)).toEqual({ ok: false, error: "account", used: false });
+    expect(h.published).toHaveLength(0);
+    expect((await peekLink(t, "tiktok")).ok).toBe(true);
+  });
+
+  it("with a choice: TikTok's settings are read for that account, it alone gets the post, and its status is asked", async () => {
+    const t = await make();
+    await tiktokLinkContextAction(t, "tt2");
+    const r = await postTo(t, "tt2");
+    expect(r).toMatchObject({ ok: true, publishId: "pub1", accountId: "tt2" });
+    expect(h.contextFor).toEqual(["tt2", "tt2"]);
+    expect(h.published[0].accounts).toEqual({ TT: ["tt2"] });
+    await tiktokLinkStatusAction("t1", "pub1", "tt2");
+    expect(h.statusFor).toEqual(["tt2"]);
+  });
+
+  it("another workspace's account is refused without using the link up", async () => {
+    const t = await make();
+    expect(await postTo(t, "other")).toEqual({ ok: false, error: "account", used: false });
+    expect(h.published).toHaveLength(0);
+    expect(h.contextFor).toHaveLength(0);
+    expect((await peekLink(t, "tiktok")).ok).toBe(true);
+  });
+
+  it("with one account and no choice it works as before: no account is named", async () => {
+    h.creds.splice(1);
+    const t = await make();
+    expect(await postTo(t)).toMatchObject({ ok: true });
+    expect(h.contextFor).toEqual([undefined]);
+    expect(h.published[0].accounts).toBeUndefined();
   });
 });

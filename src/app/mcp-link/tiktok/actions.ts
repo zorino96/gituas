@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth";
 import { publishAction, tiktokContextAction, tiktokStatusAction, type TikTokContext } from "@/app/app/actions";
+import { loadAccountLists } from "@/app/app/data";
 import { db } from "@/lib/db";
 import { withActor } from "@/lib/mcp/actor";
 import { mcpEnabled, mcpTenantAllowed } from "@/lib/mcp/flags";
@@ -40,11 +41,11 @@ async function who(token: string): Promise<Who> {
   return { ok: true, userId, link: seen.link };
 }
 
-/** TikTok's own creator_info for this workspace's TikTok account (nickname, picture, privacy options, which switches are allowed). */
-export async function tiktokLinkContextAction(token: string): Promise<{ ok: true; ctx: TikTokContext } | { ok: false; error: string }> {
+/** TikTok's own creator_info for one of this workspace's TikTok accounts (nickname, picture, privacy options, which switches are allowed). */
+export async function tiktokLinkContextAction(token: string, accountId?: string): Promise<{ ok: true; ctx: TikTokContext } | { ok: false; error: string }> {
   const w = await who(token);
   if (!w.ok) return { ok: false, error: "invalid" };
-  return withActor({ userId: w.userId, tenantId: w.link.tenantId }, () => tiktokContextAction());
+  return withActor({ userId: w.userId, tenantId: w.link.tenantId }, () => tiktokContextAction(typeof accountId === "string" && accountId ? accountId : undefined));
 }
 
 export type TikTokLinkResult =
@@ -52,7 +53,7 @@ export type TikTokLinkResult =
   | { ok: false; error: string; /** The link was used up, so the person needs a new one. */ used: boolean };
 
 /** Posts what the person confirmed on the page. Checks TikTok's rules first (the link stays valid if they are not met). */
-export async function tiktokLinkPostAction(token: string, input: { caption: string; durationSec?: number; tiktok: TikTokChoices }): Promise<TikTokLinkResult> {
+export async function tiktokLinkPostAction(token: string, input: { caption: string; durationSec?: number; tiktok: TikTokChoices; /** The chosen TikTok account; needed when there are several. */ accountId?: string }): Promise<TikTokLinkResult> {
   const w = await who(token);
   if (!w.ok) return { ok: false, error: "invalid", used: false };
   const prepared = readTikTokLink(w.link);
@@ -65,7 +66,13 @@ export async function tiktokLinkPostAction(token: string, input: { caption: stri
   const durationSec = media.type === "VIDEO" && typeof input.durationSec === "number" && Number.isFinite(input.durationSec) && input.durationSec > 0 ? input.durationSec : undefined;
   const actor = { userId: w.userId, tenantId: w.link.tenantId };
 
-  const info = await withActor(actor, () => tiktokContextAction());
+  // With several TikTok accounts the person says which one. Checked before the link is used up, so a missing or foreign account
+  // leaves it valid.
+  const accountId = typeof input.accountId === "string" && input.accountId ? input.accountId : undefined;
+  const accounts = (await loadAccountLists(w.link.tenantId)).TIKTOK;
+  if (accountId ? !accounts.some((a) => a.id === accountId) : accounts.length > 1) return { ok: false, error: "account", used: false };
+
+  const info = await withActor(actor, () => tiktokContextAction(accountId));
   if (!info.ok) return { ok: false, error: info.error, used: false };
   const problems = tiktokProblems(
     { privacy: typeof tt.privacy === "string" ? tt.privacy : null, commercial: !!tt.commercial, yourBrand: !!tt.yourBrand, branded: !!tt.branded, durationSec },
@@ -81,6 +88,7 @@ export async function tiktokLinkPostAction(token: string, input: { caption: stri
     publishAction({
       caption,
       targets: ["TT"],
+      ...(accountId ? { accounts: { TT: [accountId] } } : {}),
       media: { ...media, ...(durationSec ? { durationSec } : {}) },
       // Several photos: the list from the link row (never from the page), sent as one TikTok photo post.
       ...(prepared.mediaList ? { mediaList: prepared.mediaList } : {}),

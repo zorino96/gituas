@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 
 import type { TikTokContext } from "@/app/app/actions";
+import type { AccountRef } from "@/app/app/data";
 import { friendlyError, kuDateTime } from "@/app/app/format";
 import { TikTokFields, useTikTokForm } from "@/app/app/publish/tiktok-section";
 import { useLang, useT } from "@/lib/i18n/client";
@@ -17,6 +19,7 @@ import { tiktokLinkContextAction, tiktokLinkPostAction, tiktokLinkStatusAction }
  */
 export function TikTokLinkClient({
   token,
+  accounts,
   caption: prepared,
   mediaUrl,
   mediaUrls,
@@ -27,6 +30,8 @@ export function TikTokLinkClient({
   coverMs,
 }: {
   token: string;
+  /** The workspace's connected TikTok accounts. With two or more the person chooses one; none is chosen for them. */
+  accounts: AccountRef[];
   caption: string;
   mediaUrl: string;
   /** Two or more photos, in order: a TikTok photo post (then `isVideo` is false). Missing for a single picture or video. */
@@ -41,8 +46,11 @@ export function TikTokLinkClient({
   coverMs?: number;
 }) {
   const t = useT();
+  const router = useRouter();
   const words = mcpWords(useLang());
-  const { form, set } = useTikTokForm();
+  const { form, set, reset } = useTikTokForm();
+  const [accountId, setAccountId] = useState<string | undefined>(undefined);
+  const needAccount = accounts.length > 1 && !accountId;
   const [caption, setCaption] = useState(prepared);
   const [tt, setTt] = useState<TikTokContext | null>(null);
   const [ttError, setTtError] = useState<string | null>(null);
@@ -52,9 +60,12 @@ export function TikTokLinkClient({
   const [used, setUsed] = useState(false);
   const [posting, startPost] = useTransition();
 
+  // TikTok's settings belong to one creator: loaded for the chosen account, again when the choice changes. The cleanup drops a
+  // slow answer for an earlier choice.
   useEffect(() => {
+    if (needAccount) return;
     let cancelled = false;
-    tiktokLinkContextAction(token).then((r) => {
+    tiktokLinkContextAction(token, accountId).then((r) => {
       if (cancelled) return;
       if (r.ok) setTt(r.ctx);
       else setTtError(r.error === "invalid" ? words.back.invalid : friendlyError(r.error, t));
@@ -63,7 +74,16 @@ export function TikTokLinkClient({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [token, accountId]);
+
+  function chooseAccount(id: string) {
+    setAccountId(id);
+    setTt(null);
+    setTtError(null);
+    setError(null);
+    // The choices were made for the other creator: none of them carries over.
+    reset();
+  }
 
   // A video's length is checked against what the creator may post.
   useEffect(() => {
@@ -79,7 +99,8 @@ export function TikTokLinkClient({
     [tt, form, durationSec],
   );
   const blockers: string[] = [];
-  if (!tt) blockers.push(t.publish.blockTtInfo);
+  if (needAccount) blockers.push(t.publish.blockPickAccount);
+  else if (!tt) blockers.push(t.publish.blockTtInfo);
   if (issues.includes("privacy")) blockers.push(isVideo ? t.publish.blockTtPrivacyVideo : t.publish.blockTtPrivacyPost);
   if (issues.includes("commercial")) blockers.push(t.publish.blockTtCommercial);
   if (issues.includes("branded-private")) blockers.push(t.publish.blockTtBranded);
@@ -100,7 +121,7 @@ export function TikTokLinkClient({
   function post() {
     setError(null);
     startPost(async () => {
-      const r = await tiktokLinkPostAction(token, { caption, durationSec, tiktok: form });
+      const r = await tiktokLinkPostAction(token, { caption, durationSec, tiktok: form, accountId });
       if (r.ok) {
         // The link is used up: its token leaves the address bar.
         window.history.replaceState(null, "", window.location.pathname);
@@ -109,11 +130,18 @@ export function TikTokLinkClient({
         else setStatus("SLOW");
         return;
       }
+      // The accounts changed since the page opened (one was added or disconnected): the list is read again.
+      if (r.error === "account") {
+        setAccountId(undefined);
+        setTt(null);
+        reset();
+        router.refresh();
+      }
       if (r.used) {
         window.history.replaceState(null, "", window.location.pathname);
         setUsed(true);
       }
-      setError(r.error === "invalid" ? words.back.invalid : friendlyError(r.error, t));
+      setError(r.error === "invalid" ? words.back.invalid : r.error === "account" ? t.publish.blockPickAccount : friendlyError(r.error, t));
     });
   }
 
@@ -172,9 +200,25 @@ export function TikTokLinkClient({
       {!isVideo && autoAddMusic !== undefined && <p className="gm-hint" style={{ margin: 0 }}>{words.link.tiktokMusic(autoAddMusic)}</p>}
       {isVideo && coverMs !== undefined && <p className="gm-hint" style={{ margin: 0 }}>{words.link.tiktokCover(coverMs / 1000)}</p>}
 
-      <TikTokFields t={t} tt={tt} error={ttError} isVideo={isVideo} form={form} set={set} />
+      {accounts.length > 1 && (
+        <div role="radiogroup" aria-labelledby="tt-account">
+          <p id="tt-account" className="gm-sec" style={{ margin: "0 0 4px" }}>{t.publish.pickOneAccount}</p>
+          {accounts.map((a) => (
+            <label key={a.id} className="gm-radio">
+              <input type="radio" name="tt-account" checked={accountId === a.id} disabled={posting} onChange={() => chooseAccount(a.id)} />
+              {a.avatarUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={a.avatarUrl} alt="" className="gm-avatar" />
+              )}
+              <span dir="auto" style={{ minWidth: 0, overflowWrap: "anywhere" }}>{a.name}</span>
+            </label>
+          ))}
+        </div>
+      )}
 
-      {blockers.length > 0 && tt && (
+      {!needAccount && <TikTokFields t={t} tt={tt} error={ttError} isVideo={isVideo} form={form} set={set} />}
+
+      {blockers.length > 0 && (tt || needAccount) && (
         <ul className="gm-hint" style={{ margin: 0, paddingInlineStart: 18 }}>
           {blockers.map((b) => (
             <li key={b}>{b}</li>
