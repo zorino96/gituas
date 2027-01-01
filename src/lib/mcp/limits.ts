@@ -8,9 +8,11 @@ import { baghdadDay, takeDaily } from "@/lib/ai/slots";
 import { ACTIONS_PER_DAY, MCP_OUTBOUND_PER_DAY, MCP_OUTBOUND_PER_HOUR, POSTS_PER_DAY } from "@/lib/chat/budget";
 import { mcpMonthUsdLastKnown, mcpUsdFor } from "@/lib/billing/mcp-offer";
 import { mcpOfferPhrase } from "@/lib/billing/mcp-offer-words";
-import { MCP_YEAR_PRICE_LABEL, mcpPriceLabel, mcpYearPayLink } from "@/lib/billing/pay-link";
-import { MCP_USD } from "@/lib/billing/prices";
+import { MCP_YEAR_PRICE_LABEL, mcpPayLink, mcpPriceLabel, mcpYearPayLink } from "@/lib/billing/pay-link";
+import { AI_USD, formatUsd, MCP_USD } from "@/lib/billing/prices";
+import { phaseOf, renewPath, whenWords } from "@/lib/billing/reminders";
 import { db } from "@/lib/db";
+import { SHOP_ORIGIN } from "@/lib/hosts";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import type { ClientFamily } from "@/lib/mcp/client-trust";
 import { PLANS_PAGE, planLink, planWords } from "@/lib/mcp/plan-voice";
@@ -32,6 +34,8 @@ export const MCP_MONTH_METRIC = "mcp_action_month";
 export const MCP_REPLY_MONTH_METRIC = "mcp_reply_month";
 export const MCP_MESSAGE_MONTH_METRIC = "mcp_message_month";
 export const MCP_READ_DAY_METRIC = "mcp_read_day";
+/** Marks the day on which a write already said that the plan is about to end. */
+export const PLAN_END_METRIC = "plan_end_told_day";
 
 /** The kinds of write that use a monthly bucket on the Free plan. */
 export type MonthKind = "post" | "reply" | "message";
@@ -53,6 +57,8 @@ export interface McpPlanFields {
   mcpPaidUntil?: Date | null;
   gituasPlan?: string | null;
   gituasPaidUntil?: Date | null;
+  /** Limits switched off by a test code: such a workspace is never told that a plan is ending. */
+  unlimited?: boolean | null;
 }
 
 /** True when the workspace has no monthly cap: a paid MCP Unlimited plan, or a paid Gituas PRO / MAX AI plan (both must not have lapsed). */
@@ -63,12 +69,60 @@ export function mcpUnlimited(t: McpPlanFields | null | undefined, now = Date.now
   return !!t.gituasPlan && AI_PLANS_WITH_MCP.has(t.gituasPlan) && live(t.gituasPaidUntil);
 }
 
-async function isUnlimited(tenantId: string, now: number): Promise<boolean> {
+const PLAN_SELECT = { mcpPlan: true, mcpPaidUntil: true, gituasPlan: true, gituasPaidUntil: true, unlimited: true } as const;
+
+async function planRow(tenantId: string): Promise<McpPlanFields | null> {
   try {
-    const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { mcpPlan: true, mcpPaidUntil: true, gituasPlan: true, gituasPaidUntil: true } });
-    return mcpUnlimited(t, now);
+    return await db.tenant.findUnique({ where: { id: tenantId }, select: PLAN_SELECT });
   } catch {
-    return false; // unreadable: counted like Free
+    return null; // unreadable: counted like Free
+  }
+}
+
+/** The plan that keeps a workspace unlimited, when it ends today or in the next 3 Baghdad days (the same days as the e-mails). */
+export interface PlanEnding {
+  plan: "MCP Unlimited" | "PRO" | "MAX";
+  on: string;
+  days: number;
+}
+
+/**
+ * Null when nothing is about to end. With both plans live the later one counts (unlimited lasts until then), so a renewal, or another
+ * plan that runs longer, says nothing; so does a plan given by hand far ahead, and a workspace whose limits a test code switched off.
+ */
+export function planEnding(t: McpPlanFields | null | undefined, now = Date.now()): PlanEnding | null {
+  if (!t || t.unlimited) return null;
+  const live: { plan: PlanEnding["plan"]; until: Date }[] = [];
+  if (t.mcpPlan === "UNLIMITED" && t.mcpPaidUntil && t.mcpPaidUntil.getTime() > now) live.push({ plan: "MCP Unlimited", until: t.mcpPaidUntil });
+  if (t.gituasPlan && AI_PLANS_WITH_MCP.has(t.gituasPlan) && t.gituasPaidUntil && t.gituasPaidUntil.getTime() > now) live.push({ plan: t.gituasPlan as "PRO" | "MAX", until: t.gituasPaidUntil });
+  const last = live.sort((a, b) => b.until.getTime() - a.until.getTime())[0];
+  const p = last ? phaseOf(last.until, new Date(now)) : null;
+  return p ? { plan: last.plan, on: baghdadDay(last.until.getTime()), days: p.days } : null;
+}
+
+/** How to renew it: the payment link of this workspace (a PRO / MAX plan: the address the reminder e-mail uses) and what it costs this workspace now. */
+async function renewalOf(tenantId: string, e: PlanEnding): Promise<PlanEnding & { payUrl: string; price: string }> {
+  if (e.plan === "MCP Unlimited") return { ...e, payUrl: mcpPayLink(tenantId), price: mcpPriceLabel(await mcpUsdFor(tenantId)) };
+  return { ...e, payUrl: `${SHOP_ORIGIN}${renewPath({ product: "AI", plan: e.plan, refId: "" }, tenantId)}`, price: `${formatUsd(AI_USD[e.plan])}/month` };
+}
+
+/** The sentence about a plan that is about to end. ChatGPT gets the plans page: no payment link and no price (plan-voice.ts). */
+function endingSentence(e: PlanEnding & { payUrl: string; price: string }, client?: ClientFamily): string {
+  const name = e.plan === "MCP Unlimited" ? e.plan : `Gituas AI ${e.plan}`;
+  return planWords(client).plan.ending(name, e.on, whenWords(e.days, "en"), client === "openai" ? PLANS_PAGE : e.payUrl, e.price);
+}
+
+/**
+ * The line a successful write ends with while the plan is about to end: once per workspace and Baghdad day, "" otherwise. `ending`
+ * comes from takeSlots, so a plan that is not ending costs nothing here. It never throws: the write is already done.
+ */
+export async function planEndNote(tenantId: string, ending: PlanEnding | undefined, client?: ClientFamily): Promise<string> {
+  if (!ending) return "";
+  try {
+    if ((await takeDaily(tenantId, PLAN_END_METRIC, 1, 1)) < 1) return "";
+    return `\n${endingSentence(await renewalOf(tenantId, ending), client)}`;
+  } catch {
+    return "";
   }
 }
 
@@ -111,7 +165,8 @@ export interface MonthFullData {
 
 export type TakeResult =
   // `used` (Free only): this month's count after this call, so the caller can warn when little is left.
-  | { ok: true; taken: Taken[]; used?: number }
+  // `ending`: the paid plan is about to end (planEndNote says it after a write that went through).
+  | { ok: true; taken: Taken[]; used?: number; ending?: PlanEnding }
   // `monthFull` is set when the monthly allowance refused.
   | { ok: false; sentence: string; monthFull?: MonthFullData };
 
@@ -159,7 +214,8 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
   const taken: Taken[] = [];
   let monthUsed: number | undefined;
   // The month's allowance is taken first, so a call that is over it does not use up any of today's places. A post, a reply and a message each count in their own bucket.
-  if (isMonthKind(kind) && !(await isUnlimited(tenantId, now))) {
+  const plan = isMonthKind(kind) ? await planRow(tenantId) : null;
+  if (isMonthKind(kind) && !mcpUnlimited(plan, now)) {
     const bucket = MONTH_BUCKETS[kind];
     const month = mcpMonth(now);
     const used = (await db.usage.upsert({ where: { tenantId_month_metric: { tenantId, month, metric: bucket.metric } }, create: { tenantId, month, metric: bucket.metric, count }, update: { count: { increment: count } }, select: { count: true } })).count;
@@ -187,7 +243,8 @@ export async function takeSlots(tenantId: string, kind: WriteKind, now = Date.no
     }
     taken.push({ metric: s.metric, ...(count > 1 ? { amount: count } : {}) });
   }
-  return { ok: true, taken, ...(monthUsed != null ? { used: monthUsed } : {}) };
+  const ending = planEnding(plan, now);
+  return { ok: true, taken, ...(monthUsed != null ? { used: monthUsed } : {}), ...(ending ? { ending } : {}) };
 }
 
 export type ReadTake =
@@ -201,7 +258,7 @@ export type ReadTake =
  */
 export async function takeRead(tenantId: string, now = Date.now(), client?: ClientFamily): Promise<ReadTake> {
   try {
-    if (await isUnlimited(tenantId, now)) return { ok: true, taken: [] };
+    if (mcpUnlimited(await planRow(tenantId), now)) return { ok: true, taken: [] };
     const cap = FREE_MCP_READS_PER_DAY;
     if ((await takeDaily(tenantId, MCP_READ_DAY_METRIC, 1, cap)) < 1) {
       return { ok: false, sentence: planWords(client).refuse.readsFull(cap, planLink(tenantId, client), offerOf(tenantId, await mcpUsdFor(tenantId))) };
@@ -258,6 +315,8 @@ export interface PlanInfo {
   monthUsd: number | null;
   yearPrice: string | null;
   yearPayUrl: string | null;
+  /** Set only while the plan that gives unlimited MCP ends within 3 days: how to renew it. */
+  ending?: PlanEnding & { payUrl: string; price: string };
 }
 
 const day = (d: Date): string => baghdadDay(d.getTime());
@@ -269,14 +328,15 @@ const day = (d: Date): string => baghdadDay(d.getTime());
  */
 export async function readPlan(tenantId: string, now = Date.now()): Promise<PlanInfo | null> {
   try {
-    const t = await db.tenant.findUnique({ where: { id: tenantId }, select: { mcpPlan: true, mcpPaidUntil: true, gituasPlan: true, gituasPaidUntil: true } });
+    const t = await db.tenant.findUnique({ where: { id: tenantId }, select: PLAN_SELECT });
     const month = mcpMonth(now);
     if (mcpUnlimited(t, now)) {
       const live = (d: Date | null | undefined) => !!d && d.getTime() > now;
       const ai = !!t?.gituasPlan && AI_PLANS_WITH_MCP.has(t.gituasPlan) && live(t.gituasPaidUntil);
       const plan: PlanName = ai ? (t!.gituasPlan as "PRO" | "MAX") : "MCP Unlimited";
       const until = ai ? t!.gituasPaidUntil! : t!.mcpPaidUntil!;
-      return { plan, unlimited: true, paidUntil: day(until), lapsed: null, month, limit: null, used: null, left: null, buckets: null, reads: null, restartsOn: null, payUrl: null, price: null, monthUsd: null, yearPrice: null, yearPayUrl: null };
+      const ending = planEnding(t, now);
+      return { ...(ending ? { ending: await renewalOf(tenantId, ending) } : {}), plan, unlimited: true, paidUntil: day(until), lapsed: null, month, limit: null, used: null, left: null, buckets: null, reads: null, restartsOn: null, payUrl: null, price: null, monthUsd: null, yearPrice: null, yearPayUrl: null };
     }
     // Free. A plan that ran out is named, so the AI can say "it ended on ...".
     const ended: { plan: PlanName; at: Date }[] = [];
@@ -329,7 +389,7 @@ const linkOf = (p: PlanInfo, client?: ClientFamily): string => (client === "open
 /** The sentence get_plan ends with: an instruction to the AI app to tell the user in the user's language and show the pay link unchanged (ChatGPT: the plans page). */
 export function planSentence(p: PlanInfo, client?: ClientFamily): string {
   const w = planWords(client).plan;
-  if (p.unlimited) return w.unlimited(p.plan, p.paidUntil ?? "");
+  if (p.unlimited) return [w.unlimited(p.plan, p.paidUntil ?? ""), ...(p.ending ? [endingSentence(p.ending, client)] : [])].join(" ");
   const b = p.buckets ?? FALLBACK;
   const free = w.free(b.post.left, b.post.limit, b.reply.left, b.reply.limit, b.message.left, b.message.limit, p.reads?.used ?? 0, p.reads?.limit ?? FREE_MCP_READS_PER_DAY, p.restartsOn ?? "", linkOf(p, client), mcpOfferPhrase("en", p.monthUsd ?? MCP_USD.UNLIMITED, p.yearPayUrl ?? ""));
   return p.lapsed ? `${w.lapsed(p.lapsed.plan, p.lapsed.on)} ${free}` : free;
@@ -338,7 +398,7 @@ export function planSentence(p: PlanInfo, client?: ClientFamily): string {
 /** The one line list_accounts adds so the AI app knows the plan early; the pay link only appears when a monthly bucket is low or used up. */
 export function planLine(p: PlanInfo, client?: ClientFamily): string {
   const w = planWords(client).plan;
-  if (p.unlimited) return w.lineUnlimited(p.plan);
+  if (p.unlimited) return [w.lineUnlimited(p.plan), ...(p.ending ? [endingSentence(p.ending, client)] : [])].join(" ");
   const b = p.buckets ?? FALLBACK;
   const low = (Object.keys(MONTH_BUCKETS) as MonthKind[]).some((k) => b[k].left <= MONTH_BUCKETS[k].warnAt);
   const args = [b.post.left, b.post.limit, b.reply.left, b.reply.limit, b.message.left, b.message.limit] as const;

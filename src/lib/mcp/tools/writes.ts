@@ -22,7 +22,7 @@ import { withTimeout } from "@/lib/chat/util";
 import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
 import { withActor } from "@/lib/mcp/actor";
-import { giveBackSlots, leftToday, monthWarning, takeSlots, type Taken, type TakeResult, type WriteKind } from "@/lib/mcp/limits";
+import { giveBackSlots, leftToday, monthWarning, planEndNote, takeSlots, type PlanEnding, type Taken, type TakeResult, type WriteKind } from "@/lib/mcp/limits";
 import { hasScope, sha256hex, type McpScope } from "@/lib/mcp/tokens";
 import { mediaSendTool, wantsMedia } from "@/lib/mcp/tools/send-media";
 import { mcpSentence, SEVERAL } from "@/lib/mcp/tools/sentences";
@@ -399,6 +399,7 @@ async function takeAll({ tenantId, client }: McpToolCtx["auth"], weights: { kind
   if (weights.length === 1) return takeSlots(tenantId, weights[0].kind, undefined, weights[0].count, client);
   const taken: Taken[] = [];
   let used: number | undefined;
+  let ending: PlanEnding | undefined;
   for (const p of weights) {
     const got = await takeSlots(tenantId, p.kind, undefined, p.count, client);
     if (!got.ok) {
@@ -407,8 +408,9 @@ async function takeAll({ tenantId, client }: McpToolCtx["auth"], weights: { kind
     }
     taken.push(...got.taken);
     if (got.used != null) used = got.used;
+    ending ??= got.ending;
   }
-  return { ok: true, taken, ...(used != null ? { used } : {}) };
+  return { ok: true, taken, ...(used != null ? { used } : {}), ...(ending ? { ending } : {}) };
 }
 
 /** The whole of one write call. `rid` is set when the caller gave a request_id. */
@@ -676,8 +678,10 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   // A Facebook video that went out as a Reel is a Reel: never call it a normal video post (it can still be processing for a minute).
   const reelNote = Array.isArray(posts) && posts.some((x) => (x as { reel?: boolean })?.reel) ? "\nThe Facebook video was published as a Facebook Reel (reel: true). Call it a Reel; it can take a minute to show on the Page." : "";
   const ttNote = made ? (made.ok ? "\nTikTok was not posted: the user must open the personal link and press Post." : `\nThe TikTok link could not be made: ${made.sentence}`) : "";
-  // The pieces and the page's address are for the AI app only: the audit log keeps no link of a post.
-  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${privateLeft}${storyNote}${carouselNote}${processingNote}${reelNote}${warnNote}${note}${ttNote}`, undefined, `${removedNote(removed)}${made?.ok ? `\n${made.text}` : ""}`);
+  // The paid plan ends in a few days: said once a day, after what was done.
+  const endNote = await planEndNote(auth.tenantId, slots.ending, auth.client);
+  // The pieces, the page's address and the renewal link are for the AI app only: the audit log keeps no link.
+  return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${privateLeft}${storyNote}${carouselNote}${processingNote}${reelNote}${warnNote}${note}${ttNote}`, undefined, `${removedNote(removed)}${made?.ok ? `\n${made.text}` : ""}${endNote}`);
 }
 
 export function toolFor(spec: Spec): McpToolDef {

@@ -107,6 +107,8 @@ export const mcpCkb = {
     lineFree: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number) => `پلان: بێبەرامبەر، ئەم مانگە ماوە: ${leftPosts} لە ${limitPosts} پۆست، ${leftReplies} لە ${limitReplies} وەڵامی کۆمێنت، ${leftMessages} لە ${limitMessages} نامە.`,
     lineFreeLow: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number, url: string, offer: string) => `پلان: بێبەرامبەر، ئەم مانگە کەم ماوە: ${leftPosts} لە ${limitPosts} پۆست، ${leftReplies} لە ${limitReplies} وەڵامی کۆمێنت، ${leftMessages} لە ${limitMessages} نامە. بێ سنوور ${offer}: ${url} (لینکەکە وەک خۆی نیشان بدە)`,
     lineUnlimited: (name: string) => `پلان: ${name}، بێ سنووری مانگانە.`,
+    // Said while the paid plan is about to end: by list_accounts, get_plan and, once a day, a write.
+    ending: (name: string, on: string, when: string, url: string, price: string) => `پلانی ${name}ی ئەم شوێنی کارە لە ${on} تەواو دەبێت (${when}) و خۆی نوێ نابێتەوە. لەم گفتوگۆیەدا تەنها یەک جار بە زمانی خۆی پێی بڵێ. بۆ بەردەوامبوون لێرە نوێی بکەرەوە: ${url} (${price}؛ لینکەکە وەک خۆی نیشان بدە).`,
   },
 
   // Pages a personal link opens and the lines an AI app shows after the person finishes.

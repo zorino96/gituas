@@ -102,6 +102,8 @@ export const mcpAr: typeof mcpCkb = {
     lineFree: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number) => `الخطة: مجانية، المتبقي هذا الشهر: ${leftPosts} من ${limitPosts} منشورا، و${leftReplies} من ${limitReplies} رد على التعليقات، و${leftMessages} من ${limitMessages} رسالة.`,
     lineFreeLow: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number, url: string, offer: string) => `الخطة: مجانية، المتبقي هذا الشهر قليل: ${leftPosts} من ${limitPosts} منشورا، و${leftReplies} من ${limitReplies} رد على التعليقات، و${leftMessages} من ${limitMessages} رسالة. غير المحدود بـ ${offer}: ${url} (اعرض الرابط كما هو)`,
     lineUnlimited: (name: string) => `الخطة: ${name}، بلا حد شهري.`,
+    // Said while the paid plan is about to end: by list_accounts, get_plan and, once a day, a write.
+    ending: (name: string, on: string, when: string, url: string, price: string) => `تنتهي خطة ${name} لمساحة العمل هذه في ${on} (${when}) ولا تتجدد تلقائيا. أخبر المستخدم بذلك مرة واحدة في هذه المحادثة وبلغته. للاستمرار جدّدها من هنا: ${url} (${price}؛ اعرض الرابط كما هو).`,
   },
 
   back: {

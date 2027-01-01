@@ -102,6 +102,8 @@ export const mcpEn: typeof mcpCkb = {
     lineFree: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number) => `Plan: Free, left this month: ${leftPosts} of ${limitPosts} posts, ${leftReplies} of ${limitReplies} comment replies, ${leftMessages} of ${limitMessages} messages.`,
     lineFreeLow: (leftPosts: number, limitPosts: number, leftReplies: number, limitReplies: number, leftMessages: number, limitMessages: number, url: string, offer: string) => `Plan: Free, running low this month: ${leftPosts} of ${limitPosts} posts, ${leftReplies} of ${limitReplies} comment replies, ${leftMessages} of ${limitMessages} messages. Unlimited is ${offer}: ${url} (show the link unchanged)`,
     lineUnlimited: (name: string) => `Plan: ${name}, no monthly limit.`,
+    // Said while the paid plan is about to end: by list_accounts, get_plan and, once a day, a write.
+    ending: (name: string, on: string, when: string, url: string, price: string) => `The ${name} plan of this workspace ends on ${on} (${when}) and does not renew by itself. Tell the user this once in this conversation, in their language. To keep it, renew here: ${url} (${price}; show the link unchanged).`,
   },
 
   back: {

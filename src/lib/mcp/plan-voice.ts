@@ -33,6 +33,7 @@ const OPENAI_PLAN: Words["plan"] = {
     `Plan: Free. Left this month: ${leftPosts} of ${limitPosts} posts, ${leftReplies} of ${limitReplies} comment replies, ${leftMessages} of ${limitMessages} messages; each allowance restarts on ${resetsOn}. Reading is free up to a fair-use limit of ${readsLimit} platform reads a day (${readsUsed} used today); reading the plan, accounts and uploads is never counted. Tell the user in their language. ${about(url)}`,
   lineFreeLow: (leftPosts, limitPosts, leftReplies, limitReplies, leftMessages, limitMessages) =>
     `Plan: Free, running low this month: ${leftPosts} of ${limitPosts} posts, ${leftReplies} of ${limitReplies} comment replies, ${leftMessages} of ${limitMessages} messages.`,
+  ending: (name, on, when, url) => `The ${name} plan of this workspace ends on ${on} (${when}) and does not renew by itself. Tell the user this once in this conversation, in their language. ${about(url)}`,
 };
 
 export function planWords(client?: ClientFamily): { refuse: Refuse; plan: Words["plan"] } {
