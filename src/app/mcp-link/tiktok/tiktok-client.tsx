@@ -206,9 +206,10 @@ export function TikTokLinkClient({
           {accounts.map((a) => (
             <label key={a.id} className="gm-radio">
               <input type="radio" name="tt-account" checked={accountId === a.id} disabled={posting} onChange={() => chooseAccount(a.id)} />
+              {/* TikTok's stored picture addresses run out after some hours: then the name stands alone. */}
               {a.avatarUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.avatarUrl} alt="" className="gm-avatar" />
+                <img src={a.avatarUrl} alt="" className="gm-avatar" onError={(e) => { e.currentTarget.style.display = "none"; }} />
               )}
               <span dir="auto" style={{ minWidth: 0, overflowWrap: "anywhere" }}>{a.name}</span>
             </label>
