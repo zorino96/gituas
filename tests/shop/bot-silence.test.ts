@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The bot going quiet in the middle of a chat (a real shop): a one-word answer to its own question, a complaint the owner said
-// how to answer, and the hourly stop. A WhatsApp chat run through processMessage with a fake database; no model is called.
+// how to answer, and the loop stop. A WhatsApp chat run through processMessage with a fake database; no model is called.
 
 const world = vi.hoisted(() => ({
   msg: null as Record<string, unknown> | null,
@@ -69,7 +69,7 @@ beforeEach(() => {
   db.conversationMessage.update.mockImplementation(async (a: { data: { outcome: string; outcomeReason: string | null } }) => void world.outcomes.push({ outcome: a.data.outcome, outcomeReason: a.data.outcomeReason }));
   db.conversationMessage.findFirst.mockResolvedValue(null);
   db.threadPause.count.mockImplementation(async () => world.paused);
-  // The day's cap counts by status; the hourly stop by the buyer.
+  // The day's cap counts by status; the loop stop by the buyer.
   db.outboxJob.count.mockImplementation(async (a: { where: { recipientId?: string } }) => (a.where.recipientId ? world.recent : 0));
   db.outboxJob.create.mockImplementation(async (a: { data: { payload: { message?: { text?: string } } } }) => {
     world.jobs.push(a.data.payload.message?.text ?? "");
@@ -120,21 +120,23 @@ describe("a short answer to our own question", () => {
   });
 });
 
-describe("the hourly stop", () => {
-  it("is 20, not 8", async () => {
-    world.recent = 19;
+describe("no limit on answering a person", () => {
+  it("looks only at the last ten minutes, and only 30 answers in them are a bot talking back", async () => {
+    world.recent = 29;
     expect((await run("ناونیشانم", labelled("QUESTION")))?.outcome).toBe("AUTO_REPLIED");
     expect(smartTry).toHaveBeenCalledTimes(1);
+    const since = db.outboxJob.count.mock.calls.map((x) => x[0].where).find((w) => w.recipientId)!.createdAt.gt as Date;
+    expect(Math.round((Date.now() - since.getTime()) / 60_000)).toBe(10);
   });
 
   it("tells the owner about a message left only because of it", async () => {
-    world.recent = 20;
+    world.recent = 30;
     expect(await run("ناونیشانم", labelled("QUESTION"))).toEqual({ outcome: "FLAGGED", outcomeReason: "needs_you" });
     expect(smartTry).not.toHaveBeenCalled();
   });
 
   it("leaves the reason of a message that would not be answered anyway", async () => {
-    world.recent = 20;
+    world.recent = 30;
     expect((await run("زۆر جوانە", labelled("PRAISE")))?.outcomeReason).toBe("no_product");
     expect((await run("کوپ", labelled("OTHER", 0.4)))?.outcomeReason).toBe("no_product");
   });
@@ -152,11 +154,11 @@ describe("a complaint", () => {
     expect(smartTry).not.toHaveBeenCalled();
   });
 
-  it("keeps its name when the model gives nothing or the hourly stop holds it", async () => {
+  it("keeps its name when the model gives nothing or the loop stop holds it", async () => {
     smartTry.mockResolvedValue(null);
     expect(await run("خراپە", labelled("COMPLAINT"), { aiBrief: COMPLAINTS })).toEqual({ outcome: "FLAGGED", outcomeReason: "complaint" });
     smartTry.mockClear();
-    world.recent = 20;
+    world.recent = 30;
     expect(await run("خراپە", labelled("COMPLAINT"), { aiBrief: COMPLAINTS })).toEqual({ outcome: "FLAGGED", outcomeReason: "complaint" });
     expect(smartTry).not.toHaveBeenCalled();
   });

@@ -43,8 +43,12 @@ const SMART_TYPES: readonly string[] = ["QUESTION", "NEGOTIATION", "OTHER", "ORD
 const LATE_TYPES: readonly string[] = ["QUESTION", "NEGOTIATION", "ORDER"];
 /** A message shorter than this may be the second half of a thought ("price?" after a shared post). */
 const SHORT_TEXT = 60;
-/** Answers one buyer gets in an hour before the assistant rests in that chat. It is there for a bot on the other side, not for a person ordering. */
-const HOURLY_STOP = 20;
+/**
+ * A person is answered as often as they write (owner, 1 January 2027: no limit on answering; the plan's AI share is the only one).
+ * So many answers in ten minutes is another bot talking back, never a person: the assistant rests in that chat and the owner is told.
+ */
+const LOOP_ANSWERS = 30;
+const LOOP_MS = 10 * 60_000;
 /** What the classifier and the smart reply read of a message (classify.ts, smart.ts). */
 const MODEL_TEXT = 600;
 /** Before Meta's 24 h messaging window closes. */
@@ -957,9 +961,9 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   let answerTongue = c?.tongue;
   // Outside Iraq: the buyer's stored language, when a short message answered in it did not show it. It is stored again.
   let keptCode: string | undefined;
-  // A sender who already got many answers this hour (a bot on the other side, a flood) is left to the fixed rules.
+  // Two bots answering each other would use up the shop's AI share.
   const recentAnswers = store.aiReplies && (text || asks) && !rule.reply
-    ? await db.outboxJob.count({ where: { storeId: store.id, recipientId: senderId, kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] }, createdAt: { gt: new Date(now.getTime() - 3_600_000) } } })
+    ? await db.outboxJob.count({ where: { storeId: store.id, recipientId: senderId, kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] }, createdAt: { gt: new Date(now.getTime() - LOOP_MS) } } })
     : 0;
   const complaint = c?.type === "COMPLAINT" && c.confidence >= MIN_CONFIDENCE;
   const eligible = store.aiReplies && !rule.reply && !paper && !(ordering && orderId && answer);
@@ -969,8 +973,8 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   if (eligible && !wanted && text && c && c.confidence < MIN_CONFIDENCE && SMART_TYPES.includes(c.type) && Array.from(text).length <= SHORT_ANSWER) {
     wanted = await weAsked(store.id, senderId, now);
   }
-  // Only the hourly stop keeps the assistant from this one.
-  const held = eligible && wanted && recentAnswers >= HOURLY_STOP;
+  // Only the loop keeps the assistant from this one.
+  const held = eligible && wanted && recentAnswers >= LOOP_ANSWERS;
   if (eligible && wanted && !held) {
     const link = !whatsapp && product ? waUrl(store.tenant, waText(product, say)) : null;
     // A one-word message is no guide to the language: the buyer's earlier messages are. A buyer who never wrote before is Sorani by
@@ -1047,7 +1051,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   if (owed && !flag) flag = "needs_you";
   // Read as often as it will be and still no label: the owner takes it, not "unclear" (the buyer's words were never read).
   if (unread && flag === "unclear") flag = "needs_you";
-  // Nothing is said to them only because of the hourly stop: the owner is told, and a complaint keeps its own name.
+  // Nothing is said to them only because of the loop: the owner is told, and a complaint keeps its own name.
   if (held && !answer && flag !== "complaint") flag = "needs_you";
   // A picture that was not read because the AI is used up waits for that reason.
   if (!text && !shared && !product && store.aiReplies && turn?.media.some((m) => m.stored.kind === "image")) carry.short = !!(await smartShortage(store));
