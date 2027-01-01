@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
-  oAuthState: { findUnique: vi.fn(), delete: vi.fn() },
+  oAuthState: { findUnique: vi.fn(), deleteMany: vi.fn() },
   oAuthCredential: { findMany: vi.fn(), upsert: vi.fn(), deleteMany: vi.fn() },
   auditLog: { create: vi.fn() },
 }));
@@ -24,7 +24,7 @@ beforeEach(() => {
   vi.stubEnv("TIKTOK_ADS_APP_ID", "app1");
   vi.stubEnv("TIKTOK_ADS_SECRET", "SECRET-KEY");
   db.oAuthState.findUnique.mockResolvedValue({ state: "S", provider: "TIKTOK_ADS", tenantId: "t1", userId: "u1", redirectTo: "/app/settings", codeVerifier: "v", expiresAt: new Date(Date.now() + 60_000) });
-  db.oAuthState.delete.mockResolvedValue({});
+  db.oAuthState.deleteMany.mockResolvedValue({ count: 1 });
   db.oAuthCredential.findMany.mockResolvedValue([]);
   db.oAuthCredential.upsert.mockResolvedValue({});
   db.oAuthCredential.deleteMany.mockResolvedValue({ count: 0 });

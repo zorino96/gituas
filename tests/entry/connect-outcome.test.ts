@@ -6,7 +6,7 @@ const m = vi.hoisted(() => {
   const fn = () => vi.fn();
   return {
     db: {
-      oAuthState: { findUnique: fn(), delete: fn() },
+      oAuthState: { findUnique: fn(), deleteMany: fn() },
       oAuthCredential: { findMany: fn(), upsert: fn(), deleteMany: fn() },
       oAuthPageChoice: { findUnique: fn(), delete: fn() },
       auditLog: { create: fn(), findMany: fn(), findFirst: fn() },
@@ -43,7 +43,7 @@ beforeEach(() => {
   m.db.auditLog.findFirst.mockResolvedValue(null);
   m.db.oAuthCredential.upsert.mockResolvedValue({});
   m.db.oAuthCredential.deleteMany.mockResolvedValue({ count: 0 });
-  m.db.oAuthState.delete.mockResolvedValue({});
+  m.db.oAuthState.deleteMany.mockResolvedValue({ count: 1 });
   m.db.oAuthState.findUnique.mockResolvedValue({ provider: "YOUTUBE", tenantId: "t1", userId: "u1", codeVerifier: "v", redirectTo: "/app/settings", expiresAt: new Date(Date.now() + 60_000) });
   m.db.tenant.findUnique.mockResolvedValue({ kind: "MERCHANT", unlimited: false, ownerId: "u1" });
   m.db.tenantUiLang.findUnique.mockResolvedValue({ lang: "en" });
@@ -83,6 +83,23 @@ describe("YouTube says connected only when a channel can be used", () => {
   });
   it("connects a channel with both permissions", async () => {
     google(`${UP} ${READ}`, { status: 200, items: [{ id: "UC1", snippet: { title: "Shop" } }] });
+    expect(await youtube()).toBe("connected");
+    expect(m.db.oAuthCredential.upsert).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a return address opened a second time by a link scanner, without the person's session", () => {
+  it("is refused and leaves the person's own connect usable", async () => {
+    google(`${UP} ${READ}`, { status: 200, items: [{ id: "UC1", snippet: { title: "Shop" } }] });
+    await expect(completeOAuth("YOUTUBE", "c", "st", null)).rejects.toThrow("Session mismatch");
+    await expect(completeOAuth("YOUTUBE", "c", "st", "somebody-else")).rejects.toThrow("Session mismatch");
+    expect(m.db.oAuthState.deleteMany).not.toHaveBeenCalled();
+    expect(m.db.oAuthCredential.upsert).not.toHaveBeenCalled();
+    expect(await youtube()).toBe("connected");
+  });
+  it("cannot turn a saved account into an error when the row is already gone", async () => {
+    google(`${UP} ${READ}`, { status: 200, items: [{ id: "UC1", snippet: { title: "Shop" } }] });
+    m.db.oAuthState.deleteMany.mockResolvedValue({ count: 0 });
     expect(await youtube()).toBe("connected");
     expect(m.db.oAuthCredential.upsert).toHaveBeenCalledTimes(1);
   });

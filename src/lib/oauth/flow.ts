@@ -561,6 +561,11 @@ async function fetchTikTokAdsAccount(accessToken: string, exchangedId?: string):
   throw new Error(`TikTok Ads advertiser lookup failed (http ${res?.status ?? "none"}, code ${String(j?.code).slice(0, 10)})`);
 }
 
+/** Uses a state row up. A row that is already gone is fine: the account is saved by then, and that is never a failed connect. */
+async function dropState(state: string): Promise<void> {
+  await db.oAuthState.deleteMany({ where: { state } });
+}
+
 export async function completeOAuth(provider: OAuthProvider, code: string, state: string, userId: string | null): Promise<{ redirectTo: string }> {
   const cfg = findProvider(provider);
   if (!cfg) throw new Error("Unknown provider");
@@ -570,12 +575,11 @@ export async function completeOAuth(provider: OAuthProvider, code: string, state
   if (stateRow.provider !== provider) throw new Error("Provider mismatch");
   // Only the person who started this connect may finish it: a consent link sent to someone
   // else must never put their account into the sender's workspace.
-  if (stateRow.userId && stateRow.userId !== userId) {
-    await db.oAuthState.delete({ where: { state } }).catch(() => undefined);
-    throw new Error("Session mismatch");
-  }
+  // The row stays: a link scanner (an antivirus, a browser's preview) may open the same return address without a session, and must
+  // not end the connect of the person it belongs to. It still ends after its time, and only that person's session can use it.
+  if (stateRow.userId && stateRow.userId !== userId) throw new Error("Session mismatch");
   if (stateRow.expiresAt < new Date()) {
-    await db.oAuthState.delete({ where: { state } });
+    await dropState(state);
     throw new Error("State expired — retry the connect flow");
   }
 
@@ -598,7 +602,7 @@ export async function completeOAuth(provider: OAuthProvider, code: string, state
       },
       select: { id: true },
     });
-    await db.oAuthState.delete({ where: { state } });
+    await dropState(state);
     // The chooser needs the person's session, so it opens on the domain the connect started from.
     const from = /^https?:\/\//.test(redirectTo) ? new URL(redirectTo).origin : "";
     // An AI app's connect also keeps its way back, for when the choice has expired and its row is gone.
@@ -615,7 +619,7 @@ export async function completeOAuth(provider: OAuthProvider, code: string, state
 
   const personId = token.metaUserId ? `meta:${token.metaUserId}` : null;
   await saveCredential(stateRow.tenantId, cfg, token, account, { userId: userId ?? stateRow.userId ?? null, personId });
-  await db.oAuthState.delete({ where: { state } });
+  await dropState(state);
   return { redirectTo };
 }
 

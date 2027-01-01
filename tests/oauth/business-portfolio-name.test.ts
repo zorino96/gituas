@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // with the pending choice only, and a business call that fails or times out never breaks a connect.
 
 const db = vi.hoisted(() => ({
-  oAuthState: { findUnique: vi.fn(), delete: vi.fn() },
+  oAuthState: { findUnique: vi.fn(), deleteMany: vi.fn() },
   oAuthPageChoice: { deleteMany: vi.fn(), create: vi.fn(), findUnique: vi.fn() },
   oAuthCredential: { upsert: vi.fn(), count: vi.fn() },
   membership: { findUnique: vi.fn() },
@@ -54,7 +54,7 @@ beforeEach(() => {
   state.lang = "en";
   for (const [k, v] of Object.entries({ FACEBOOK_APP_ID: "app1", FACEBOOK_APP_SECRET: "sec" })) vi.stubEnv(k, v);
   db.oAuthState.findUnique.mockResolvedValue({ provider: "META_FACEBOOK", tenantId: "t1", userId: "u1", codeVerifier: "v", redirectTo: "/app/settings", expiresAt: new Date(Date.now() + 60_000) });
-  db.oAuthState.delete.mockResolvedValue({});
+  db.oAuthState.deleteMany.mockResolvedValue({ count: 1 });
   db.oAuthPageChoice.create.mockResolvedValue({ id: "c1" });
   db.tenant.findUnique.mockResolvedValue({ ownerId: "u1" });
 });
