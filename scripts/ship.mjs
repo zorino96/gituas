@@ -127,6 +127,9 @@ export function deploymentsOf(json) {
     .sort((a, b) => b.at - a.at);
 }
 
+/** How long Railway keeps the version before running beside the new one (railway.json), in milliseconds. */
+export const overlapMs = (railwayJson) => (Number(JSON.parse(railwayJson)?.deploy?.overlapSeconds) || 0) * 1000;
+
 export const deployState = (status) => (status === "SUCCESS" ? "up" : ["FAILED", "CRASHED", "REMOVED", "SKIPPED"].includes(status) ? "down" : "wait");
 
 /**
@@ -331,6 +334,8 @@ async function main() {
     await step("Deploy", () => railway(`up --service ${SERVICE} --detach --message "ship ${head}${o.golden ? "" : ` no golden: ${o.reason}`}"`));
     const live = await step("Waiting for it to be healthy", () => waitForDeploy(new Set(before.map((d) => d.id))));
     await step("The live site", async () => {
+      // The version before still answers beside this one for a while: its pages must not be taken for the new ones.
+      await sleep(overlapMs(readFileSync(path.join(ROOT, "railway.json"), "utf8")) + 15_000);
       const broken = await brokenPages();
       if (broken.length) stop(`the new version is live and these pages are broken:\n  ${broken.join("\n  ")}`);
     });

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { deploymentsOf, deployState, errorLines, expectedSchema, gitProblem, jsonIn, missingIn, parseArgs, rollbackSteps } from "../../scripts/ship.mjs";
+import { deploymentsOf, deployState, errorLines, expectedSchema, gitProblem, jsonIn, missingIn, overlapMs, parseArgs, rollbackSteps } from "../../scripts/ship.mjs";
 
 const SHA = "a".repeat(40);
 
@@ -101,6 +101,10 @@ describe("Railway's answers", () => {
   it("waits while it builds, and knows up from down", () => {
     expect(["INITIALIZING", "BUILDING", "DEPLOYING", "QUEUED"].map(deployState)).toEqual(["wait", "wait", "wait", "wait"]);
     expect(["SUCCESS", "FAILED", "CRASHED"].map(deployState)).toEqual(["up", "down", "down"]);
+  });
+  it("waits for the version before to leave, as long as railway.json keeps it", () => {
+    expect(overlapMs(readFileSync("railway.json", "utf8"))).toBe(60_000);
+    expect(overlapMs('{"deploy":{}}')).toBe(0);
   });
   it("counts error lines by their tag and never repeats their text", () => {
     const logs = [
