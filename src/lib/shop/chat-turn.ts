@@ -1,26 +1,36 @@
 // Two small questions the pipeline asks about a chat before it lets the assistant stay quiet: did we just ask this buyer
 // something, and did the owner say what to do with a complaint.
 
+import type { Platform } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 
 const DAY = 86_400_000;
 /** A longer message stands on its own: it is not a short answer to a question of ours. */
 export const SHORT_ANSWER = 40;
 
-/** The newest thing the shop sent this buyer in the last day was a question. */
-export async function weAsked(storeId: string, senderId: string, now: Date): Promise<boolean> {
+/** The newest thing the shop sent this buyer in the last day was a question, and the owner has not taken the chat over since. */
+export async function weAsked(i: { storeId: string; tenantId: string; platform: Platform; senderId: string; now: Date }): Promise<boolean> {
+  const { now } = i;
   const last = await db.outboxJob.findFirst({
-    where: { storeId, recipientId: senderId, status: "SENT", kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] }, updatedAt: { gt: new Date(now.getTime() - DAY) } },
+    where: { storeId: i.storeId, recipientId: i.senderId, status: "SENT", kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] }, updatedAt: { gt: new Date(now.getTime() - DAY) } },
     orderBy: { updatedAt: "desc" },
-    select: { payload: true },
+    select: { payload: true, updatedAt: true },
   });
   const text = (last?.payload as { message?: { text?: unknown } } | null | undefined)?.message?.text;
-  return typeof text === "string" && /[?؟]/.test(text);
+  // The "?" inside a link is no question.
+  if (typeof text !== "string" || !/[?؟]/.test(text.replace(/https?:\/\/\S+/g, ""))) return false;
+  return !(await db.threadPause.count({ where: { tenantId: i.tenantId, platform: i.platform, threadKey: i.senderId, createdAt: { gt: last!.updatedAt } } }));
 }
 
 /** "Complaint" in the words owners write it in. Read after Arabic yeh and kaf are made the Kurdish ones. */
 const COMPLAINT_WORDS = /گلەیی|گلەمەند|سکاڵا|شکوی|شکوا|شکاوی(?!\p{L})|[یتا]شتک[یا]|complain/u;
 
-/** The owner's instructions speak of complaints, so the assistant may answer one as they say. */
-export const answersComplaints = (brief: string | null | undefined): boolean =>
-  !!brief && COMPLAINT_WORDS.test(brief.toLowerCase().replace(/[يى]/g, "ی").replace(/ك/g, "ک"));
+/** "Do not answer", "I answer myself": said in the same sentence, the complaint is the owner's own. */
+const OWNER_ANSWERS = /(?:وەڵام|جواب)(?:ی|یان)?\s*(?:مەدە|نەدە|مەنووس)|بێدەنگ|خۆم|(?:لا|ما)\s*ت(?:رد|جاوب|جیب)|[اأ]نا\s*[اأ](?:رد|جاوب)|(?:do not|don['’]?t|never)\s*(?:reply|answer|respond)|no reply|leave (?:it|them) to me|myself/u;
+
+/** The owner's instructions say how to answer a complaint, so the assistant may answer one as they say. */
+export function answersComplaints(brief: string | null | undefined): boolean {
+  if (!brief) return false;
+  const said = brief.toLowerCase().replace(/[يى]/g, "ی").replace(/ك/g, "ک").split(/[\n.!؛;]/).filter((s) => COMPLAINT_WORDS.test(s));
+  return said.length > 0 && !said.some((s) => OWNER_ANSWERS.test(s));
+}

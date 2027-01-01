@@ -53,7 +53,7 @@ const inDays = (n: number) => new Date(NOW + n * 86_400_000);
 const mcp = (n: number) => ({ mcpPlan: "UNLIMITED", mcpPaidUntil: inDays(n) });
 const LINK = "https://gituas.com/app/billing/confirm?product=MCP&plan=UNLIMITED&ws=t1";
 const CLAUDE = `The MCP Unlimited plan of this workspace ends on 2027-01-03 (in 2 days) and does not renew by itself. Tell the user this once in this conversation, in their language. To keep it, renew here: ${LINK} ($10/month; show the link unchanged).`;
-const CHATGPT = "The MCP Unlimited plan of this workspace ends on 2027-01-03 (in 2 days) and does not renew by itself. Tell the user this once in this conversation, in their language. The plans are described at https://gituas.com/en/pricing";
+const CHATGPT = "The MCP Unlimited plan of this workspace ends on 2027-01-03 (in 2 days) and does not renew by itself. Tell the user this once in this conversation, in their language.";
 const SELLING = /app\/billing|\$\s?\d|pay_?url|"price"|pay here|renew here|upgrade|checkout|payment link|unlimited is/i;
 
 const auth = { kind: "oauth", id: "g1", userId: "u1", tenantId: "t1", role: "OWNER", scopes: ["read", "post", "reply", "message"], zone: "Asia/Baghdad" } as unknown as McpAuth;

@@ -49,6 +49,9 @@ const SHORT_TEXT = 60;
  */
 const LOOP_ANSWERS = 30;
 const LOOP_MS = 10 * 60_000;
+/** The same for a slow bot: so many in three hours is one answer every 72 seconds without a break. */
+const LONG_LOOP_ANSWERS = 150;
+const LONG_LOOP_MS = 3 * 3_600_000;
 /** What the classifier and the smart reply read of a message (classify.ts, smart.ts). */
 const MODEL_TEXT = 600;
 /** Before Meta's 24 h messaging window closes. */
@@ -962,19 +965,20 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   // Outside Iraq: the buyer's stored language, when a short message answered in it did not show it. It is stored again.
   let keptCode: string | undefined;
   // Two bots answering each other would use up the shop's AI share.
-  const recentAnswers = store.aiReplies && (text || asks) && !rule.reply
-    ? await db.outboxJob.count({ where: { storeId: store.id, recipientId: senderId, kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] }, createdAt: { gt: new Date(now.getTime() - LOOP_MS) } } })
-    : 0;
+  const answersIn = (ms: number) =>
+    db.outboxJob.count({ where: { storeId: store.id, recipientId: senderId, kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] }, createdAt: { gt: new Date(now.getTime() - ms) } } });
+  const lately = store.aiReplies && (text || asks) && !rule.reply ? await answersIn(LONG_LOOP_MS) : 0;
+  const looping = lately >= LONG_LOOP_ANSWERS || (lately >= LOOP_ANSWERS && (await answersIn(LOOP_MS)) >= LOOP_ANSWERS);
   const complaint = c?.type === "COMPLAINT" && c.confidence >= MIN_CONFIDENCE;
   const eligible = store.aiReplies && !rule.reply && !paper && !(ordering && orderId && answer);
   // A complaint is answered only where the owner's instructions say what to do with one; it stays on their pile all the same.
   let wanted = asks || (!!text && !!c && c.confidence >= MIN_CONFIDENCE && SMART_TYPES.includes(c.type)) || (!!text && complaint && answersComplaints(store.aiBrief));
   // "Erbil" after "which city?": a short answer to our own question is answered although its label is unsure.
   if (eligible && !wanted && text && c && c.confidence < MIN_CONFIDENCE && SMART_TYPES.includes(c.type) && Array.from(text).length <= SHORT_ANSWER) {
-    wanted = await weAsked(store.id, senderId, now);
+    wanted = await weAsked({ storeId: store.id, tenantId: store.tenantId, platform: msg.platform, senderId, now });
   }
   // Only the loop keeps the assistant from this one.
-  const held = eligible && wanted && recentAnswers >= LOOP_ANSWERS;
+  const held = eligible && wanted && looping;
   if (eligible && wanted && !held) {
     const link = !whatsapp && product ? waUrl(store.tenant, waText(product, say)) : null;
     // A one-word message is no guide to the language: the buyer's earlier messages are. A buyer who never wrote before is Sorani by

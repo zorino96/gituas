@@ -41,6 +41,46 @@ describe("fillBareOrder", () => {
     expect(completeJson).not.toHaveBeenCalled();
   });
 
+  it("a price, a list of sizes or a broken number is no phone, and never takes the place of the real one", async () => {
+    for (const whatsapp of [true, false]) for (const text of ["نرخ لە نێوان 75000 - 70000 دەبێت", "سایز 70 75 80 85 90", "٧٠ ٧٥ ٨٠ ٨٥ ٩٠ ٩٥", "0750 123", "ژمارەی ئۆردەر 7501234567890"]) {
+      db.order.findFirst.mockResolvedValue({ ...empty, phone: whatsapp ? "9647501112222" : null });
+      await fillBareOrder({ ...base, whatsapp, buyerKey: whatsapp ? "9647501112222" : "u1", text });
+    }
+    expect(saved()).toEqual({});
+  });
+
+  it("reads a mobile however it is written", async () => {
+    for (const text of ["07501234567", "0750 123 4567", "٠٧٥٠١٢٣٤٥٦٧", "+964 750 123 4567", "009647501234567", "750-123-45-67"]) {
+      db.order.updateMany.mockClear();
+      await fillBareOrder({ ...base, text });
+      expect(saved(), text).toEqual({ phone: "9647501234567" });
+    }
+  });
+
+  it("the shop's own number in a complaint or a question does not replace the buyer's", async () => {
+    db.order.findFirst.mockResolvedValue({ ...empty, phone: "9647501112222" });
+    const chat = { ...base, whatsapp: true, buyerKey: "9647501112222" };
+    await fillBareOrder({ ...chat, type: "COMPLAINT", text: "ژمارەکەتان 0770 111 2222 وەڵام ناداتەوە" });
+    await fillBareOrder({ ...chat, type: "QUESTION", text: "0770 111 2222 ژمارەی ئێوەیە؟" });
+    expect(db.order.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("an address sent alone is read by the model, a city alone costs nothing", async () => {
+    completeJson.mockResolvedValueOnce({ data: { phone: null, city: null, address: "گەڕەکی ئازادی نزیک مزگەوتی گەورە" } });
+    await fillBareOrder({ ...base, text: "گەڕەکی ئازادی نزیک مزگەوتی گەورە", ai });
+    expect(saved()).toEqual({ address: "گەڕەکی ئازادی نزیک مزگەوتی گەورە" });
+    db.order.updateMany.mockClear();
+    completeJson.mockClear();
+    await fillBareOrder({ ...base, text: "هەولێر", ai });
+    expect(saved()).toEqual({ city: "erbil" });
+    expect(completeJson).not.toHaveBeenCalled();
+  });
+
+  it("with no model, words that are no place are no address", async () => {
+    await fillBareOrder({ ...base, text: "ژمارەکەم ئەوەیە 0750 123 4567" });
+    expect(saved()).toEqual({ phone: "9647501234567" });
+  });
+
   it("a number written for the courier takes the place of the WhatsApp number that stood in for it", async () => {
     const chat = { ...base, whatsapp: true, buyerKey: "9647501112222" };
     db.order.findFirst.mockResolvedValue({ ...empty, phone: "9647501112222" });

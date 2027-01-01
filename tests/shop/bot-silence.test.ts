@@ -8,7 +8,7 @@ const world = vi.hoisted(() => ({
   outcomes: [] as { outcome: string; outcomeReason: string | null }[],
   jobs: [] as string[],
   asked: null as string | null,
-  recent: 0,
+  recent: 0, threeHours: 0,
   paused: 0,
   next: 0,
 }));
@@ -64,13 +64,16 @@ const COMPLAINTS = "ئەگەر گلەیی هەبوو داوای لێبوردن �
 
 beforeEach(() => {
   vi.resetAllMocks();
-  Object.assign(world, { msg: null, outcomes: [], jobs: [], asked: null, recent: 0, paused: 0, next: 0 });
+  Object.assign(world, { msg: null, outcomes: [], jobs: [], asked: null, recent: 0, threeHours: 0, paused: 0, next: 0 });
   db.conversationMessage.findUnique.mockImplementation(async () => world.msg);
   db.conversationMessage.update.mockImplementation(async (a: { data: { outcome: string; outcomeReason: string | null } }) => void world.outcomes.push({ outcome: a.data.outcome, outcomeReason: a.data.outcomeReason }));
   db.conversationMessage.findFirst.mockResolvedValue(null);
   db.threadPause.count.mockImplementation(async () => world.paused);
   // The day's cap counts by status; the loop stop by the buyer.
-  db.outboxJob.count.mockImplementation(async (a: { where: { recipientId?: string } }) => (a.where.recipientId ? world.recent : 0));
+  db.outboxJob.count.mockImplementation(async (a: { where: { recipientId?: string; createdAt?: { gt: Date } } }) => {
+    if (!a.where.recipientId) return 0;
+    return Date.now() - a.where.createdAt!.gt.getTime() > 3_600_000 ? Math.max(world.recent, world.threeHours) : world.recent;
+  });
   db.outboxJob.create.mockImplementation(async (a: { data: { payload: { message?: { text?: string } } } }) => {
     world.jobs.push(a.data.payload.message?.text ?? "");
     return { id: `job${++world.next}` };
@@ -121,12 +124,16 @@ describe("a short answer to our own question", () => {
 });
 
 describe("no limit on answering a person", () => {
-  it("looks only at the last ten minutes, and only 30 answers in them are a bot talking back", async () => {
+  it("only 30 answers in ten minutes, or 150 in three hours, are a bot talking back", async () => {
     world.recent = 29;
     expect((await run("ناونیشانم", labelled("QUESTION")))?.outcome).toBe("AUTO_REPLIED");
     expect(smartTry).toHaveBeenCalledTimes(1);
-    const since = db.outboxJob.count.mock.calls.map((x) => x[0].where).find((w) => w.recipientId)!.createdAt.gt as Date;
-    expect(Math.round((Date.now() - since.getTime()) / 60_000)).toBe(10);
+    // A long chat is no loop: 140 answers in three hours, 5 of them in the last ten minutes.
+    Object.assign(world, { recent: 5, threeHours: 140 });
+    expect((await run("ناونیشانم", labelled("QUESTION")))?.outcome).toBe("AUTO_REPLIED");
+    // A slow bot answers every 25 seconds for hours.
+    Object.assign(world, { recent: 24, threeHours: 150 });
+    expect(await run("ناونیشانم", labelled("QUESTION"))).toEqual({ outcome: "FLAGGED", outcomeReason: "needs_you" });
   });
 
   it("tells the owner about a message left only because of it", async () => {
@@ -161,6 +168,12 @@ describe("a complaint", () => {
     world.recent = 30;
     expect(await run("خراپە", labelled("COMPLAINT"), { aiBrief: COMPLAINTS })).toEqual({ outcome: "FLAGGED", outcomeReason: "complaint" });
     expect(smartTry).not.toHaveBeenCalled();
+  });
+
+  it("is the owner's own when they say not to answer it", () => {
+    for (const s of ["ئەگەر گلەیی هەبوو وەڵام مەدەرەوە، خۆم وەڵامی دەدەمەوە", "گلەیی: جواب مەدە", "If someone complains, do not reply", "الشكاوى لا ترد عليها"]) expect(answersComplaints(s), s).toBe(false);
+    // "no promise of compensation" is no order to be silent, and neither is a rule about something else
+    for (const s of ["گلەیی: «ببوورە، ئێستا بۆت دەپشکنم»، بەڵێنی قەرەبوو مەدە.", "وەڵامی سیاسەت مەدەرەوە.\nگلەیی: داوای لێبوردن بکە"]) expect(answersComplaints(s), s).toBe(true);
   });
 
   it("knows the words owners write", () => {

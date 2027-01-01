@@ -34,7 +34,7 @@ import { YT_PRIVACY } from "@/lib/merchant/caption";
 import { watchInDoubt, type DoubtBox } from "@/lib/publishers/in-doubt";
 import { isSkippedTime, localToUtc, MIN_LEAD_MS, utcToLocal } from "@/lib/merchant/schedule";
 import { ownLinkFacts, ownLinksPage, parseOwnEntry } from "@/lib/shop/own-links";
-import { canUseAssistant } from "@/lib/workspace/roles";
+import { can, canUseAssistant } from "@/lib/workspace/roles";
 import { roleMayUse } from "@/lib/workspace/tool-access";
 import { withAccounts, type AccountChoice } from "@/lib/oauth/account-scope";
 import { ordinaryRefusal, TOLD_BY_PUBLISH } from "@/lib/ops/fault-words";
@@ -679,7 +679,8 @@ async function perform(spec: Spec, args: Record<string, unknown>, c: McpToolCtx,
   const reelNote = Array.isArray(posts) && posts.some((x) => (x as { reel?: boolean })?.reel) ? "\nThe Facebook video was published as a Facebook Reel (reel: true). Call it a Reel; it can take a minute to show on the Page." : "";
   const ttNote = made ? (made.ok ? "\nTikTok was not posted: the user must open the personal link and press Post." : `\nThe TikTok link could not be made: ${made.sentence}`) : "";
   // The paid plan ends in a few days: said once a day, after what was done.
-  const endNote = await planEndNote(auth.tenantId, slots.ending, auth.client);
+  // Only whoever may pay is told here: a staff member's post must not use up the day's one notice.
+  const endNote = can(auth.role, "billing") ? await planEndNote(auth.tenantId, slots.ending, auth.client) : "";
   // The pieces, the page's address and the renewal link are for the AI app only: the audit log keeps no link.
   return done(true, `${wrapForModel(body, { untrusted: false })}\n${resultText}${privateLeft}${storyNote}${carouselNote}${processingNote}${reelNote}${warnNote}${note}${ttNote}`, undefined, `${removedNote(removed)}${made?.ok ? `\n${made.text}` : ""}${endNote}`);
 }
