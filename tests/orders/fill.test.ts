@@ -41,6 +41,17 @@ describe("fillBareOrder", () => {
     expect(completeJson).not.toHaveBeenCalled();
   });
 
+  it("a number written for the courier takes the place of the WhatsApp number that stood in for it", async () => {
+    const chat = { ...base, whatsapp: true, buyerKey: "9647501112222" };
+    db.order.findFirst.mockResolvedValue({ ...empty, phone: "9647501112222" });
+    await fillBareOrder({ ...chat, text: "0770 999 8888" });
+    expect(saved()).toEqual({ phone: "9647709998888" });
+    expect(db.order.updateMany.mock.calls[0][0].where.OR).toContainEqual({ phone: "9647501112222" });
+    db.order.updateMany.mockClear();
+    await fillBareOrder({ ...chat, type: "ORDER", text: "دەوێت" });
+    expect(db.order.updateMany).not.toHaveBeenCalled();
+  });
+
   it("asks the model for the address, and a dead model still leaves phone and city", async () => {
     completeJson.mockResolvedValueOnce({ data: { phone: "0750 123 4567", city: "erbil", address: "گەڕەکی ئازادی" } });
     await fillBareOrder({ ...base, text: "هەولێر گەڕەکی ئازادی 0750 123 4567", ai });

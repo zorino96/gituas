@@ -51,19 +51,19 @@ export async function fillBareOrder(s: Said): Promise<void> {
     const read = askModel ? await extractDetails(s.text, [], s.ai!, s.outside) : null;
     const d = read ?? plain;
 
-    let phone = d.phone;
-    if (!phone && s.whatsapp) {
-      const p = normalizePhone(`+${s.buyerKey}`);
-      if (p.ok) phone = p.digits;
-    }
+    const sender = s.whatsapp ? normalizePhone(`+${s.buyerKey}`) : null;
+    const senderPhone = sender?.ok ? sender.digits : null;
+    const phone = d.phone ?? senderPhone ?? undefined;
     const plainAddress =
       !marker && words > 1 && (!!plain.phone || s.intent === "address") && !(s.type && NO_ADDRESS.includes(s.type)) && !/[?؟¿]/.test(s.text);
     const address = read ? read.address : plainAddress ? Array.from(own).slice(0, 200).join("") : undefined;
 
     for (const [field, value] of Object.entries({ phone, city: s.outside ? undefined : d.city, address }) as ["phone" | "city" | "address", string | undefined][]) {
-      if (!value || order[field]) continue;
+      // The WhatsApp number stood in for a number nobody had written: the one the buyer writes for the courier takes its place.
+      const stoodIn = field === "phone" && !!d.phone && !!senderPhone && order.phone === senderPhone && value !== senderPhone;
+      if (!value || (order[field] && !stoodIn)) continue;
       // Quick messages are handled at the same time: the field is written only while it is still empty.
-      await db.order.updateMany({ where: { id: order.id, collect: null, OR: [{ [field]: null }, { [field]: "" }] }, data: { [field]: value } });
+      await db.order.updateMany({ where: { id: order.id, collect: null, OR: [{ [field]: null }, { [field]: "" }, ...(stoodIn ? [{ phone: senderPhone }] : [])] }, data: { [field]: value } });
     }
   } catch (e) {
     console.error("[shop] filling the order failed:", e instanceof Error ? e.message : "unknown error");
