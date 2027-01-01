@@ -22,9 +22,8 @@ import { ToolRefusal, type Card, type ReadTool, type ToolCtx, type WriteTool } f
 import { withTimeout } from "@/lib/chat/util";
 import { stripInvisible } from "@/lib/chat/guard";
 import { wrapForModel } from "@/lib/chat/wrap";
-import { db } from "@/lib/db";
 import { mcpWords } from "@/lib/i18n/mcp-words";
-import { isLang, type Lang } from "@/lib/i18n/lang";
+import { type Lang } from "@/lib/i18n/lang";
 import { withActor } from "@/lib/mcp/actor";
 import { giveBackSlots, takeRead, takeSlots, type Taken } from "@/lib/mcp/limits";
 import { hasScope, sha256hex } from "@/lib/mcp/tokens";
@@ -35,6 +34,7 @@ import type { McpToolCtx, McpToolDef, McpToolResult } from "@/lib/mcp/tools/type
 import { audit, earlierResult, IN_DOUBT_SENTENCE, inFlight } from "@/lib/mcp/tools/write-support";
 import { rulesEnabled } from "@/lib/shop/rules/enabled";
 import { textFindings } from "@/lib/shop/rules/lint";
+import { ownerUiLang } from "@/lib/workspace/outside";
 import { canUseAssistant } from "@/lib/workspace/roles";
 import { roleMayUse } from "@/lib/workspace/tool-access";
 
@@ -52,15 +52,8 @@ export const RULES_SOON =
   "Tell the user in their language that they are coming soon (never that Gituas cannot do it), and offer what works now: answer the waiting comments or messages once (list_comments, then reply_to_comments or private_reply), or switch the shop's automatic replies on in the Gituas app.";
 const soon = (): McpToolResult => ({ text: `${wrapForModel({ available: false, coming_soon: "automatic_rules" }, { untrusted: false })}\n${RULES_SOON}`, uncounted: true });
 
-/** The language the owner uses in the Gituas app (Sorani unless stored otherwise): the stored sentence of a rule is shown there. */
-async function appLang(tenantId: string): Promise<Lang> {
-  try {
-    const row = await db.tenantUiLang.findUnique({ where: { tenantId }, select: { lang: true } });
-    return row && isLang(row.lang) ? row.lang : "ckb";
-  } catch {
-    return "ckb";
-  }
-}
+/** The language the owner uses in the Gituas app: the stored sentence of a rule is shown there. */
+const appLang = (tenantId: string): Promise<Lang> => ownerUiLang(tenantId);
 
 function ctxOf(c: McpToolCtx, lang: Lang): ToolCtx {
   return { tenantId: c.auth.tenantId, userId: c.auth.userId, role: c.auth.role, kind: "shop", lang, threadId: "mcp", attachments: [], review: false, deadline: Date.now() + WRITE_BUDGET_MS };

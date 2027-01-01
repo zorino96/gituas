@@ -5,10 +5,11 @@
 
 import { kuDateTime } from "@/app/app/format";
 import { db } from "@/lib/db";
-import { dict, isLang, type Lang } from "@/lib/i18n";
+import { dict, type Lang } from "@/lib/i18n";
 import { emailEnabled, halfPaidEmail, ownerNoteEmail, sendEmail } from "@/lib/mailer";
 import { isPlatformOwnerEmail } from "@/lib/partners/owner";
 import { AI_PLAN_LIMITS, isAiPlan } from "@/lib/shop/plans";
+import { ownerUiLang } from "@/lib/workspace/outside";
 import { HALF_PAID_OWNER_WORDS, HALF_PAID_WORDS } from "./half-paid-words";
 import { confirmInvoice, INVOICE_TTL_MS, invoiceLabel } from "./invoices";
 import { LONG_LINKS_SINCE } from "./link-life";
@@ -177,8 +178,7 @@ async function follow(c: Candidate, now: Date): Promise<"sent" | "failed" | "ski
   if (await movedOn(c)) return "skip";
   if (!(await nothingPaid(c, now.getTime()))) return "skip";
 
-  const stored = await db.tenantUiLang.findUnique({ where: { tenantId: c.tenantId }, select: { lang: true } }).catch(() => null);
-  const lang: Lang = stored && isLang(stored.lang) ? stored.lang : "ckb";
+  const lang = await ownerUiLang(c.tenantId);
   const w = HALF_PAID_WORDS[lang];
   const name = wantedName(c.product as InvoiceProduct, c.plan, usd, lang);
   const kind = c.product === "CREDITS" ? "balance" : "plan";

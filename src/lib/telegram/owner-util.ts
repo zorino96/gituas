@@ -2,6 +2,7 @@
 // Everything fails soft or says so in its type; nothing here talks to Telegram.
 import { db } from "@/lib/db";
 import { isLang, type Lang } from "@/lib/i18n/lang";
+import { ownerUiLang } from "@/lib/workspace/outside";
 
 /** The Baghdad calendar day, YYYY-MM-DD (the same day every other daily rule of the shop uses). */
 export function baghdadDay(now = Date.now()): string {
@@ -17,7 +18,7 @@ export function langFromTelegram(code: string | null | undefined): Lang | null {
   return null;
 }
 
-/** The language a workspace's owner uses in the app; else Telegram's code for the person; else Sorani, the app's default. */
+/** The language a workspace's owner uses in the app; else Telegram's code for the person; else English abroad and Sorani in Iraq. */
 export async function ownerLangOf(tenantId: string, telegramCode?: string | null): Promise<Lang> {
   try {
     const row = await db.tenantUiLang.findUnique({ where: { tenantId }, select: { lang: true } });
@@ -25,7 +26,7 @@ export async function ownerLangOf(tenantId: string, telegramCode?: string | null
   } catch {
     // Nothing remembered.
   }
-  return langFromTelegram(telegramCode) ?? "ckb";
+  return langFromTelegram(telegramCode) ?? ownerUiLang(tenantId);
 }
 
 /**

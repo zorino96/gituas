@@ -7,12 +7,13 @@ import { creditOf } from "@/lib/ai/credit";
 import { budgetOf, lineMicro, OPTIONAL_SHARE } from "@/lib/ai/meter";
 import { db } from "@/lib/db";
 import { SHOP_ORIGIN } from "@/lib/hosts";
-import { dict, isLang, type Lang } from "@/lib/i18n";
+import { dict, type Lang } from "@/lib/i18n";
 import { AI_ROOM_WORDS } from "@/lib/i18n/ai-room-words";
 import { RENEW_WORDS } from "@/lib/i18n/renew-words";
 import { aiRoomEmail, emailEnabled, sendEmail } from "@/lib/mailer";
 import { AI_PLAN_LIMITS, aiPlanInForce, isAiPlan, PLAN_SELECT, workspacePlanFrom } from "@/lib/shop/plans";
 import { smartShortage } from "@/lib/shop/smart-room";
+import { ownerUiLang } from "@/lib/workspace/outside";
 
 import { trialOf } from "./free-trial";
 import { monthKey } from "./month";
@@ -225,13 +226,9 @@ export async function tellAiRoom(tenantId: string, now = new Date()): Promise<Ai
   if (!emailEnabled) return "quiet";
   const room = await aiRoomOf(tenantId, now);
   if (!room || room.level === "ok") return "quiet";
-  const [t, stored] = await Promise.all([
-    db.tenant.findUnique({ where: { id: tenantId }, select: { owner: { select: { email: true } } } }),
-    db.tenantUiLang.findUnique({ where: { tenantId }, select: { lang: true } }).catch(() => null),
-  ]);
+  const [t, lang] = await Promise.all([db.tenant.findUnique({ where: { id: tenantId }, select: { owner: { select: { email: true } } } }), ownerUiLang(tenantId)]);
   const email = t?.owner?.email;
   if (!email) return "quiet";
-  const lang: Lang = stored && isLang(stored.lang) ? stored.lang : "ckb";
 
   const kind = room.level === "out" ? "AI_OUT" : "AI_LOW";
   const row = { tenantId, product: "AI", refId: room.refId, periodEnd: room.periodEnd ?? new Date(0) };

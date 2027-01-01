@@ -15,8 +15,12 @@ export async function isOutsideShop(tenantId: string): Promise<boolean> {
   }
 }
 
-/** The language the owner uses in the app (TenantUiLang), for text made where there is no request. */
-export async function ownerUiLang(tenantId: string, fallback: Lang = "ckb"): Promise<Lang> {
+/**
+ * The language the owner uses in the app (TenantUiLang), for text made where there is no request. Nothing is stored for someone who came
+ * through an AI app and never opened the app: then English abroad and Sorani in Iraq, as their screens would be.
+ */
+export async function ownerUiLang(tenantId: string, otherwise?: Lang): Promise<Lang> {
+  const fallback = otherwise ?? ((await isOutsideShop(tenantId)) ? "en" : "ckb");
   try {
     const row = await db.tenantUiLang.findUnique({ where: { tenantId }, select: { lang: true } });
     return isLang(row?.lang) ? row.lang : fallback;

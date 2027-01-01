@@ -5,8 +5,8 @@
 
 import { db } from "@/lib/db";
 import { ENTRY_WORDS, type MissingFeature } from "@/lib/i18n/entry-fix-words";
-import { isLang } from "@/lib/i18n/lang";
 import { sendPush } from "@/lib/push/send";
+import { ownerUiLang } from "@/lib/workspace/outside";
 
 export const CONNECTED = "integrations.connected";
 export const NOT_SUBSCRIBED = "integrations.webhook_failed";
@@ -115,12 +115,9 @@ export async function noteAccountMoved(from: string, to: string, provider: strin
     await row(from, MOVED_AWAY, `${name} was connected in another workspace: automation for it stopped here.`, provider, accountId);
     await row(to, MOVED_HERE, `${name} was held by another workspace and now works here.`, provider, accountId);
     if (recent) return;
-    const [tenant, saved] = await Promise.all([
-      db.tenant.findUnique({ where: { id: from }, select: { ownerId: true } }),
-      db.tenantUiLang.findUnique({ where: { tenantId: from }, select: { lang: true } }).catch(() => null),
-    ]);
+    const [tenant, lang] = await Promise.all([db.tenant.findUnique({ where: { id: from }, select: { ownerId: true } }), ownerUiLang(from)]);
     if (!tenant?.ownerId) return;
-    const w = ENTRY_WORDS[isLang(saved?.lang) ? saved.lang : "ckb"];
+    const w = ENTRY_WORDS[lang];
     await sendPush(tenant.ownerId, { title: w.pushMovedTitle, body: w.pushMovedBody(name), url: "/app/settings", tag: "account-moved" }, { tenantId: from });
   } catch (e) {
     console.error("[shop] account move not noted:", e instanceof Error ? e.message.slice(0, 160) : "unknown error");

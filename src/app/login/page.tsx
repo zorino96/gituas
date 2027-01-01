@@ -65,7 +65,7 @@ export async function generateMetadata({
   searchParams: Promise<LoginParams>;
 }): Promise<Metadata> {
   const next = await resolveNext(await searchParams);
-  const title = loginTitle(productFor(next), dict(await getLang({ mcpFlow: mcpFlowNext(next) })));
+  const title = loginTitle(productFor(next), dict(await getLang({ publicSite: true, mcpFlow: mcpFlowNext(next) })));
   // Sign-in pages are not for search results.
   return { robots: { index: false, follow: false }, ...(title ? { title } : {}) };
 }
@@ -86,7 +86,7 @@ export default async function LoginPage({
   const product = productFor(next);
   if (product !== "operator") {
     const mcp = mcpFlowNext(next);
-    const lang = await getLang({ mcpFlow: mcp });
+    const lang = await getLang({ publicSite: true, mcpFlow: mcp });
     return (
       <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
         <LangProvider lang={lang}>

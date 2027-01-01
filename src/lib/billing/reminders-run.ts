@@ -210,6 +210,7 @@ export async function runReminders(now = new Date()): Promise<ReminderRun> {
     },
     select: {
       id: true,
+      region: true,
       gituasPlan: true,
       gituasPaidUntil: true,
       mcpPlan: true,
@@ -232,7 +233,7 @@ export async function runReminders(now = new Date()): Promise<ReminderRun> {
     const paid = paidBy.get(t.id) ?? new Map<string, string>();
     if (!paid.size) continue;
     const l = langOf.get(t.id);
-    const owner = { tenantId: t.id, email: t.owner.email, lang: isLang(l) ? l : ("ckb" as Lang) };
+    const owner = { tenantId: t.id, email: t.owner.email, lang: isLang(l) ? l : ((t.region === "outside" ? "en" : "ckb") as Lang) };
     const items = itemsFromRows(t, t.stores, paid, now);
     due.push(...buildDue(owner, items, now));
   }

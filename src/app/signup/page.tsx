@@ -19,7 +19,7 @@ export async function generateMetadata({
   searchParams: Promise<{ next?: string | string[] }>;
 }): Promise<Metadata> {
   const next = safeNext((await searchParams).next, "/app");
-  const t = dict(await getLang({ mcpFlow: mcpFlowNext(next) }));
+  const t = dict(await getLang({ publicSite: true, mcpFlow: mcpFlowNext(next) }));
   return { title: `${t.auth.signup.pageTitle} — ${t.brand}`, robots: { index: false, follow: false } };
 }
 
@@ -27,7 +27,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   const next = safeNext((await searchParams).next, "/app");
   if (await auth()) redirect(next);
   const mcp = mcpFlowNext(next);
-  const lang = await getLang({ mcpFlow: mcp });
+  const lang = await getLang({ publicSite: true, mcpFlow: mcp });
   return (
     <div className={`gm ${gmFontVars}`} dir={dirOf(lang)} lang={lang}>
       <LangProvider lang={lang}>
