@@ -2,10 +2,12 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { SHOP_ORIGIN } from "@/lib/hosts";
 import { openOrder } from "@/lib/orders/auto";
+import { fillBareOrder } from "@/lib/orders/fill";
 import { aiFor } from "@/lib/ai/for-store";
 import { allowanceOf } from "@/lib/ai/meter";
 import { noticeRequired, tellBuyer } from "./ai-notice";
 import { pausedFor } from "./broken";
+import { answersComplaints, SHORT_ANSWER, weAsked } from "./chat-turn";
 import { buyerMediaOn, canAsk, flagStickersAfter, isPaper, MEDIA_WAIT_MS, settleSticker, storedMedia, subjectOf, takeTurn, TEXT_WAIT_MS, wordsOf, type Turn } from "./buyer-media";
 import { classifyText } from "./classify";
 import { cityIn } from "@/lib/orders/cities";
@@ -41,6 +43,8 @@ const SMART_TYPES: readonly string[] = ["QUESTION", "NEGOTIATION", "OTHER", "ORD
 const LATE_TYPES: readonly string[] = ["QUESTION", "NEGOTIATION", "ORDER"];
 /** A message shorter than this may be the second half of a thought ("price?" after a shared post). */
 const SHORT_TEXT = 60;
+/** Answers one buyer gets in an hour before the assistant rests in that chat. It is there for a bot on the other side, not for a person ordering. */
+const HOURLY_STOP = 20;
 /** What the classifier and the smart reply read of a message (classify.ts, smart.ts). */
 const MODEL_TEXT = 600;
 /** Before Meta's 24 h messaging window closes. */
@@ -874,6 +878,10 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   const city = outside ? null : cityIn(text);
   const noPrice = unpriced(outside, product);
   const orderId = ordering && !noPrice ? await openOrder(msg, product, { city, deliveryFeeMinor: feeFor(store, city) }) : null;
+  // An order with no product gets no step-by-step questions: what the buyer writes is put on it here (orders/fill.ts).
+  if (text && !stop && !collecting && !(orderId && product)) {
+    await fillBareOrder({ storeId: store.id, buyerKey: senderId, text, type: c?.type ?? null, intent: c?.intent ?? null, outside, whatsapp, ai: store.aiReplies ? aiFor(store) : null });
+  }
 
   // The owner's rules (SHOP_RULES_ENABLED): after the order being collected had its turn, so a buyer giving an address is never
   // interrupted. Their fixed text replaces our answer; a flag goes to "needs you". Never throws: any failure is "no rule".
@@ -953,8 +961,17 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   const recentAnswers = store.aiReplies && (text || asks) && !rule.reply
     ? await db.outboxJob.count({ where: { storeId: store.id, recipientId: senderId, kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] }, createdAt: { gt: new Date(now.getTime() - 3_600_000) } } })
     : 0;
-  const wanted = asks || (!!text && !!c && c.confidence >= MIN_CONFIDENCE && SMART_TYPES.includes(c.type));
-  if (store.aiReplies && !rule.reply && !paper && recentAnswers < 8 && wanted && !(ordering && orderId && answer)) {
+  const complaint = c?.type === "COMPLAINT" && c.confidence >= MIN_CONFIDENCE;
+  const eligible = store.aiReplies && !rule.reply && !paper && !(ordering && orderId && answer);
+  // A complaint is answered only where the owner's instructions say what to do with one; it stays on their pile all the same.
+  let wanted = asks || (!!text && !!c && c.confidence >= MIN_CONFIDENCE && SMART_TYPES.includes(c.type)) || (!!text && complaint && answersComplaints(store.aiBrief));
+  // "Erbil" after "which city?": a short answer to our own question is answered although its label is unsure.
+  if (eligible && !wanted && text && c && c.confidence < MIN_CONFIDENCE && SMART_TYPES.includes(c.type) && Array.from(text).length <= SHORT_ANSWER) {
+    wanted = await weAsked(store.id, senderId, now);
+  }
+  // Only the hourly stop keeps the assistant from this one.
+  const held = eligible && wanted && recentAnswers >= HOURLY_STOP;
+  if (eligible && wanted && !held) {
     const link = !whatsapp && product ? waUrl(store.tenant, waText(product, say)) : null;
     // A one-word message is no guide to the language: the buyer's earlier messages are. A buyer who never wrote before is Sorani by
     // default. Outside Iraq a short message labelled with another language than English is a guide by itself.
@@ -1008,7 +1025,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   // Outside Iraq the buttons and the nudge follow the language the answer was written in.
   const fixedLang = outside ? answerLang : say;
   const quickReplies =
-    !whatsapp && !waButtons && answer && product && c && !answerTongue && !noPrice && !reasked && autoQuickRepliesOn()
+    !whatsapp && !waButtons && answer && product && c && !answerTongue && !noPrice && !reasked && !complaint && autoQuickRepliesOn()
       ? standardReplies(fixedLang, REPLY_KINDS.filter((k) => k !== c.intent && !(k === "order" && (ordering || collecting))))
       : undefined;
   const specs = buildDmJobs({ actions, recipientId: senderId, photos: product?.photos ?? [], answerText: answer, quickReplies, waButtons: answer && !rule.reply ? waButtons : undefined });
@@ -1023,13 +1040,15 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   if (rule.reply) flag = rule.flag || owed ? "needs_you" : null;
   else if (rule.flag) flag = "needs_you";
   // A complaint waits for the owner, with or without a product in the chat.
-  else if (c?.type === "COMPLAINT" && c.confidence >= MIN_CONFIDENCE) flag = "complaint";
+  else if (complaint) flag = "complaint";
   else if (paper) flag = "needs_you";
   // The buyer is asking about something sold out (the whole product, or a size or colour they name): the owner sees it, whatever the model said.
   else if (c && SMART_TYPES.includes(c.type) && flag !== "unclear" && product && (noPrice || fullySoldOut(product) || soldOutLabelIn(text, product.variants))) flag = "needs_you";
   if (owed && !flag) flag = "needs_you";
   // Read as often as it will be and still no label: the owner takes it, not "unclear" (the buyer's words were never read).
   if (unread && flag === "unclear") flag = "needs_you";
+  // Nothing is said to them only because of the hourly stop: the owner is told, and a complaint keeps its own name.
+  if (held && !answer && flag !== "complaint") flag = "needs_you";
   // A picture that was not read because the AI is used up waits for that reason.
   if (!text && !shared && !product && store.aiReplies && turn?.media.some((m) => m.stored.kind === "image")) carry.short = !!(await smartShortage(store));
   // No product card is not why this one waits when the AI, which answers without a card, is used up.

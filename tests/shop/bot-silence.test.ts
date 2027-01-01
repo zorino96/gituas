@@ -1,0 +1,186 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// The bot going quiet in the middle of a chat (a real shop): a one-word answer to its own question, a complaint the owner said
+// how to answer, and the hourly stop. A WhatsApp chat run through processMessage with a fake database; no model is called.
+
+const world = vi.hoisted(() => ({
+  msg: null as Record<string, unknown> | null,
+  outcomes: [] as { outcome: string; outcomeReason: string | null }[],
+  jobs: [] as string[],
+  asked: null as string | null,
+  recent: 0,
+  paused: 0,
+  next: 0,
+}));
+const db = vi.hoisted(() => {
+  const f = vi.fn;
+  return {
+    conversationMessage: { findUnique: f(), update: f(), count: f(), findFirst: f() },
+    threadPause: { count: f(), create: f() },
+    outboxJob: { count: f(), create: f(), findFirst: f(), findMany: f() },
+    product: { findUnique: f(), findMany: f(), findFirst: f() },
+    order: { count: f(), findFirst: f(), findUnique: f(), update: f(), updateMany: f() },
+    shopRule: { findMany: f() },
+    ruleRun: { findMany: f(), create: f(), findUnique: f(), updateMany: f() },
+    usage: { findMany: f() },
+  };
+});
+const smartTry = vi.hoisted(() => vi.fn());
+
+vi.mock("@/lib/db", () => ({ db }));
+vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn(async () => 1), baghdadDay: vi.fn(() => "2027-01-01") }));
+vi.mock("@/lib/shop/outbox", () => ({ runJob: vi.fn(async () => undefined) }));
+vi.mock("@/lib/shop/classify", () => ({ classifyText: vi.fn() }));
+vi.mock("@/lib/shop/meta-client", () => ({ accountFor: vi.fn(async () => null), fetchPostCreatedAt: vi.fn(async () => null) }));
+vi.mock("@/lib/shop/smart-glue", () => ({ smartTry }));
+vi.mock("@/lib/shop/smart-room", () => ({ smartShortage: vi.fn(async () => false) }));
+vi.mock("@/lib/shop/vary", () => ({ varySample: vi.fn(async (s: string) => ({ text: s, ai: false })) }));
+vi.mock("@/lib/shop/quota", () => ({ aiVaryUsed: vi.fn(async () => 999_999), countAiVary: vi.fn(async () => undefined) }));
+vi.mock("@/lib/orders/auto", () => ({ openOrder: vi.fn(async () => null) }));
+vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => ({ percent: 10 })) }));
+vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
+vi.mock("@/lib/billing/ai-room", () => ({ noteAiRoom: vi.fn() }));
+
+import { answersComplaints } from "@/lib/shop/chat-turn";
+import { processMessage, type Classify } from "@/lib/shop/pipeline";
+
+const store = {
+  id: "s1", tenantId: "t1", name: "Test shop", plan: "FREE", dailyCap: null, automationEnabled: true, pausedReason: null, stopBefore: null, expiryDays: 30,
+  fbPageId: null, igUserId: null, igUsername: null, likeComments: false, autoHideSpam: false, aiReplies: true, aiBrief: null as string | null, defaultDm: null,
+  defaultTemplateId: null, deliveryFeeMinor: null, deliveryCurrency: "IQD", deliveryTime: null, deliveryCityFees: null, waPhoneNumberId: null,
+  tenant: { slug: "shop", whatsappNumber: null, region: "IQ" },
+};
+const labelled = (type: string, confidence = 0.9, intent = "none"): Classify => (async () => ({ type, intent, language: "ckb", confidence })) as unknown as Classify;
+const run = async (content: string, classify: Classify, over: Record<string, unknown> = {}) => {
+  world.msg = {
+    id: "d1", storeId: "s1", platform: "WHATSAPP", direction: "INBOUND", outcome: null, authorId: "u1", authorHandle: "Ali", parentCommentId: null, createdAt: new Date(),
+    channelType: "DM", externalThreadId: "u1", externalMessageId: "mid1", content, store: { ...store, ...over },
+  };
+  await processMessage("d1", { classify });
+  return world.outcomes.at(-1);
+};
+const askedRead = () => db.outboxJob.findFirst.mock.calls.filter(([a]) => a.where.status === "SENT" && a.where.recipientId === "u1");
+const COMPLAINTS = "ئەگەر گلەیی هەبوو داوای لێبوردن بکە و بڵێ تەماشای دەکەین";
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  Object.assign(world, { msg: null, outcomes: [], jobs: [], asked: null, recent: 0, paused: 0, next: 0 });
+  db.conversationMessage.findUnique.mockImplementation(async () => world.msg);
+  db.conversationMessage.update.mockImplementation(async (a: { data: { outcome: string; outcomeReason: string | null } }) => void world.outcomes.push({ outcome: a.data.outcome, outcomeReason: a.data.outcomeReason }));
+  db.conversationMessage.findFirst.mockResolvedValue(null);
+  db.threadPause.count.mockImplementation(async () => world.paused);
+  // The day's cap counts by status; the hourly stop by the buyer.
+  db.outboxJob.count.mockImplementation(async (a: { where: { recipientId?: string } }) => (a.where.recipientId ? world.recent : 0));
+  db.outboxJob.create.mockImplementation(async (a: { data: { payload: { message?: { text?: string } } } }) => {
+    world.jobs.push(a.data.payload.message?.text ?? "");
+    return { id: `job${++world.next}` };
+  });
+  db.outboxJob.findFirst.mockImplementation(async (a: { where: { status?: string } }) => (a.where.status === "SENT" && world.asked ? { payload: { message: { text: world.asked } } } : null));
+  db.outboxJob.findMany.mockResolvedValue([]);
+  db.product.findMany.mockResolvedValue([]);
+  db.order.count.mockResolvedValue(0);
+  db.order.findFirst.mockResolvedValue(null);
+  db.shopRule.findMany.mockResolvedValue([]);
+  db.ruleRun.findMany.mockResolvedValue([]);
+  db.usage.findMany.mockResolvedValue([]);
+  smartTry.mockResolvedValue({ text: "باشە", needsOwner: false, unclear: false, model: "m" });
+});
+
+describe("a short answer to our own question", () => {
+  it("is answered although the label is unsure", async () => {
+    world.asked = "بۆ کام شار بگەیەنین؟";
+    expect(await run("هەولێر", labelled("OTHER", 0.5))).toEqual({ outcome: "AUTO_REPLIED", outcomeReason: null });
+    expect(world.jobs).toEqual(["باشە"]);
+    const where = askedRead()[0][0].where;
+    expect(where).toMatchObject({ storeId: "s1", recipientId: "u1", status: "SENT", kind: { in: ["DM_ANSWER", "PRIVATE_REPLY"] } });
+    expect(Date.now() - where.updatedAt.gt.getTime()).toBeLessThan(86_401_000);
+  });
+
+  it("stays quiet when we asked nothing", async () => {
+    world.asked = "سوپاس";
+    expect((await run("کوپ", labelled("OTHER", 0.4)))?.outcome).toBe("FLAGGED");
+    expect(smartTry).not.toHaveBeenCalled();
+  });
+
+  it("does not look for a question for a long message, praise, an unread one, or a sure label", async () => {
+    world.asked = "کام بەرهەم؟";
+    await run("x".repeat(41), labelled("OTHER", 0.4));
+    await run("جوانە", labelled("PRAISE", 0.4));
+    await run("کوپ", (async () => null) as Classify);
+    expect(smartTry).not.toHaveBeenCalled();
+    await run("کوپ", labelled("OTHER", 0.9));
+    expect(askedRead()).toHaveLength(0);
+  });
+
+  it("stays quiet in a chat the owner took over", async () => {
+    world.asked = "کام بەرهەم؟";
+    world.paused = 1;
+    expect((await run("کوپ", labelled("ORDER", 0.55)))?.outcomeReason).toBe("thread_paused");
+    expect(smartTry).not.toHaveBeenCalled();
+  });
+});
+
+describe("the hourly stop", () => {
+  it("is 20, not 8", async () => {
+    world.recent = 19;
+    expect((await run("ناونیشانم", labelled("QUESTION")))?.outcome).toBe("AUTO_REPLIED");
+    expect(smartTry).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells the owner about a message left only because of it", async () => {
+    world.recent = 20;
+    expect(await run("ناونیشانم", labelled("QUESTION"))).toEqual({ outcome: "FLAGGED", outcomeReason: "needs_you" });
+    expect(smartTry).not.toHaveBeenCalled();
+  });
+
+  it("leaves the reason of a message that would not be answered anyway", async () => {
+    world.recent = 20;
+    expect((await run("زۆر جوانە", labelled("PRAISE")))?.outcomeReason).toBe("no_product");
+    expect((await run("کوپ", labelled("OTHER", 0.4)))?.outcomeReason).toBe("no_product");
+  });
+});
+
+describe("a complaint", () => {
+  it("is answered when the owner said what to do, and stays with the owner", async () => {
+    expect(await run("بۆچی وەڵامم نادەنەوە", labelled("COMPLAINT"), { aiBrief: COMPLAINTS })).toEqual({ outcome: "AUTO_REPLIED", outcomeReason: "complaint" });
+    expect(world.jobs).toEqual(["باشە"]);
+  });
+
+  it("waits for the owner without such words, or with an unsure label", async () => {
+    expect(await run("بۆچی وەڵامم نادەنەوە", labelled("COMPLAINT"), { aiBrief: "وەڵامی هەموو نامەیەک بدەرەوە" })).toEqual({ outcome: "FLAGGED", outcomeReason: "complaint" });
+    await run("بۆچی وەڵامم نادەنەوە", labelled("COMPLAINT", 0.4), { aiBrief: COMPLAINTS });
+    expect(smartTry).not.toHaveBeenCalled();
+  });
+
+  it("keeps its name when the model gives nothing or the hourly stop holds it", async () => {
+    smartTry.mockResolvedValue(null);
+    expect(await run("خراپە", labelled("COMPLAINT"), { aiBrief: COMPLAINTS })).toEqual({ outcome: "FLAGGED", outcomeReason: "complaint" });
+    smartTry.mockClear();
+    world.recent = 20;
+    expect(await run("خراپە", labelled("COMPLAINT"), { aiBrief: COMPLAINTS })).toEqual({ outcome: "FLAGGED", outcomeReason: "complaint" });
+    expect(smartTry).not.toHaveBeenCalled();
+  });
+
+  it("knows the words owners write", () => {
+    for (const s of [COMPLAINTS, "ئەگەر سکاڵایان هەبوو", "عند الشكوى اعتذر", "الشكاوى", "لو الزبون يشتكي", "If they complain, apologise"]) expect(answersComplaints(s), s).toBe(true);
+    for (const s of [null, "", "وەڵامی هەموو نامەیەک بدەرەوە", "نرخی گەیاندن ٥ هەزار"]) expect(answersComplaints(s), String(s)).toBe(false);
+  });
+});
+
+describe("an order with no product", () => {
+  it("gets the phone from the chat it was opened in", async () => {
+    db.order.findFirst.mockImplementation(async (a: { where: { productId?: null } }) => (a.where.productId === null ? { id: "o1", phone: null, city: null, address: null } : null));
+    await run("دەوێت", labelled("ORDER"), { aiReplies: false });
+    expect(db.order.updateMany.mock.calls.map(([a]) => a.data)).toEqual([]);
+    world.msg = null;
+    await run("هەولێر گەڕەکی ئازادی 0750 123 4567", labelled("OTHER"), { aiReplies: false });
+    expect(db.order.updateMany.mock.calls.map(([a]) => a.data)).toEqual([{ phone: "9647501234567" }, { city: "erbil" }, { address: "هەولێر گەڕەکی ئازادی" }]);
+    expect(world.jobs).toEqual([]);
+  });
+
+  it("is left alone when the bot is out of the chat", async () => {
+    world.paused = 1;
+    await run("0750 123 4567", labelled("OTHER"));
+    expect(db.order.findFirst).not.toHaveBeenCalled();
+  });
+});
