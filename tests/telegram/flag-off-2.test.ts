@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // And on 2026-12-27, for every role: get_tiktok_boost_brief and create_tiktok_campaign speak of US dollars, whatever the ad account is billed in.
 // The same day once more, for OWNER: create_tiktok_campaign takes no places (TikTok offers Iraq only as a whole country).
 // On 2026-12-29, OWNER and ADMIN: add_product, update_product and set_shop_options name the shop's own currency outside Iraq, not USD.
-// On 2027-01-02, OWNER and ADMIN: set_shop_options takes instructions of 4,000 characters (1,500 before); that number is all that differed.
+// On 2027-01-02, OWNER and ADMIN: set_shop_options takes instructions of 4,000 characters (1,500 before) and says that it replaces the whole text.
 
 vi.mock("next-auth", () => ({ default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }) }));
 vi.mock("@/lib/auth", () => ({ auth: async () => null }));

@@ -22,27 +22,38 @@ export async function weAsked(i: { storeId: string; tenantId: string; platform: 
   return !(await db.threadPause.count({ where: { tenantId: i.tenantId, platform: i.platform, threadKey: i.senderId, createdAt: { gt: last!.updatedAt } } }));
 }
 
+/** Why a message was left without an answer, other than for the owner to answer it ("needs_you", "complaint"): with and without a product in the chat. */
+const UNANSWERED = ["no_product", "unclear", "ai_limit", "low_confidence", "other", "negotiation"];
+
 /** Nothing but "?" or "…?": the buyer is asking where the answer is. */
 export const isNudge = (text: string): boolean => /^[\s.…!]*[?؟][\s.…!?؟]*$/.test(text);
 
 /**
  * What the buyer wrote in the last day that nobody answered, oldest first; null when nothing waits. A "?" alone says nothing to a
  * model ("please write it again"): these words are what it has to answer. One on the owner's own pile (a complaint) stays theirs.
+ * `byHand`: whether the owner answered in the platform's own app after a moment; anything but a sure "no" and nothing is answered twice.
  */
-export async function waitingWords(i: { storeId: string; tenantId: string; platform: Platform; senderId: string; messageId: string; now: Date }): Promise<string | null> {
+export async function waitingWords(i: { storeId: string; tenantId: string; platform: Platform; senderId: string; messageId: string; now: Date; byHand: (since: Date) => Promise<boolean | "token" | null> }): Promise<string | null> {
   const rows = await db.conversationMessage.findMany({
     where: { storeId: i.storeId, platform: i.platform, channelType: "DM", authorId: i.senderId, id: { not: i.messageId }, createdAt: { gt: new Date(i.now.getTime() - DAY) } },
     orderBy: { createdAt: "desc" },
     take: 5,
     select: { direction: true, outcome: true, outcomeReason: true, createdAt: true, content: true },
   });
-  const end = rows.findIndex((m) => m.direction !== "INBOUND" || m.outcome !== "FLAGGED" || !["no_product", "unclear", "ai_limit"].includes(m.outcomeReason ?? ""));
-  const open = end < 0 ? rows : rows.slice(0, end);
+  const end = rows.findIndex((m) => m.direction !== "INBOUND" || m.outcome !== "FLAGGED" || !UNANSWERED.includes(m.outcomeReason ?? ""));
+  let open = end < 0 ? rows : rows.slice(0, end);
+  if (!open.length) return null;
+  // What the buyer wrote before the owner last took the chat over is settled.
+  const taken = await db.threadPause.findFirst({
+    where: { tenantId: i.tenantId, platform: i.platform, threadKey: i.senderId, createdAt: { gt: open.at(-1)!.createdAt } },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true },
+  });
+  if (taken) open = open.filter((m) => m.createdAt > taken.createdAt);
   // A mark of ours ("[image]") is no word of theirs.
   const words = open.map((m) => (m.content ?? "").replace(/^\s*\[[a-z]+\]\s*/i, "").trim()).filter((s) => /\p{L}/u.test(s)).reverse().join("\n");
-  if (!words) return null;
-  const taken = await db.threadPause.count({ where: { tenantId: i.tenantId, platform: i.platform, threadKey: i.senderId, createdAt: { gt: open[0].createdAt } } });
-  return taken ? null : Array.from(words).slice(0, 600).join("");
+  if (!words || (await i.byHand(open.at(-1)!.createdAt)) !== false) return null;
+  return Array.from(words).slice(0, 600).join("");
 }
 
 /** "Complaint" in the words owners write it in. Read after Arabic yeh and kaf are made the Kurdish ones. */

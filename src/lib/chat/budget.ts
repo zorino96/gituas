@@ -84,8 +84,10 @@ export const LIMITS = {
   historyChars: 14_000,
   /** One message of history. */
   historyMessageChars: 1_500,
-  /** The person's message. */
-  userTextChars: 4_000,
+  /** One of the person's own messages in the history: "save that" means all of it (a shop's instructions, SMART_BRIEF_MAX). */
+  historyOwnChars: 4_500,
+  /** The person's message: the longest instructions and a sentence around them. */
+  userTextChars: 5_000,
 } as const;
 
 /** How many typed turns a workspace may run at once: CHAT_MAX_PARALLEL (1 to 10) or the default. */

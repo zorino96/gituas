@@ -84,7 +84,7 @@ const STEP_TIMEOUT_MS = 28_000;
 /** A try is not started with less time than this. */
 const MIN_TRY_MS = 4_000;
 /** Thinking models spend part of the cap on thinking; the cap must leave room for the answer and its tool calls. */
-const MAX_TOKENS = 3_500;
+const MAX_TOKENS = 5_000;
 const DEFAULT_BASE = "https://api.kurd.gg/v1";
 const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
 

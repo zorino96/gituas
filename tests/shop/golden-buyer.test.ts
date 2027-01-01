@@ -154,8 +154,15 @@ beforeEach(() => {
   db.threadPause.count.mockImplementation(async () => (world.resting ? 1 : 0));
   db.threadPause.findFirst.mockImplementation(async () => (world.hand ? { createdAt: world.hand } : null));
   // The buyer's other unfinished orders stop collecting.
-  db.order.updateMany.mockImplementation(async (a: { where: { id: { not: string } }; data: Row }) => {
-    const hit = [world.order, ...world.others].filter((o): o is Row => !!o && o.id !== a.where.id.not && (o.collect === "ask" || o.collect === "confirm"));
+  db.order.updateMany.mockImplementation(async (a: { where: { id: string | { not: string }; note?: string | null }; data: Row }) => {
+    // The buyer's wish, written on the note it was read with (orders/wish.ts).
+    if (typeof a.where.id === "string") {
+      if (world.order?.id !== a.where.id || (world.order.note ?? null) !== (a.where.note ?? null)) return { count: 0 };
+      Object.assign(world.order, a.data);
+      return { count: 1 };
+    }
+    const others = a.where.id.not;
+    const hit = [world.order, ...world.others].filter((o): o is Row => !!o && o.id !== others && (o.collect === "ask" || o.collect === "confirm"));
     for (const o of hit) Object.assign(o, a.data);
     return { count: hit.length };
   });

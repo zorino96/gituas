@@ -44,7 +44,7 @@ export function buildHistory(rows: ChatMessage[], runs: Map<string, ChatRun>, o:
     if (r.role === "user") {
       const att = meta(r).attachments;
       const files = Array.isArray(att) ? (att as { id?: unknown; kind?: unknown }[]).map((a) => `${String(a.id)} (${String(a.kind)})`).join(", ") : "";
-      flat.push({ role: "user", content: cut(r.content, LIMITS.historyMessageChars) + (files ? `\n[attached: ${files}]` : "") });
+      flat.push({ role: "user", content: cut(r.content, LIMITS.historyOwnChars) + (files ? `\n[attached: ${files}]` : "") });
       continue;
     }
     const calls = Array.isArray(r.toolCalls) ? (r.toolCalls as { id: string; name: string }[]) : [];

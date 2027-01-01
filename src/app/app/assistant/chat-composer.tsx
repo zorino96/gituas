@@ -14,7 +14,7 @@ import { ACCEPT, MAX_FILES, pastedFiles, SOURCES, type Source } from "./chat-fil
 import type { ChatUploads } from "./use-chat-uploads";
 import { useVoiceInput } from "./use-voice-input";
 
-export const MAX_CHARS = 4_000;
+export const MAX_CHARS = 5_000;
 
 export function Composer({
   value,

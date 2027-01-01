@@ -687,7 +687,7 @@ export const SHOP_WRITE_TOOLS: WriteTool[] = [
     description:
       "Change the shop's own switches and texts; only the fields you give change. likeComments, autoHideSpam, aiReplies: true or false (aiReplies lets the AI write the replies to buyers). " +
       "expiryDays: 1 to 365, how many days a post keeps getting automatic replies. defaultDm: the default private message sent to a commenter. deliveryFee: digits only, in the shop's currency (IQD for a shop in Iraq; outside Iraq the currency its fees are saved in, else the shop's own). " +
-      "deliveryTime: free text such as \"1-2 days\". aiBrief: what the AI should know about the shop and how to talk to buyers. " +
+      "deliveryTime: free text such as \"1-2 days\". aiBrief: what the AI should know about the shop and how to talk to buyers, at most 4,000 characters; it replaces the whole text, so to add to it send the present text in full with the addition. " +
       "An empty string (\"\") clears that text or fee, and it is saved as cleared; send it only when the owner asked to remove it, and leave a field out to keep it as it is. " +
       `${SHOP_ARG}`,
     schema: SCHEMAS.set_shop_options,

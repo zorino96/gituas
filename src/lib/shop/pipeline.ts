@@ -20,6 +20,7 @@ import { buildCommentJobs, buildDmJobs, type JobPayload, type JobSpec } from "./
 import { CANCELLED_TEXT, ORDER_WORDS, orderButtons, parseOrderTap } from "@/lib/whatsapp/buttons";
 import { productNamedIn, typedText } from "@/lib/whatsapp/webhook";
 import { accountFor, fetchPostCreatedAt, type MetaPlatform, type ShopPlatform } from "./meta-client";
+import { wroteInApp } from "./wrote-in-app";
 import { phraseLang, replyLang, tongueOf, type Lang } from "./money";
 import { dailyCap } from "./plans";
 import { capsOfStore, planInForce } from "./tenant-plans";
@@ -894,6 +895,10 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     await fillBareOrder({ storeId: store.id, buyerKey: senderId, text, type: c?.type ?? null, intent: c?.intent ?? null, outside, whatsapp, picture: withPicture && !paper, ai: store.aiReplies ? aiFor(store) : null });
   }
 
+  // How they want the thing made, on the order this chat is about: the one this message opened, else the one being collected.
+  const wishOn = orderId && product ? orderId : collecting?.id;
+  const noted = !!text && !!wishOn && !stop && !paper && (c?.type === "ORDER" || c?.type === "OTHER") && (await keepWish(wishOn, wishOf(text, withPicture, { outside })));
+
   // The owner's rules (SHOP_RULES_ENABLED): after the order being collected had its turn, so a buyer giving an address is never
   // interrupted. Their fixed text replaces our answer; a flag goes to "needs you". Never throws: any failure is "no rule".
   // Owner rules cover Telegram chats too (rules/types.ts PLATFORMS, channel dm only: Telegram has no comments).
@@ -941,8 +946,6 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       }
       // A yes is only ever taken above, from the order being collected.
       const step = await collectStep(store, order, d, text, say, msg.authorHandle, inStock, outside ? { yes: false, gone: soldOutSizes(product) } : undefined);
-      // An order already being collected and nothing of an address in this message: it says how they want the thing made.
-      const noted = (collecting || withPicture) && !paper && (await keepWish(orderId, wishOf(text, withPicture, { outside })));
       answer = noted ? `${NOTED[say]}\n\n${step.reply}` : step.reply;
       summed = outside && step.confirm;
       if ((whatsapp || telegram) && step.confirm && autoQuickRepliesOn()) waButtons = orderButtons(say);
@@ -989,13 +992,16 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
     const all = neverSilent(store.aiBrief);
     if (isNudge(text)) {
       // Also when the label is sure ("?" read as a question): the model is given the words that wait either way.
-      waiting = await waitingWords({ storeId: store.id, tenantId: store.tenantId, platform: msg.platform, senderId, messageId: msg.id, now });
-      wanted ||= all || !!waiting;
-    } else if (!wanted && all && /\p{L}/u.test(text)) {
+      waiting = await waitingWords({ storeId: store.id, tenantId: store.tenantId, platform: msg.platform, senderId, messageId: msg.id, now, byHand: (since) => answeredByHand(store, platform, senderId, since) });
+      wanted ||= !!waiting;
+      // Outside Iraq an order waiting for its yes has its own answer below.
+    } else if (!wanted && all && /\p{L}/u.test(text) && !(outside && collecting?.collect === "confirm")) {
       wanted = true;
-      // Thanks get thanks: a model, seeing only them, asks what the buyer wants to order.
-      if (c.type === "PRAISE" && c.confidence >= MIN_CONFIDENCE && !looping) {
-        answer = pickOne(DEFAULT_SAMPLES.thanks[say]);
+      // Thanks get thanks: a model, seeing only them, asks what the buyer wants to order. In a language with no fixed words it writes them.
+      if (c.type === "PRAISE" && c.confidence >= MIN_CONFIDENCE && !looping && !c.tongue) {
+        const thanks = pickOne(DEFAULT_SAMPLES.thanks[say]);
+        // Thanks are no yes: an order still waiting for one says so, or the buyer takes it for placed.
+        answer = collecting?.collect === "confirm" ? `${thanks}\n\n${confirmText(say)}` : thanks;
         smartFlag = null;
         actions = [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }];
       }
@@ -1263,6 +1269,13 @@ async function buyerLang(storeId: string, authorId: string, outside: boolean, un
   const fallback: Lang = outside ? "en" : "ckb";
   const code = m?.language ?? unknown ?? (outside && telegramChat ? await telegramAppLang(storeId, authorId) : null);
   return { lang: phraseLang(code, fallback), tongue: outside ? tongueOf(code) : undefined, code };
+}
+
+/** The owner answered this buyer in the Messenger or Instagram app, of which no copy reaches us. Elsewhere such an answer is a row or a pause. */
+async function answeredByHand(store: Store, platform: ShopPlatform, authorId: string, since: Date): Promise<boolean | "token" | null> {
+  if (platform !== "META_FACEBOOK" && platform !== "META_INSTAGRAM") return false;
+  const acc = await accountFor(store, platform);
+  return acc ? wroteInApp({ storeId: store.id, authorId, createdAt: since }, acc) : "token";
 }
 
 /** Saves what the buyer gave and returns the next message: a question, the summary, or the thank-you. */

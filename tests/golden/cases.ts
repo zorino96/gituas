@@ -861,6 +861,23 @@ export const ABROAD_GREETINGS: { lang: "es" | "pt"; says: RegExp; neverSays: Reg
 ];
 
 export const BUYER_CASES: BuyerCase[] = [
+  // A mug shop, 1 January 2027: the order held a name and an address, and nothing of the picture and the name to print.
+  {
+    name: "what-to-print-goes-on-the-order",
+    platform: "WHATSAPP",
+    products: DRESS,
+    order: openOf({ collect: "ask", customerName: "", address: null, note: null }),
+    turns: [{ text: "لە پشتەوە ناوی روهێد", type: "ORDER", language: "ckb" }],
+    expect: { says: [/لەسەر داواکارییەکەت نووسی ✅/, /ناوت/], note: /^💬 لە پشتەوە ناوی روهێد$/, order: { collect: "ask" } },
+  },
+  {
+    name: "giving-an-order-up-is-not-noted-as-a-wish",
+    platform: "WHATSAPP",
+    products: DRESS,
+    order: openOf({ collect: "ask", customerName: "", address: null, note: null }),
+    turns: [{ text: "نامەوێت هەڵیبوەشێنەوە", type: "ORDER", language: "ckb" }],
+    expect: { neverSays: [/نووسی ✅/], order: { note: null } },
+  },
   {
     name: "sold-out-product-takes-no-order",
     platform: "WHATSAPP",

@@ -16,7 +16,7 @@ const db = vi.hoisted(() => {
   const f = vi.fn;
   return {
     conversationMessage: { findUnique: f(), findMany: f(), update: f(), count: f(), findFirst: f() },
-    threadPause: { count: f(), create: f() },
+    threadPause: { count: f(), create: f(), findFirst: f() },
     outboxJob: { count: f(), create: f(), findFirst: f(), findMany: f() },
     product: { findUnique: f(), findMany: f(), findFirst: f() },
     order: { count: f(), findFirst: f(), findUnique: f(), update: f(), updateMany: f() },
@@ -26,19 +26,23 @@ const db = vi.hoisted(() => {
   };
 });
 const smartTry = vi.hoisted(() => vi.fn());
+const wroteInApp = vi.hoisted(() => vi.fn());
+const accountFor = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/db", () => ({ db }));
 vi.mock("@/lib/ai/slots", () => ({ takeDaily: vi.fn(async () => 1), baghdadDay: vi.fn(() => "2027-01-01") }));
 vi.mock("@/lib/shop/outbox", () => ({ runJob: vi.fn(async () => undefined) }));
 vi.mock("@/lib/shop/classify", () => ({ classifyText: vi.fn() }));
-vi.mock("@/lib/shop/meta-client", () => ({ accountFor: vi.fn(async () => null), fetchPostCreatedAt: vi.fn(async () => null) }));
+vi.mock("@/lib/shop/wrote-in-app", () => ({ wroteInApp }));
+vi.mock("@/lib/shop/meta-client", () => ({ accountFor, fetchPostCreatedAt: vi.fn(async () => null) }));
 vi.mock("@/lib/shop/smart-glue", () => ({ smartTry }));
 vi.mock("@/lib/shop/smart-room", () => ({ smartShortage: vi.fn(async () => false) }));
 vi.mock("@/lib/shop/vary", () => ({ varySample: vi.fn(async (s: string) => ({ text: s, ai: false })) }));
 vi.mock("@/lib/shop/quota", () => ({ aiVaryUsed: vi.fn(async () => 999_999), countAiVary: vi.fn(async () => undefined) }));
 vi.mock("@/lib/orders/auto", () => ({ openOrder: vi.fn(async () => null) }));
 vi.mock("@/lib/ai/meter", () => ({ allowanceOf: vi.fn(async () => ({ percent: 10 })) }));
-vi.mock("@/lib/ai/provider", () => ({ completeJson: vi.fn() }));
+const completeJson = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/ai/provider", () => ({ completeJson }));
 vi.mock("@/lib/billing/ai-room", () => ({ noteAiRoom: vi.fn() }));
 
 import { answersComplaints, isNudge, neverSilent } from "@/lib/shop/chat-turn";
@@ -51,9 +55,9 @@ const store = {
   tenant: { slug: "shop", whatsappNumber: null, region: "IQ" },
 };
 const labelled = (type: string, confidence = 0.9, intent = "none"): Classify => (async () => ({ type, intent, language: "ckb", confidence })) as unknown as Classify;
-const run = async (content: string, classify: Classify, over: Record<string, unknown> = {}) => {
+const run = async (content: string, classify: Classify, over: Record<string, unknown> = {}, platform = "WHATSAPP") => {
   world.msg = {
-    id: "d1", storeId: "s1", platform: "WHATSAPP", direction: "INBOUND", outcome: null, authorId: "u1", authorHandle: "Ali", parentCommentId: null, createdAt: new Date(),
+    id: "d1", storeId: "s1", platform, direction: "INBOUND", outcome: null, authorId: "u1", authorHandle: "Ali", parentCommentId: null, createdAt: new Date(),
     channelType: "DM", externalThreadId: "u1", externalMessageId: "mid1", content, store: { ...store, ...over },
   };
   await processMessage("d1", { classify });
@@ -101,6 +105,7 @@ describe("a buyer still waiting for an answer", () => {
     expect(await run("…?", labelled("OTHER", 0.4))).toEqual({ outcome: "AUTO_REPLIED", outcomeReason: null });
     // The model is given the words that wait, not the "?".
     expect(smartTry.mock.calls[0][0]).toMatchObject({ message: "نرخەکەی؟\nچۆن داوای کەم؟" });
+    expect(wroteInApp).not.toHaveBeenCalled();
     const q = db.conversationMessage.findMany.mock.calls[0][0];
     expect(q.where).toMatchObject({ storeId: "s1", platform: "WHATSAPP", channelType: "DM", authorId: "u1", id: { not: "d1" } });
     expect(Date.now() - q.where.createdAt.gt.getTime()).toBeLessThan(86_401_000);
@@ -110,6 +115,31 @@ describe("a buyer still waiting for an answer", () => {
     before();
     expect((await run("؟", labelled("QUESTION", 0.9)))?.outcome).toBe("AUTO_REPLIED");
     expect(smartTry.mock.calls[0][0].message).toContain("چۆن داوای کەم؟");
+  });
+
+  it("has words answered that waited with a product in the chat too", async () => {
+    for (const outcomeReason of ["low_confidence", "other", "negotiation", "ai_limit"]) {
+      before({ outcomeReason });
+      expect((await run("?", labelled("OTHER", 0.4)))?.outcome, outcomeReason).toBe("AUTO_REPLIED");
+    }
+  });
+
+  it("is never answered a second time after the owner answered in the Instagram or Messenger app", async () => {
+    accountFor.mockResolvedValue({ platform: "META_INSTAGRAM", accountId: "ig", token: "t" });
+    for (const [wrote, outcome] of [[true, "FLAGGED"], [null, "FLAGGED"], ["token", "FLAGGED"], [false, "AUTO_REPLIED"]] as const) {
+      before();
+      wroteInApp.mockResolvedValue(wrote);
+      expect((await run("?", labelled("OTHER", 0.4), {}, "META_INSTAGRAM"))?.outcome, String(wrote)).toBe(outcome);
+    }
+    expect(wroteInApp.mock.calls[0][0]).toMatchObject({ storeId: "s1", authorId: "u1" });
+  });
+
+  it("has only the words answered that came after the owner last took the chat over", async () => {
+    const at = (minutes: number) => new Date(Date.now() - minutes * 60_000);
+    db.conversationMessage.findMany.mockResolvedValue([row("کەی دەگات؟", { createdAt: at(10) }), row("نرخەکەی؟", { createdAt: at(90) })]);
+    db.threadPause.findFirst.mockResolvedValue({ createdAt: at(60) });
+    await run("?", labelled("OTHER", 0.4));
+    expect(smartTry.mock.calls[0][0].message).toBe("کەی دەگات؟");
   });
 
   it("is left alone when nobody is waiting, the chat is the owner's, or it is a complaint on their pile", async () => {
@@ -140,9 +170,16 @@ describe("an owner who wants no message left without an answer", () => {
     expect(await run("دەست خۆش", labelled("PRAISE", 0.93), { aiBrief: BRIEF })).toEqual({ outcome: "AUTO_REPLIED", outcomeReason: null });
     expect(world.jobs.at(-1)).toMatch(/سوپاس|دەستت خۆش/);
     expect(smartTry).not.toHaveBeenCalled();
-    for (const [q, type, sure] of [["Kamera", "OTHER", 0.4], ["?", "OTHER", 0.4]] as const) {
+    for (const [q, type, sure] of [["Kamera", "OTHER", 0.4]] as const) {
       expect((await run(q, labelled(type, sure), { aiBrief: BRIEF }))?.outcome, q).toBe("AUTO_REPLIED");
     }
+  });
+
+  it("says with the thanks that an order still waits for its yes", async () => {
+    db.order.findFirst.mockResolvedValue({ id: "o1", productId: null, productName: "کوپ", customerName: "ئەحمەد", phone: "964750", city: "erbil", address: "x", variantLabel: "", amountMinor: 7000, currency: "IQD", deliveryFeeMinor: 0, collect: "confirm", status: "NEW" });
+    completeJson.mockResolvedValue({ data: {} });
+    await run("دەست خۆش", labelled("PRAISE", 0.93), { aiBrief: BRIEF });
+    expect(world.jobs.at(-1)).toMatch(/(سوپاس|دەستت خۆش)[\s\S]*«بەڵێ»/);
   });
 
   it("has emoji, spam and abuse left alone, and nothing changes for other shops", async () => {

@@ -760,12 +760,13 @@ export function settingsForModel(s: StoreRow, areas: readonly SettingsArea[], op
       automaticReplies: !s.automationEnabled ? "off" : s.pausedReason ? "paused" : s.rulesOnly ? REPLIES_RULES_ONLY : s.commentRepliesOff ? REPLIES_MESSAGES_ONLY : "on",
       pausedReason: s.pausedReason ?? undefined,
       aiReplies: s.aiReplies,
-      aiBrief: s.aiBrief ? clip(s.aiBrief, 300) : undefined,
+      // Whole: a change writes the text back as a whole, and what the model never saw would be lost.
+      aiBrief: s.aiBrief ? whole(s.aiBrief) : undefined,
       likeComments: s.likeComments,
       autoHideSpam: s.autoHideSpam,
       expiryDays: s.expiryDays,
       stopBefore: s.stopBefore ? localIso(s.stopBefore)?.slice(0, 10) : undefined,
-      defaultDm: s.defaultDm ? clip(s.defaultDm, 300) : undefined,
+      defaultDm: s.defaultDm ? whole(s.defaultDm) : undefined,
     });
   }
   if (areas.includes("autopilot")) {
