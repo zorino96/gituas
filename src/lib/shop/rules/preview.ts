@@ -106,7 +106,6 @@ function pickInput(spec: RuleSpecT, text: string, c: Classification | null, ctx:
     hasProductCard: ctx.hasProductCard ?? false,
     orderInProgress: false,
     usage: {},
-    senderRepliesLastHour: 0,
   };
 }
 

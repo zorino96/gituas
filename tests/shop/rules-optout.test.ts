@@ -96,7 +96,7 @@ describe("the engine: a stop request never gets a canned reply", () => {
   const rec = (over: Record<string, unknown> = {}): RuleRecord => ({ id: "r1", version: 1, priority: 100, createdAt: new Date(2026, 0, 1), spec: spec(over) });
   const input = (text: string, over: Partial<PickInput> = {}): PickInput => ({
     channel: "dm", platform: "META_FACEBOOK", text, viaVoice: false, c: { type: "OTHER", intent: "none", language: "en", confidence: 0.9 },
-    canPrivateReply: true, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false, usage: {}, senderRepliesLastHour: 0, ...over,
+    canPrivateReply: true, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false, usage: {}, ...over,
   });
 
   it("holds the reply back with the reason opt_out, in the log, in all three languages", () => {

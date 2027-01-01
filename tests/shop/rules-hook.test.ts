@@ -211,15 +211,13 @@ describe("the caps", () => {
     expect(db.ruleRun.create.mock.calls[0][0].data).toMatchObject({ reason: "cap_rule_day" });
   });
 
-  it("a sender who already got three rule replies this hour gets no more, whatever the rules say", async () => {
+  it("a chat is answered however many rule replies the person got this hour (owner, 1 January 2027: no limit on answering)", async () => {
     db.ruleRun.findMany.mockImplementation(async (a: { where: { messageId?: string; ruleId?: unknown } }) => {
       if (a.where.messageId) return [];
       if (a.where.ruleId) return [];
-      return Array.from({ length: 3 }, () => ({ actions: [{ do: "reply" }] }));
+      return Array.from({ length: 12 }, () => ({ actions: [{ do: "reply" }] }));
     });
-    const out = await ownerRule(comment());
-    expect(out.reply).toBeNull();
-    expect(db.ruleRun.create.mock.calls[0][0].data).toMatchObject({ reason: "cap_sender_hour" });
+    expect((await ownerRule(comment())).reply).not.toBeNull();
   });
 });
 
@@ -242,7 +240,7 @@ describe("a message is decided once", () => {
   });
 
   it("two runs at the same moment: the one that loses the race follows the winner's decision", async () => {
-    db.ruleRun.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    db.ruleRun.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
     db.ruleRun.create.mockRejectedValueOnce(unique());
     db.ruleRun.findUnique.mockResolvedValue({ id: "winner", status: "CLAIMED" });
     // what the re-read finds: the winner's row, which holds the winner's decision

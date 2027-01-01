@@ -57,8 +57,6 @@ export const MAX_TEXT = 900;
 export const MAX_TEXT_BYTES = 1000;
 /** How many rules in one shop may be ACTIVE at once. */
 export const MAX_ACTIVE_RULES = 10;
-/** A hidden ceiling per sender: rule replies to one person in an hour, over all rules. A bot on the other side is stopped here. */
-export const MAX_SENDER_REPLIES_PER_HOUR = 3;
 /** A keyword shorter than this (in letters of its folded skeleton) is too broad to be a trigger on its own. */
 export const MIN_KEYWORD_LETTERS = 3;
 /** Share of the last stored messages a rule hits: above the first it is a warning, above the second the rule is refused. */

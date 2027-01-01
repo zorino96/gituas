@@ -111,7 +111,7 @@ async function decide(i: RuleInput & { buyerKey: string }): Promise<Readonly<Rul
   if (!matching.length) return NO_RULE;
 
   const needsPrivateCheck = i.channel === "comment" && matching.some((r) => !!actionsOf(r.spec).reply);
-  const [{ usage, senderRepliesLastHour }, privateReplyUsed] = await Promise.all([
+  const [{ usage }, privateReplyUsed] = await Promise.all([
     loadUsage(matching, { storeId: i.storeId, buyerKey: i.buyerKey, now }),
     needsPrivateCheck ? db.outboxJob.count({ where: { messageId: i.messageId, kind: "PRIVATE_REPLY" } }).then((n) => n > 0) : false,
   ]);
@@ -129,7 +129,6 @@ async function decide(i: RuleInput & { buyerKey: string }): Promise<Readonly<Rul
     orderInProgress: i.orderInProgress,
     outside: i.outside,
     usage,
-    senderRepliesLastHour,
   };
   const ctx = { storeId: i.storeId, messageId: i.messageId, buyerKey: i.buyerKey, now };
 

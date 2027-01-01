@@ -29,7 +29,7 @@ function input(over: Partial<PickInput> = {}): PickInput {
   return {
     channel: "comment", platform: "META_FACEBOOK", text: "info please", viaVoice: false, c: label(),
     canPrivateReply: true, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false,
-    usage: {}, senderRepliesLastHour: 0, ...over,
+    usage: {}, ...over,
   };
 }
 
@@ -288,14 +288,6 @@ describe("pickRule: limits", () => {
   it("a capped flag rule does not flag", () => {
     const f = flagRule({ limits: { perPersonPerDay: 1, perDay: 50 } });
     expect(pickRule(input({ usage: { [f.id]: { today: 1, personToday: 1 } } }), [f]).flag).toBe(false);
-  });
-
-  it("stops replying to a sender who already got three rule replies this hour", () => {
-    const r = rec();
-    expect(pickRule(input({ senderRepliesLastHour: 2 }), [r]).reply).not.toBeNull();
-    const out = pickRule(input({ senderRepliesLastHour: 3 }), [r]);
-    expect(out.reply).toBeNull();
-    expect(traceOf(out, r.id).reasons).toEqual(["cap_sender_hour"]);
   });
 });
 

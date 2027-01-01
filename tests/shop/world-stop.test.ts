@@ -96,7 +96,7 @@ describe("owner rules", () => {
   const rule: RuleRecord = { id: "r1", version: 1, priority: 100, createdAt: new Date(0), spec };
   const input = (stop: boolean): PickInput => ({
     channel: "dm", platform: "WHATSAPP", text: "lasst mich bitte in Ruhe", viaVoice: false, canPrivateReply: true, privateReplyUsed: false, limited: false,
-    hasProductCard: false, orderInProgress: false, usage: {}, senderRepliesLastHour: 0, outside: true,
+    hasProductCard: false, orderInProgress: false, usage: {}, outside: true,
     c: { type: "OTHER", intent: "none", language: "en", tongue: "de", confidence: 0.9, ...(stop ? { stop: true } : {}) },
   });
   it("send nothing to a message labelled a stop request", () => {

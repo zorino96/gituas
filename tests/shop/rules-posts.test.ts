@@ -42,7 +42,7 @@ const issues = (x: unknown) => {
 const rec = (id: string, spec: RuleSpecT, createdAt = "2026-10-01T00:00:00Z"): RuleRecord => ({ id, version: 1, priority: 100, createdAt: new Date(createdAt), spec });
 const pick = (over: Partial<PickInput> = {}): PickInput => ({
   channel: "comment", platform: "META_FACEBOOK", postIds: ["111_222"], text: "wow", viaVoice: false, c: { type: "OTHER", intent: "none", language: "en", confidence: 0.4 },
-  canPrivateReply: true, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false, usage: {}, senderRepliesLastHour: 0, ...over,
+  canPrivateReply: true, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false, usage: {}, ...over,
 });
 
 beforeEach(() => vi.resetAllMocks());
@@ -130,7 +130,6 @@ describe("the engine", () => {
     expect(why({ limited: true })).toBe("limited");
     expect(why({ canPrivateReply: false })).toBe("private_window");
     expect(why({ privateReplyUsed: true })).toBe("private_reply_used");
-    expect(why({ senderRepliesLastHour: 3 })).toBe("cap_sender_hour");
     expect(why({ usage: { post: { today: 200, personToday: 0 } } })).toBe("cap_rule_day");
     expect(why({ usage: { post: { today: 1, personToday: 1 } } })).toBe("cap_person");
     expect(why({ hasProductCard: true })).toBe("product_card");

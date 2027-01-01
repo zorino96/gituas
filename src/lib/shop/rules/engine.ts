@@ -9,7 +9,7 @@
 //   - answer a message that tells the shop to stop writing (opt_out);
 //   - answer twice: ONE reply per message, however many rules match;
 //   - reply where Meta does not allow it (the private-reply window, one private reply per comment);
-//   - exceed its own daily limits, or send one person more than a few rule replies in an hour.
+//   - exceed its own daily limits.
 // A reply always goes to the author of the triggering message: the recipient is not a parameter anywhere.
 
 import type { Classification } from "../policy";
@@ -19,7 +19,7 @@ import { isStopRequest } from "./optout";
 import type { RuleSpecT, RuleTexts } from "./spec";
 import { actionsOf, anyComment } from "./spec";
 import {
-  MAX_SENDER_REPLIES_PER_HOUR, NEVER_ANSWERED,
+  NEVER_ANSWERED,
   type ActionKind, type Lang, type ReasonCode, type RuleChannel, type RulePlatform,
 } from "./types";
 
@@ -68,8 +68,6 @@ export interface PickInput {
   outside?: boolean;
   /** By rule id. A rule missing here has not acted yet. */
   usage: Readonly<Record<string, RuleUsage | undefined>>;
-  /** Rule replies already sent to this sender in the last hour, over all rules. */
-  senderRepliesLastHour: number;
 }
 
 export interface RuleReply {
@@ -174,7 +172,6 @@ function replyBlock(rule: RuleRecord, input: PickInput, optedOut: boolean): Reas
     if (input.privateReplyUsed) return "private_reply_used";
   }
   if (input.hasProductCard && rule.spec.trigger.productCard === "keep") return "product_card";
-  if (input.senderRepliesLastHour >= MAX_SENDER_REPLIES_PER_HOUR) return "cap_sender_hour";
   return null;
 }
 

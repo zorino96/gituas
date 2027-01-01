@@ -62,15 +62,11 @@ describe("loading the rules the pipeline runs", () => {
 });
 
 describe("what a message has already used up", () => {
-  it("reads the rule's day from Usage, the person's runs from the log, and the sender's replies in the last hour", async () => {
+  it("reads the rule's day from Usage, and the person's runs from the log", async () => {
     db.usage.findMany.mockResolvedValue([{ tenantId: ruleScope("r1"), count: 7 }]);
-    db.ruleRun.findMany
-      .mockResolvedValueOnce([{ ruleId: "r1" }, { ruleId: "r1" }, { ruleId: "r2" }])
-      .mockResolvedValueOnce([{ actions: [{ do: "reply" }] }, { actions: [{ do: "flag_owner" }] }, { actions: [{ do: "reply" }, { do: "flag_owner" }] }]);
+    db.ruleRun.findMany.mockResolvedValueOnce([{ ruleId: "r1" }, { ruleId: "r1" }, { ruleId: "r2" }]);
     const u = await loadUsage([{ id: "r1" }, { id: "r2" }], { storeId: "s1", buyerKey: "b1", now: NOW });
     expect(u.usage).toEqual({ r1: { today: 7, personToday: 2 }, r2: { today: 0, personToday: 1 } });
-    // a flag-only run is not a reply: only the two runs that replied count towards the hourly ceiling
-    expect(u.senderRepliesLastHour).toBe(2);
     const usageQuery = db.usage.findMany.mock.calls[0][0].where;
     expect(usageQuery).toMatchObject({ month: "2026-10-19", metric: RULE_DAY_METRIC });
     const personQuery = db.ruleRun.findMany.mock.calls[0][0].where;
@@ -240,7 +236,7 @@ describe("the rule log", () => {
     const flag = { id: "r2", version: 1, priority: 90, createdAt: NOW, spec: flagRule({ trigger: { channel: "comment", platforms: ["META_FACEBOOK"], keywords: { any: ["info"] } } }) };
     const buyerWords = "info please, my number is 07501234567";
     const result = pickRule(
-      { channel: "comment", platform: "META_FACEBOOK", text: buyerWords, viaVoice: false, c: { type: "QUESTION", intent: "delivery", language: "en", confidence: 0.9 }, canPrivateReply: true, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false, usage: {}, senderRepliesLastHour: 0 },
+      { channel: "comment", platform: "META_FACEBOOK", text: buyerWords, viaVoice: false, c: { type: "QUESTION", intent: "delivery", language: "en", confidence: 0.9 }, canPrivateReply: true, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false, usage: {} },
       [rule, flag],
     );
     const drafts = draftsFromPick(result, [rule, flag], { storeId: "s1", messageId: "m1", buyerKey: "b1", now: NOW }, false);
@@ -254,7 +250,7 @@ describe("the rule log", () => {
 
   it("makes a test run's rows DRY, and logs a held-back rule with the reason", () => {
     const rule = { id: "r1", version: 1, priority: 100, createdAt: NOW, spec: infoRule() };
-    const input = { channel: "comment" as const, platform: "META_FACEBOOK" as const, text: "info", viaVoice: false, c: { type: "QUESTION" as const, intent: "delivery" as const, language: "en" as const, confidence: 0.9 }, canPrivateReply: false, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false, usage: {}, senderRepliesLastHour: 0 };
+    const input = { channel: "comment" as const, platform: "META_FACEBOOK" as const, text: "info", viaVoice: false, c: { type: "QUESTION" as const, intent: "delivery" as const, language: "en" as const, confidence: 0.9 }, canPrivateReply: false, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false, usage: {} };
     const held = draftsFromPick(pickRule(input, [rule]), [rule], { storeId: "s1", messageId: "m1", buyerKey: "b1", now: NOW }, false);
     expect(held).toHaveLength(1);
     // the trigger matched but a reply is blocked (Meta's private-reply window): the rule did nothing, and says why

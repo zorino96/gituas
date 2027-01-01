@@ -30,7 +30,7 @@ const spec = (platforms: string[], channel: "comment" | "dm" = "dm", over: Recor
 
 const input = (over: Partial<PickInput> = {}): PickInput => ({
   channel: "dm", platform: "TELEGRAM", text: "what is the price?", viaVoice: false, c: { type: "QUESTION", intent: "price", language: "en", confidence: 0.9 },
-  canPrivateReply: true, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false, usage: {}, senderRepliesLastHour: 0, ...over,
+  canPrivateReply: true, privateReplyUsed: false, limited: false, hasProductCard: false, orderInProgress: false, usage: {}, ...over,
 });
 const record = (s: ReturnType<typeof spec>): RuleRecord => ({ id: "r1", version: 1, priority: 100, createdAt: new Date(2026, 0, 1), spec: s });
 
@@ -164,9 +164,8 @@ describe("the matcher and the engine on a Telegram chat", () => {
     expect(quiet.reply).toBeNull();
   });
 
-  it("the daily limits and the hourly ceiling per sender are the same for Telegram", () => {
+  it("the daily limits are the same for Telegram", () => {
     const r = record(spec(["TELEGRAM"]));
-    expect(pickRule(input({ senderRepliesLastHour: 3 }), [r]).reply).toBeNull();
     expect(pickRule(input({ usage: { r1: { today: 50, personToday: 0 } } }), [r]).reply).toBeNull();
     expect(pickRule(input({ usage: { r1: { today: 0, personToday: 1 } } }), [r]).reply).toBeNull();
     expect(pickRule(input(), [r]).reply).not.toBeNull();

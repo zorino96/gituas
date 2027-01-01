@@ -74,13 +74,13 @@ export async function loadActiveRules(storeId: string): Promise<RuleRecord[]> {
   return out;
 }
 
-/** What a message has already used up of each rule, and of the sender, as the engine's inputs. Reads only; nothing is consumed here. */
+/** What a message has already used up of each rule, as the engine's inputs. Reads only; nothing is consumed here. */
 export async function loadUsage(
   rules: readonly { id: string }[],
   i: { storeId: string; buyerKey: string; now: Date },
-): Promise<{ usage: Record<string, RuleUsage>; senderRepliesLastHour: number }> {
+): Promise<{ usage: Record<string, RuleUsage> }> {
   const ids = rules.map((r) => r.id);
-  const [day, person, hour] = await Promise.all([
+  const [day, person] = await Promise.all([
     db.usage.findMany({
       where: { tenantId: { in: ids.map(ruleScope) }, month: baghdadDay(i.now.getTime()), metric: RULE_DAY_METRIC },
       select: { tenantId: true, count: true },
@@ -90,11 +90,6 @@ export async function loadUsage(
       select: { ruleId: true },
       take: 500,
     }),
-    db.ruleRun.findMany({
-      where: { storeId: i.storeId, buyerKey: i.buyerKey, createdAt: { gt: new Date(i.now.getTime() - HOUR) }, status: { in: [...ACTED_STATUSES] } },
-      select: { actions: true },
-      take: 50,
-    }),
   ]);
   const usage: Record<string, RuleUsage> = {};
   for (const id of ids) usage[id] = { today: 0, personToday: 0 };
@@ -103,9 +98,7 @@ export async function loadUsage(
     if (usage[id]) usage[id].today = u.count;
   }
   for (const p of person) if (usage[p.ruleId]) usage[p.ruleId].personToday += 1;
-  // Only runs that REPLIED count towards the ceiling on replies to one sender.
-  const senderRepliesLastHour = hour.filter((h) => Array.isArray(h.actions) && (h.actions as { do?: string }[]).some((a) => a?.do === "reply")).length;
-  return { usage, senderRepliesLastHour };
+  return { usage };
 }
 
 /** Takes one unit of the rule's day (atomic, like every other daily counter). False = the rule's limit for today is used up. */
