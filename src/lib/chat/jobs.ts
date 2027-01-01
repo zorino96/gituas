@@ -10,6 +10,7 @@ import { classifyFailure, isShapeRefusal, type FailureKind } from "@/lib/publish
 import { notifyTurn, type NotifyKind } from "@/lib/push/notify";
 import { sendPush } from "@/lib/push/send";
 import { bulkMessage, type BatchSummary } from "@/lib/comments/batch-words";
+import { ownerUiLang } from "@/lib/workspace/outside";
 import { chatLangOf } from "./language";
 import { appendMessage, attachmentsOf, loadMessages, nextAttachmentId, runsOfThread } from "./store";
 import type { ViewBlock } from "./types";
@@ -174,9 +175,9 @@ async function tellOwner(post: PostRow, say: (lang: Lang) => string, where: { ch
       await push(asLang(job!.lang), say(asLang(job!.lang)), `/app/assistant/${encodeURIComponent(thread.id)}`);
       return true;
     }
-    // No chat of its own: the language of this person's last job in this workspace, else Sorani.
+    // No chat of its own: the language of this person's last job in this workspace, else the one the workspace's owner reads.
     const last = job ?? (await db.chatJob.findFirst({ where: { tenantId: post.tenantId, userId: post.createdById }, orderBy: { createdAt: "desc" }, select: { lang: true } }));
-    const lang = asLang(last?.lang);
+    const lang = last ? asLang(last.lang) : await ownerUiLang(post.tenantId);
     return (await push(lang, say(lang), "/app/publish")) > 0;
   } catch {
     return false;

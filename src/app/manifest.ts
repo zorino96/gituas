@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/app/assistant",
     display: "standalone",
     orientation: "portrait",
-    lang: "ckb",
-    dir: "rtl",
+    lang: "en",
+    dir: "ltr",
     background_color: "#fafafa",
     theme_color: "#070a14",
     icons: [

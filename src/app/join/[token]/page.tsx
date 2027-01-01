@@ -23,7 +23,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false }, ref
  */
 export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const lang = await getLang();
+  const lang = await getLang({ publicSite: true });
   const w = teamWords(lang);
   const [seen, session] = await Promise.all([peekInvite(token), auth()]);
   const userId = session?.user?.id;

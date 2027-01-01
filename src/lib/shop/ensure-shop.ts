@@ -28,7 +28,7 @@ export async function ensureShop(userId: string): Promise<string> {
         : (
             await tx.tenant.create({
               data: {
-                name: "هەژمارەکانم",
+                name: region === "outside" ? "My accounts" : "هەژمارەکانم",
                 slug: `s-${randomBytes(6).toString("hex")}`,
                 ownerId: userId,
                 region,

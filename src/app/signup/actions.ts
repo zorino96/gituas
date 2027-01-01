@@ -15,7 +15,7 @@ export type SignupResult =
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 async function sendCode(email: string, pending: { name: string; passwordHash: string }, t: Dict): Promise<SignupResult> {
-  const r = await issueEmailCode(email, "signup", pending, t, await getLang({ mcpFlow: await inMcpFlowRequest() }));
+  const r = await issueEmailCode(email, "signup", pending, t, await getLang({ publicSite: true, mcpFlow: await inMcpFlowRequest() }));
   return r.ok ? { ok: true, email, verify: true } : r;
 }
 
@@ -42,7 +42,7 @@ async function createAccount(email: string, name: string, passwordHash: string, 
  * through, so there is one sign-in path, not two.
  */
 export async function signupAction(input: { name: string; email: string; password: string }): Promise<SignupResult> {
-  const t = dict(await getLang({ mcpFlow: await inMcpFlowRequest() }));
+  const t = dict(await getLang({ publicSite: true, mcpFlow: await inMcpFlowRequest() }));
   const name = input.name.trim().slice(0, 60);
   if (!name) return { ok: false, field: "name", error: t.auth.signup.nameMissing };
 
@@ -69,7 +69,7 @@ export async function signupAction(input: { name: string; email: string; passwor
 
 /** Send a fresh code for a sign-up that is waiting on one. */
 export async function resendSignupCodeAction(input: { email: string }): Promise<SignupResult> {
-  const t = dict(await getLang({ mcpFlow: await inMcpFlowRequest() }));
+  const t = dict(await getLang({ publicSite: true, mcpFlow: await inMcpFlowRequest() }));
   const email = normalizeEmail(input.email);
   if (!email || !emailEnabled) return { ok: false, field: "code", error: t.auth.signup.signUpAgain };
   const pending = await db.emailCode.findFirst({
@@ -87,7 +87,7 @@ export async function resendSignupCodeAction(input: { email: string }): Promise<
  * opened before this sends neither, and the row's are used.
  */
 export async function verifySignupAction(input: { email: string; code: string; name?: string; password?: string }): Promise<SignupResult> {
-  const t = dict(await getLang({ mcpFlow: await inMcpFlowRequest() }));
+  const t = dict(await getLang({ publicSite: true, mcpFlow: await inMcpFlowRequest() }));
   const email = normalizeEmail(input.email);
   if (!email) return { ok: false, field: "code", error: t.auth.signup.signUpAgain };
   // Checked before the code is used up.

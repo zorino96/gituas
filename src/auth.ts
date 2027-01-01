@@ -206,12 +206,13 @@ export async function ensureWorkspace(userId: string, name?: string | null) {
   }
   let created: { id: string };
   try {
+    const region = await regionOfRequest();
     created = await db.tenant.create({
       data: {
-        name: name?.trim() || "هەژمارەکانم",
+        name: name?.trim() || (region === "outside" ? "My accounts" : "هەژمارەکانم"),
         slug: `t-${userId.slice(0, 8)}${userId.slice(-4)}`,
         ownerId: userId,
-        region: await regionOfRequest(),
+        region,
         memberships: { create: { userId, role: "OWNER" } },
       },
       select: { id: true },
