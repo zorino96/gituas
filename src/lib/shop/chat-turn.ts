@@ -25,15 +25,24 @@ export async function weAsked(i: { storeId: string; tenantId: string; platform: 
 /** Nothing but "?" or "…?": the buyer is asking where the answer is. */
 export const isNudge = (text: string): boolean => /^[\s.…!]*[?؟][\s.…!?؟]*$/.test(text);
 
-/** The message before this one is the buyer's, from the last day, and nobody answered it. One on the owner's own pile (a complaint) stays theirs. */
-export async function stillWaiting(i: { storeId: string; tenantId: string; platform: Platform; senderId: string; messageId: string; now: Date }): Promise<boolean> {
-  const last = await db.conversationMessage.findFirst({
+/**
+ * What the buyer wrote in the last day that nobody answered, oldest first; null when nothing waits. A "?" alone says nothing to a
+ * model ("please write it again"): these words are what it has to answer. One on the owner's own pile (a complaint) stays theirs.
+ */
+export async function waitingWords(i: { storeId: string; tenantId: string; platform: Platform; senderId: string; messageId: string; now: Date }): Promise<string | null> {
+  const rows = await db.conversationMessage.findMany({
     where: { storeId: i.storeId, platform: i.platform, channelType: "DM", authorId: i.senderId, id: { not: i.messageId }, createdAt: { gt: new Date(i.now.getTime() - DAY) } },
     orderBy: { createdAt: "desc" },
-    select: { direction: true, outcome: true, outcomeReason: true, createdAt: true },
+    take: 5,
+    select: { direction: true, outcome: true, outcomeReason: true, createdAt: true, content: true },
   });
-  if (last?.direction !== "INBOUND" || last.outcome !== "FLAGGED" || !["no_product", "unclear", "ai_limit"].includes(last.outcomeReason ?? "")) return false;
-  return !(await db.threadPause.count({ where: { tenantId: i.tenantId, platform: i.platform, threadKey: i.senderId, createdAt: { gt: last.createdAt } } }));
+  const end = rows.findIndex((m) => m.direction !== "INBOUND" || m.outcome !== "FLAGGED" || !["no_product", "unclear", "ai_limit"].includes(m.outcomeReason ?? ""));
+  const open = end < 0 ? rows : rows.slice(0, end);
+  // A mark of ours ("[image]") is no word of theirs.
+  const words = open.map((m) => (m.content ?? "").replace(/^\s*\[[a-z]+\]\s*/i, "").trim()).filter((s) => /\p{L}/u.test(s)).reverse().join("\n");
+  if (!words) return null;
+  const taken = await db.threadPause.count({ where: { tenantId: i.tenantId, platform: i.platform, threadKey: i.senderId, createdAt: { gt: open[0].createdAt } } });
+  return taken ? null : Array.from(words).slice(0, 600).join("");
 }
 
 /** "Complaint" in the words owners write it in. Read after Arabic yeh and kaf are made the Kurdish ones. */
@@ -49,8 +58,8 @@ export function answersComplaints(brief: string | null | undefined): boolean {
   return said.length > 0 && !said.some((s) => OWNER_ANSWERS.test(s));
 }
 
-const NO_SILENCE = /بێ ?دەنگ\s*مەب|بێ ?وەڵام\s*مەهێڵ|(?:وەڵام|جواب)ی?\s*هەموو\s*(?:نامە|پەیام|مەسج|کەس)|(?:رد|جاوب|اجب|أجب)\s*علی\s*(?:کل|جمیع)\s*(?:ال)?رسا|لا\s*ت(?:سکت|ترک)|(?:answer|reply to|respond to)\s+(?:every|all|each)\s+(?:\p{L}+\s+)?(?:message|dm)|never\s+(?:be|stay|go)\s+(?:silent|quiet)/u;
-const BUT_NOT = /(?:مەدە|نەدە|مەنووس)|(?:do not|don['’]?t|never)\s+(?:answer|reply|respond)|لا\s*ت(?:رد|جاوب|جب)/u;
+const NO_SILENCE = /بێ ?دەنگ\s*مەب|بێ ?وەڵام\s*مەهێڵ|(?:وەڵام|جواب)ی?\s*هەموو\s*(?:نامە|پەیام|مەسج|کەس)|(?:رد|جاوب|اجب|أجب)\s*علی\s*(?:کل|جمیع)\s*(?:ال)?رسا|لا\s*تسکت|لا\s*تترک\s+(?:\S+\s+){0,2}(?:بدون|بلا|دون)\s*(?:رد|جواب)|(?:answer|reply to|respond to)\s+(?:every|all|each)\s+(?:\p{L}+\s+)?(?:message|dm)|never\s+(?:be|stay|go)\s+(?:silent|quiet)/u;
+const BUT_NOT = /(?:مەدە|نەدە|نادە|مەنووس)|نابێت|پێویست ناکا|پێویست نییە|(?:do not|not to|never)\s+(?:answer|reply|respond)|not (?:need|have)|n['’]t\s+(?:need|have|answer|reply|respond)|لا\s*ت(?:رد|جاوب|جب)|لیس|(?:مو|مش|ما)\s*(?:لازم|ضروری|مطلوب)|لا\s*(?:داعی|یلزم|حاجة)/u;
 
 /** The owner wants no message left without an answer: thanks and unsure ones are answered too, only stickers and emoji are not. */
 export function neverSilent(brief: string | null | undefined): boolean {

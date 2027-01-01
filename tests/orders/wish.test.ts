@@ -17,12 +17,20 @@ describe("wishOf", () => {
   it("keeps the buyer's words, and says when a picture belongs to them", () => {
     expect(wishOf("لە پشتەوە ناوی روهێد", false)).toBe("💬 لە پشتەوە ناوی روهێد");
     expect(wishOf("لەسەر پێشەوەی کوپەکە\nئەمەم بۆ دابنێ", true)).toBe("💬 🖼 لەسەر پێشەوەی کوپەکە ئەمەم بۆ دابنێ");
-    expect(Array.from(wishOf("وشە ".repeat(100), false)!).length).toBeLessThanOrEqual(162);
+    expect(Array.from(wishOf("وشە ".repeat(100), false, { any: true })!).length).toBeLessThanOrEqual(162);
   });
 
   it("is nothing for a yes, one word, a number, a question or a picture alone", () => {
     for (const s of ["بەڵێ", "هەولێر", "0750 123 4567", "ڕەنگی سوورتان هەیە؟", ""]) expect(wishOf(s, true), s).toBeNull();
-    expect(wishOf("yes please", false, true)).toBeNull();
+    expect(wishOf("yes please", false, { outside: true, any: true })).toBeNull();
+  });
+
+  it("is nothing for giving the order up, paying for it, or small talk while it is collected", () => {
+    for (const s of ["نامەوێت هەڵیبوەشێنەوە", "تکایە هەڵوەشێنەوە", "ئەمە وەسڵی پارەکەیە", "هذا وصل التحويل", "الغي الطلب رجاء", "cancel my order please"]) expect(wishOf(s, true, { any: true }), s).toBeNull();
+    for (const s of ["دەمەوێت داوای بکەم", "باشە چاوەڕێم", "اي اريد واحد"]) expect(wishOf(s, false), s).toBeNull();
+    // An order with no product says nothing else, so there these words are kept.
+    expect(wishOf("دوو کوپم دەوێت", false, { any: true })).toBe("💬 دوو کوپم دەوێت");
+    for (const s of ["ڕەنگی سوور بێت", "اكتب اسم احمد من الخلف", "blue with my photo", "nawi azad labnusa"]) expect(wishOf(s, false), s).not.toBeNull();
   });
 
   it("cannot write one of our own marks", () => {

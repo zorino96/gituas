@@ -11,12 +11,19 @@ const NOTE_MAX = 500;
 const WISH_MAX = 160;
 const WISHES = 5;
 
-/** The line kept for this message, or null when it says nothing about the order. `picture`: the words came with a picture, which stays in the chat. */
-export function wishOf(text: string, picture: boolean, outside = false): string | null {
+/** Words about how the thing is to look: a picture, a name, a text, a colour, a side. */
+const LOOK = /وێنە|[ڕر]ە?سم|ناوی|ناوێک|بنوو?س|نوو?سین|لۆگۆ|لوگو|[ڕر]ەنگ|پێشەوە|پشتەوە|دیزاین|وتە|نەخش|چاپ|ص[وو]ر[ةه]|اكتب|كتاب[ةه]|مكتوب|اسم|لون|شعار|تصميم|اطبع|طباع|\b(?:wena|rasm|[nN]aw[iî]\b|bn[uû]s|rang|di[zs]a[yi]n|design|logo|photo|picture|image|print|writ|engrav|name|colou?r|front|back|foto|imagen|imagem|nombre|nome|escrib|escrev|cor\b|dise|desenh)/iu;
+/** Giving the order up, and paying for it, are no wishes about it. */
+const NOT_A_WISH = /نامەوێ|ناوێت|هە?[ڵل]ی? ?ب?وە?ش|پەشیمان|الغ|إلغ|ألغ|ما ?[اأ]ريد|وەس[ڵل]|پارە|حەواڵە|وصل|تحويل|دفع|حوالة|namawe|cancel|receipt|paid|payment|transfer|fast ?pay|zain ?cash|\bfib\b|pag(?:o|u|amento)\b/iu;
+
+/** The line kept for this message, or null when it says nothing about the order. `picture`: the words came with a picture, which stays in the chat.
+ * `any`: the order names no product, so whatever they ask for is kept; else only words on how it is to look. */
+export function wishOf(text: string, picture: boolean, more: { outside?: boolean; any?: boolean } = {}): string | null {
   // Square brackets are for our own marks on a note ("[needs review]"): a buyer cannot write one.
   const own = text.replace(/[[\]]/g, " ").replace(/\s+/g, " ").trim();
   const words = own.split(" ").filter((w) => /\p{L}/u.test(w)).length;
-  if (words < 2 || /[?؟¿]/.test(own) || isYes(own, outside)) return null;
+  if (words < 2 || /[?؟¿]/.test(own) || isYes(own, !!more.outside) || NOT_A_WISH.test(own)) return null;
+  if (!picture && !more.any && !LOOK.test(own)) return null;
   return `${MARK}${picture ? "🖼 " : ""}${Array.from(own).slice(0, WISH_MAX).join("")}`;
 }
 

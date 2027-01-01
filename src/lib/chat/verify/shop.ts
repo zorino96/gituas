@@ -33,6 +33,7 @@ import { attachmentsOf, clip, say, words, type Say, type Words } from "../tools/
 import type { ToolCtx, VerifyFn, VerifyReport } from "../types";
 import { PLAN_SELECT } from "@/lib/shop/plans";
 import { planInForce } from "@/lib/shop/tenant-plans";
+import { SMART_BRIEF_MAX } from "@/lib/shop/brief";
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Small helpers
@@ -485,7 +486,7 @@ const setShopOptions: VerifyFn = async (ctx, args) => {
     const days = Math.round(a.expiryDays);
     cmps.push(cmp(L.expiryDays, s.expiryDays === days, count(s.expiryDays), count(days), `expiryDays=${days}`));
   }
-  for (const [k, max] of [["defaultDm", 1000], ["deliveryTime", 60], ["aiBrief", 1500]] as const) {
+  for (const [k, max] of [["defaultDm", 1000], ["deliveryTime", 60], ["aiBrief", SMART_BRIEF_MAX]] as const) {
     const raw = str(a[k]);
     if (raw === undefined) continue;
     const want = norm(raw, max);

@@ -8,7 +8,7 @@ import { aiFor } from "@/lib/ai/for-store";
 import { allowanceOf } from "@/lib/ai/meter";
 import { noticeRequired, tellBuyer } from "./ai-notice";
 import { pausedFor } from "./broken";
-import { answersComplaints, isNudge, neverSilent, SHORT_ANSWER, stillWaiting, weAsked } from "./chat-turn";
+import { answersComplaints, isNudge, neverSilent, SHORT_ANSWER, waitingWords, weAsked } from "./chat-turn";
 import { buyerMediaOn, canAsk, flagStickersAfter, isPaper, MEDIA_WAIT_MS, settleSticker, storedMedia, subjectOf, takeTurn, TEXT_WAIT_MS, wordsOf, type Turn } from "./buyer-media";
 import { classifyText } from "./classify";
 import { cityIn } from "@/lib/orders/cities";
@@ -837,7 +837,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
         ? { reply: await withAlternative(store.id, gone.id, answerText("availability", gone, store, lang, null)!, lang), confirm: false, soldOut: false }
         : await collectStep(store, collecting, d, text, lang, msg.authorHandle, inStock, outside ? { yes: verdict === "confirm" && collecting.collect === "confirm", gone: soldOutSizes(cp) } : undefined);
       // Words that came with a picture say what to make of it, whatever else was read from them.
-      const reply = withPicture && !gone && !exact && !cancelSeen && (await keepWish(collecting.id, wishOf(text, true, outside))) ? `${NOTED[lang]}\n\n${nextStep}` : nextStep;
+      const reply = withPicture && !paper && !gone && !exact && !cancelSeen && (await keepWish(collecting.id, wishOf(text, true, { outside }))) ? `${NOTED[lang]}\n\n${nextStep}` : nextStep;
       const waButtons = (whatsapp || telegram) && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
       const specs = buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons });
       if (outside && confirm) markSummary(specs);
@@ -891,7 +891,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   const orderId = ordering && !noPrice ? await openOrder(msg, product, { city, deliveryFeeMinor: feeFor(store, city) }) : null;
   // An order with no product gets no step-by-step questions: what the buyer writes is put on it here (orders/fill.ts).
   if (text && !stop && !collecting && !(orderId && product)) {
-    await fillBareOrder({ storeId: store.id, buyerKey: senderId, text, type: c?.type ?? null, intent: c?.intent ?? null, outside, whatsapp, picture: withPicture, ai: store.aiReplies ? aiFor(store) : null });
+    await fillBareOrder({ storeId: store.id, buyerKey: senderId, text, type: c?.type ?? null, intent: c?.intent ?? null, outside, whatsapp, picture: withPicture && !paper, ai: store.aiReplies ? aiFor(store) : null });
   }
 
   // The owner's rules (SHOP_RULES_ENABLED): after the order being collected had its turn, so a buyer giving an address is never
@@ -942,7 +942,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       // A yes is only ever taken above, from the order being collected.
       const step = await collectStep(store, order, d, text, say, msg.authorHandle, inStock, outside ? { yes: false, gone: soldOutSizes(product) } : undefined);
       // An order already being collected and nothing of an address in this message: it says how they want the thing made.
-      const noted = (collecting || withPicture) && (await keepWish(orderId, wishOf(text, withPicture, outside)));
+      const noted = (collecting || withPicture) && !paper && (await keepWish(orderId, wishOf(text, withPicture, { outside })));
       answer = noted ? `${NOTED[say]}\n\n${step.reply}` : step.reply;
       summed = outside && step.confirm;
       if ((whatsapp || telegram) && step.confirm && autoQuickRepliesOn()) waButtons = orderButtons(say);
@@ -983,15 +983,27 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   if (eligible && !wanted && text && c && c.confidence < MIN_CONFIDENCE && SMART_TYPES.includes(c.type) && Array.from(text).length <= SHORT_ANSWER) {
     wanted = await weAsked({ storeId: store.id, tenantId: store.tenantId, platform: msg.platform, senderId, now });
   }
+  let waiting: string | null = null;
   // "…?" from somebody nobody answered; and every message in words, where the owner's instructions say so (never spam or abuse).
   if (eligible && !wanted && text && c && !["SPAM", "ABUSE", "COMPLAINT"].includes(c.type)) {
-    const nudge = isNudge(text);
-    wanted = (neverSilent(store.aiBrief) && (nudge || /\p{L}/u.test(text)))
-      || (nudge && (await stillWaiting({ storeId: store.id, tenantId: store.tenantId, platform: msg.platform, senderId, messageId: msg.id, now })));
+    const all = neverSilent(store.aiBrief);
+    if (isNudge(text)) {
+      waiting = await waitingWords({ storeId: store.id, tenantId: store.tenantId, platform: msg.platform, senderId, messageId: msg.id, now });
+      wanted = all || !!waiting;
+    } else if (all && /\p{L}/u.test(text)) {
+      wanted = true;
+      // Thanks get thanks: a model, seeing only them, asks what the buyer wants to order.
+      if (c.type === "PRAISE" && c.confidence >= MIN_CONFIDENCE && !looping) {
+        answer = pickOne(DEFAULT_SAMPLES.thanks[say]);
+        smartFlag = null;
+        actions = [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }];
+      }
+    }
   }
   // Only the loop keeps the assistant from this one.
   const held = eligible && wanted && looping;
-  if (eligible && wanted && !held) {
+  const thanked = smartFlag === null;
+  if (eligible && wanted && !held && !thanked) {
     const link = !whatsapp && product ? waUrl(store.tenant, waText(product, say)) : null;
     // A one-word message is no guide to the language: the buyer's earlier messages are. A buyer who never wrote before is Sorani by
     // default. Outside Iraq a short message labelled with another language than English is a guide by itself.
@@ -1006,7 +1018,7 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       stored = !!c;
     }
     // A voice note reaches here as its transcript ("[audio] <words>" is what is stored): speech recognition can mishear.
-    const s = await smartTry({ store, kind: "dm_followup", lang: smartLang, tongue: smartTongue, message: read, product, waLink: link, senderId, messageId: msg.id, viaVoice, ...(shared ? { shared: shared.stored } : {}) });
+    const s = await smartTry({ store, kind: "dm_followup", lang: smartLang, tongue: smartTongue, message: waiting ?? read, product, waLink: link, senderId, messageId: msg.id, viaVoice, ...(shared ? { shared: shared.stored } : {}) });
     if (s) {
       answer = s.text;
       answerLang = smartLang;

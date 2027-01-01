@@ -19,6 +19,7 @@ import { localToUtc } from "@/lib/merchant/schedule";
 import { setProductStock } from "@/lib/shop/stock";
 import { dayStart, DEFAULT_ZONE, zoneOf } from "@/lib/time-zone";
 import { currentWorkspace } from "@/app/app/data";
+import { SMART_BRIEF_MAX } from "@/lib/shop/brief";
 
 export type ActionResult = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -126,7 +127,7 @@ export async function saveStoreSettingsAction(
   if (input.deliveryTime !== undefined) data.deliveryTime = Array.from(input.deliveryTime.trim()).slice(0, 60).join("") || null;
   if (input.defaultDm !== undefined) data.defaultDm = Array.from(input.defaultDm.trim()).slice(0, 1000).join("") || null;
   if (input.aiReplies !== undefined) data.aiReplies = !!input.aiReplies;
-  if (input.aiBrief !== undefined) data.aiBrief = Array.from(String(input.aiBrief).trim()).slice(0, 1500).join("") || null;
+  if (input.aiBrief !== undefined) data.aiBrief = Array.from(String(input.aiBrief).trim()).slice(0, SMART_BRIEF_MAX).join("") || null;
   if (input.aiNotice !== undefined) {
     if (!input.aiNotice && noticeRequired(r.ws.region)) return { ok: false, error: dict(await getLang()).automation.aiNoticeLocked };
     data.aiNotice = !!input.aiNotice;

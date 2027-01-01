@@ -85,6 +85,9 @@ describe("fillBareOrder", () => {
     // a question, a greeting or an address is no wish
     await fillBareOrder({ ...base, type: "QUESTION", text: "کوپی سپیتان هەیە؟" });
     await fillBareOrder({ ...base, type: "OTHER", text: "سڵاو چۆنن باشن" });
+    await fillBareOrder({ ...base, type: "ORDER", text: "ناوم ئازادە ژمارەم 07501234567" });
+    expect(saved()).toEqual({ phone: "9647501234567" });
+    db.order.updateMany.mockClear();
     completeJson.mockResolvedValueOnce({ data: { phone: null, city: null, address: "گەڕەکی ئازادی" } });
     await fillBareOrder({ ...base, type: "ORDER", ai, text: "بینێرن بۆ گەڕەکی ئازادی" });
     expect(saved()).toEqual({ address: "گەڕەکی ئازادی" });

@@ -1251,6 +1251,7 @@ export const en: Dict = {
     smartBrief: "Your instructions to the AI",
     smartPlaceholder: "Example:\n• We are a women's clothing brand. Talk warmly and politely.\n• First message: greet them, thank them for the comment, introduce the product and ask which city they are in.\n• Price: if they ask, say it and mention delivery to every city. Never give a discount.\n• If they hesitate, invite them to WhatsApp to confirm the order.",
     smartBriefHint: "Say how to greet, what to write in the first message, how to talk about price and how not to, and what never to say.",
+    smartBriefCount: (n: number, max: number) => (n >= max ? `The limit of ${max.toLocaleString("en")} characters is reached. Anything beyond it is not saved, so please shorten the text.` : `${n.toLocaleString("en")} of ${max.toLocaleString("en")} characters`),
     aiNotice: "Tell buyers an AI is answering",
     aiNoticeHint: "The first automatic message each buyer gets begins with a short line: this is an automatic AI reply, and a person can answer too.",
     aiNoticeLocked: "On, because your account was opened outside Iraq. The law in some countries (the EU, for example) and Meta's rules ask shops to tell people when an AI answers them, so it cannot be turned off.",

@@ -76,7 +76,7 @@ export async function fillBareOrder(s: Said): Promise<void> {
       await db.order.updateMany({ where: { id: order.id, collect: null, OR: [{ [field]: null }, { [field]: "" }, ...(stoodIn ? [{ phone: senderPhone }] : [])] }, data: { [field]: value } });
     }
     // The order names no product, so what they asked for is in their own words only.
-    if (s.type === "ORDER" && !asked && (!address || s.picture)) await keepWish(order.id, wishOf(s.text, !!s.picture, s.outside));
+    if (s.type === "ORDER" && !asked && ((!address && !written) || s.picture)) await keepWish(order.id, wishOf(s.text, !!s.picture, { outside: s.outside, any: true }));
   } catch (e) {
     console.error("[shop] filling the order failed:", e instanceof Error ? e.message : "unknown error");
   }

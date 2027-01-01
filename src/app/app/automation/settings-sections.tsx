@@ -7,6 +7,7 @@ import { MAIN_CITIES, OTHER_CITIES, type City } from "@/lib/orders/cities";
 import { exponentOf, SHOP_CURRENCIES } from "@/lib/shop/money";
 
 import type { ActionResult } from "./actions";
+import { SMART_BRIEF_MAX } from "@/lib/shop/brief";
 import { SaveMessage, SwitchRow, useSaver, type StoreSettings, type Usage } from "./shared";
 
 type Save = (patch: Partial<StoreSettings>) => Promise<ActionResult>;
@@ -222,17 +223,18 @@ export function SmartRepliesSection({ settings, save, usage, noticeLocked }: { s
         <SwitchRow label={a.smartSwitch} hint={a.smartHint} checked={on} disabled={pending} onToggle={() => setOn((v) => !v)} />
         <div className="gm-field">
           <label htmlFor={`${uid}-brief`}>{a.smartBrief}</label>
-          {/* 1500 is the server's limit (src/lib/shop/smart.ts SMART_BRIEF_MAX); that file is server-only. */}
           <textarea
             id={`${uid}-brief`}
             className="gm-textarea"
             style={{ minHeight: 190 }}
             value={brief}
-            maxLength={1500}
+            maxLength={SMART_BRIEF_MAX}
             placeholder={a.smartPlaceholder}
             onChange={(e) => setBrief(e.target.value)}
           />
           <p className="gm-hint">{a.smartBriefHint}</p>
+          {/* A long text pasted in is cut by the box without a word: the count and the warning say so. */}
+          <p className="gm-hint" role={brief.length >= SMART_BRIEF_MAX ? "alert" : undefined}>{a.smartBriefCount(brief.length, SMART_BRIEF_MAX)}</p>
         </div>
         <SwitchRow label={a.aiNotice} hint={noticeLocked ? a.aiNoticeLocked : a.aiNoticeHint} checked={noticeLocked || notice} disabled={pending || noticeLocked} onToggle={() => setNotice((v) => !v)} />
         <div>

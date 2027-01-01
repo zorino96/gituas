@@ -10,6 +10,7 @@ import { isSoon } from "@/lib/platform/coming-soon";
 import { CAROUSEL_MAX } from "@/lib/merchant/carousel";
 
 import { storyFictionAsked } from "@/lib/advideo/lang";
+import { SMART_BRIEF_MAX } from "@/lib/shop/brief";
 
 /** Said only while Google's review keeps every YouTube upload Private (coming-soon "youtube_public"); empty once uploads can be public. */
 const YT_PRIVATE_RULE = isSoon("youtube_public") ? " YouTube keeps every upload Private until Google finishes reviewing Gituas, whatever the owner chooses." : "";
@@ -174,7 +175,7 @@ export const SCHEMAS = {
       defaultDm: z.string().trim().max(1000).optional(),
       deliveryFee: z.string().trim().max(12).regex(/^[0-9٠-٩۰-۹,. ]*$/).optional(),
       deliveryTime: z.string().trim().max(60).optional(),
-      aiBrief: z.string().trim().max(1500).optional(),
+      aiBrief: z.string().trim().max(SMART_BRIEF_MAX).optional(),
       shop: shopHint,
     })
     .refine((o) => Object.entries(o).some(([k, v]) => k !== "shop" && v !== undefined), { message: "nothing to change" }),

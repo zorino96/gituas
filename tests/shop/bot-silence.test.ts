@@ -15,7 +15,7 @@ const world = vi.hoisted(() => ({
 const db = vi.hoisted(() => {
   const f = vi.fn;
   return {
-    conversationMessage: { findUnique: f(), update: f(), count: f(), findFirst: f() },
+    conversationMessage: { findUnique: f(), findMany: f(), update: f(), count: f(), findFirst: f() },
     threadPause: { count: f(), create: f() },
     outboxJob: { count: f(), create: f(), findFirst: f(), findMany: f() },
     product: { findUnique: f(), findMany: f(), findFirst: f() },
@@ -68,6 +68,7 @@ beforeEach(() => {
   db.conversationMessage.findUnique.mockImplementation(async () => world.msg);
   db.conversationMessage.update.mockImplementation(async (a: { data: { outcome: string; outcomeReason: string | null } }) => void world.outcomes.push({ outcome: a.data.outcome, outcomeReason: a.data.outcomeReason }));
   db.conversationMessage.findFirst.mockResolvedValue(null);
+  db.conversationMessage.findMany.mockResolvedValue([]);
   db.threadPause.count.mockImplementation(async () => world.paused);
   // The day's cap counts by status; the loop stop by the buyer.
   db.outboxJob.count.mockImplementation(async (a: { where: { recipientId?: string; createdAt?: { gt: Date } } }) => {
@@ -90,13 +91,17 @@ beforeEach(() => {
 });
 
 describe("a buyer still waiting for an answer", () => {
+  const row = (content: string, over: Record<string, unknown> = {}) => ({ direction: "INBOUND", outcome: "FLAGGED", outcomeReason: "no_product", createdAt: new Date(Date.now() - 3_600_000), content, ...over });
+  // Newest first, as the database gives them.
   const before = (over: Record<string, unknown> = {}) =>
-    db.conversationMessage.findFirst.mockResolvedValue({ direction: "INBOUND", outcome: "FLAGGED", outcomeReason: "no_product", createdAt: new Date(Date.now() - 3_600_000), ...over });
+    db.conversationMessage.findMany.mockResolvedValue([row("[image] چۆن داوای کەم؟", over), row("[image]"), row("نرخەکەی؟"), row("کۆن", { outcome: "AUTO_REPLIED", outcomeReason: null }), row("کۆنتر")]);
 
   it("is answered when they only send a question mark", async () => {
     before();
     expect(await run("…?", labelled("OTHER", 0.4))).toEqual({ outcome: "AUTO_REPLIED", outcomeReason: null });
-    const q = db.conversationMessage.findFirst.mock.calls.map(([x]) => x).find((x) => x.where.channelType)!;
+    // The model is given the words that wait, not the "?".
+    expect(smartTry.mock.calls[0][0]).toMatchObject({ message: "نرخەکەی؟\nچۆن داوای کەم؟" });
+    const q = db.conversationMessage.findMany.mock.calls[0][0];
     expect(q.where).toMatchObject({ storeId: "s1", platform: "WHATSAPP", channelType: "DM", authorId: "u1", id: { not: "d1" } });
     expect(Date.now() - q.where.createdAt.gt.getTime()).toBeLessThan(86_401_000);
   });
@@ -106,8 +111,10 @@ describe("a buyer still waiting for an answer", () => {
       before(over);
       expect((await run("؟", labelled("OTHER", 0.4)))?.outcome, JSON.stringify(over)).toBe("FLAGGED");
     }
-    db.conversationMessage.findFirst.mockResolvedValue(null);
-    expect((await run("?", labelled("OTHER", 0.4)))?.outcome).toBe("FLAGGED");
+    for (const rows of [[], [row("[image]")], [row("👍")]]) {
+      db.conversationMessage.findMany.mockResolvedValue(rows);
+      expect((await run("?", labelled("OTHER", 0.4)))?.outcome).toBe("FLAGGED");
+    }
     before();
     await run("باشە", labelled("OTHER", 0.4));
     expect(smartTry).not.toHaveBeenCalled();
@@ -123,7 +130,11 @@ describe("an owner who wants no message left without an answer", () => {
   const BRIEF = "بڵێ بەڕێزم.\nبێدەنگ مەبە، جگە لە ستیکەر/ئیمۆجی. گلەیی/نەتزانی/لۆگۆ: «ببوورە بەڕێزم، ئێستا بۆت دەپشکنم».";
 
   it("has thanks and unsure words answered too", async () => {
-    for (const [q, type, sure] of [["دەست خۆش", "PRAISE", 0.93], ["Kamera", "OTHER", 0.4], ["?", "OTHER", 0.4]] as const) {
+    // Thanks get fixed words back and cost no AI.
+    expect(await run("دەست خۆش", labelled("PRAISE", 0.93), { aiBrief: BRIEF })).toEqual({ outcome: "AUTO_REPLIED", outcomeReason: null });
+    expect(world.jobs.at(-1)).toMatch(/سوپاس|دەستت خۆش/);
+    expect(smartTry).not.toHaveBeenCalled();
+    for (const [q, type, sure] of [["Kamera", "OTHER", 0.4], ["?", "OTHER", 0.4]] as const) {
       expect((await run(q, labelled(type, sure), { aiBrief: BRIEF }))?.outcome, q).toBe("AUTO_REPLIED");
     }
   });
@@ -135,8 +146,8 @@ describe("an owner who wants no message left without an answer", () => {
   });
 
   it("is read from the instructions, and its opposite is not", () => {
-    for (const s of [BRIEF, "وەڵامی هەموو نامەیەک بدەرەوە", "رد على كل رسالة", "جاوب على جميع الرسائل", "Answer every message", "never stay silent"]) expect(neverSilent(s), s).toBe(true);
-    for (const s of [null, "", "وەڵامی هەموو نامەیەک مەدەرەوە", "Do not answer every message", "لا ترد على كل رسالة", "نرخ بڵێ"]) expect(neverSilent(s), String(s)).toBe(false);
+    for (const s of [BRIEF, "وەڵامی هەموو نامەیەک بدەرەوە", "رد على كل رسالة", "جاوب على جميع الرسائل", "Answer every message", "never stay silent", "لا تترك أي رسالة بدون رد", "لا تسكت"]) expect(neverSilent(s), s).toBe(true);
+    for (const s of [null, "", "وەڵامی هەموو نامەیەک مەدەرەوە", "Do not answer every message", "لا ترد على كل رسالة", "نرخ بڵێ", "لا تترك العنوان فارغاً", "لا تترك ملاحظة على الطلب", "لا تترك الزبون ينتظر طويلا", "وەڵامی هەموو کەس نادەیتەوە", "نابێت وەڵامی هەموو نامەیەک بدەیتەوە", "ليس من الضروري أن ترد على كل الرسائل", "مو لازم تجاوب على كل الرسائل", "You don't need to reply to every message"]) expect(neverSilent(s), String(s)).toBe(false);
     // "do not be silent" beside the word complaint is no order to leave complaints alone
     expect(answersComplaints("گلەیی: بێدەنگ مەبە و داوای لێبوردن بکە")).toBe(true);
     expect(answersComplaints("گلەیی: بێدەنگ بە")).toBe(false);

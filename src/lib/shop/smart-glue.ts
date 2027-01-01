@@ -106,13 +106,13 @@ async function history(storeId: string, senderId: string, exceptId: string | und
       // reasoning is only ever set on rows the business app shared (G-30); those come from the third query below, so none is counted twice.
       where: { storeId, authorId: senderId, direction: "INBOUND", channelType: "DM", reasoning: null, createdAt: { gt: since }, ...(exceptId ? { id: { not: exceptId } } : {}) },
       orderBy: { createdAt: "desc" },
-      take: 5,
+      take: 10,
       select: { content: true, createdAt: true },
     }),
     db.outboxJob.findMany({
       where: { storeId, recipientId: senderId, status: "SENT", kind: { in: ["PRIVATE_REPLY", "DM_ANSWER"] }, updatedAt: { gt: since } },
       orderBy: { updatedAt: "desc" },
-      take: 4,
+      take: 8,
       select: { payload: true, updatedAt: true },
     }),
     // Chat history the business app shared, and replies typed on the phone (G-30): what the buyer and the owner said before Gituas was there.
