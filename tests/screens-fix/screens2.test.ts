@@ -193,11 +193,12 @@ describe("a platform's answer in plain words", () => {
 
 describe("notifications Meta did not switch on, on Automation", () => {
   it("unticks an old tick and says what to do", () => {
-    const store = { id: "s1", name: "Shop", automationEnabled: true, commentRepliesOff: false, rulesOnly: false, pausedReason: null, webhooksAt: "2026-12-01T00:00:00Z", aiReplies: true, cityFees: [], cityTimes: [], defaultTemplateId: null };
+    const store = { id: "s1", name: "Shop", automationEnabled: true, commentRepliesOff: false, rulesOnly: false, pausedReason: null, webhooksAt: "2026-12-01T00:00:00Z", aiReplies: true, aiBrief: "", cityFees: [], cityTimes: [], defaultTemplateId: null };
     const usage = { activePosts: 0, postSlots: null, sentToday: 0, cap: 10, aiUsed: 0, aiLimit: 10, byCredit: false, plan: "FREE" };
     const html = (deaf: boolean) =>
       renderToStaticMarkup(createElement(LangProvider, { lang: "en", children: createElement(AutomationClient, { store, stores: [], templates: [], products: [], postAutomations: {}, posts: [], postErrors: [], usage, audience: { cities: [], hours: [], languages: [], products: [], orders: 0, buyers: 0 }, deaf, metaShop: true } as never) }));
     expect(html(false)).toContain("✓ Meta notifications registered");
+    expect(html(false)).toContain("0 of 4,000 characters");
     expect(html(true)).toContain("○ Meta notifications registered");
     expect(html(true)).toContain("connect the account again in Settings");
   });
