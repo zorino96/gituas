@@ -106,6 +106,12 @@ describe("a buyer still waiting for an answer", () => {
     expect(Date.now() - q.where.createdAt.gt.getTime()).toBeLessThan(86_401_000);
   });
 
+  it("has the waiting words answered when the label is sure too", async () => {
+    before();
+    expect((await run("؟", labelled("QUESTION", 0.9)))?.outcome).toBe("AUTO_REPLIED");
+    expect(smartTry.mock.calls[0][0].message).toContain("چۆن داوای کەم؟");
+  });
+
   it("is left alone when nobody is waiting, the chat is the owner's, or it is a complaint on their pile", async () => {
     for (const over of [{ outcome: "AUTO_REPLIED", outcomeReason: null }, { direction: "OUTBOUND", outcome: null }, { outcomeReason: "complaint" }, { outcomeReason: "needs_you" }]) {
       before(over);

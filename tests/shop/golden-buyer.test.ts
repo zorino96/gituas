@@ -214,6 +214,7 @@ beforeEach(() => {
     }
   });
   db.shopRule.findMany.mockResolvedValue([]);
+  db.conversationMessage.findMany.mockResolvedValue([]);
   db.ruleRun.findMany.mockResolvedValue([]);
   db.usage.findMany.mockResolvedValue([]);
   db.telegramContact.findUnique.mockImplementation(async () => (world.appLang ? { lang: world.appLang } : null));

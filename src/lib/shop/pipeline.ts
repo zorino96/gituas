@@ -833,11 +833,11 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
       const lang = replyLang(known.lang, outside);
       // Sold out: nothing is collected or confirmed; the buyer is told, with what the shop does have.
       const gone = cp && fullySoldOut(cp) ? cp : null;
-      const { reply: nextStep, confirm, soldOut } = gone
+      const { reply: stepReply, confirm, soldOut } = gone
         ? { reply: await withAlternative(store.id, gone.id, answerText("availability", gone, store, lang, null)!, lang), confirm: false, soldOut: false }
         : await collectStep(store, collecting, d, text, lang, msg.authorHandle, inStock, outside ? { yes: verdict === "confirm" && collecting.collect === "confirm", gone: soldOutSizes(cp) } : undefined);
       // Words that came with a picture say what to make of it, whatever else was read from them.
-      const reply = withPicture && !paper && !gone && !exact && !cancelSeen && (await keepWish(collecting.id, wishOf(text, true, { outside }))) ? `${NOTED[lang]}\n\n${nextStep}` : nextStep;
+      const reply = withPicture && !paper && !gone && !exact && !cancelSeen && (await keepWish(collecting.id, wishOf(text, true, { outside }))) ? `${NOTED[lang]}\n\n${stepReply}` : stepReply;
       const waButtons = (whatsapp || telegram) && confirm && autoQuickRepliesOn() ? orderButtons(lang) : undefined;
       const specs = buildDmJobs({ actions: [{ kind: "DM_ANSWER", intent: "none", whatsapp: false }], recipientId: senderId, photos: [], answerText: reply, waButtons });
       if (outside && confirm) markSummary(specs);
@@ -985,12 +985,13 @@ async function planDm(msg: Msg, classify: Classify, carry: Carry, payload: strin
   }
   let waiting: string | null = null;
   // "…?" from somebody nobody answered; and every message in words, where the owner's instructions say so (never spam or abuse).
-  if (eligible && !wanted && text && c && !["SPAM", "ABUSE", "COMPLAINT"].includes(c.type)) {
+  if (eligible && text && c && !["SPAM", "ABUSE", "COMPLAINT"].includes(c.type)) {
     const all = neverSilent(store.aiBrief);
     if (isNudge(text)) {
+      // Also when the label is sure ("?" read as a question): the model is given the words that wait either way.
       waiting = await waitingWords({ storeId: store.id, tenantId: store.tenantId, platform: msg.platform, senderId, messageId: msg.id, now });
-      wanted = all || !!waiting;
-    } else if (all && /\p{L}/u.test(text)) {
+      wanted ||= all || !!waiting;
+    } else if (!wanted && all && /\p{L}/u.test(text)) {
       wanted = true;
       // Thanks get thanks: a model, seeing only them, asks what the buyer wants to order.
       if (c.type === "PRAISE" && c.confidence >= MIN_CONFIDENCE && !looping) {
